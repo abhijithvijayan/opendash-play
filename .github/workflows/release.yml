@@ -54,6 +54,7 @@ jobs:
     outputs:
       version: ${{ steps.version.outputs.version }}
       artifact-id: ${{ steps.upload.outputs.artifact-id }}
+      signer: ${{ steps.check.outputs.signer }}
     env:
       INPUT_VERSION: ${{ inputs.version }}
       PACKAGE: in.abhijithvijayan.opendash.play
@@ -172,6 +173,7 @@ jobs:
           done
 
       - name: Check the signer, package and version, and name the asset
+        id: check
         env:
           CERT: ${{ vars.RELEASE_CERT_SHA256 || secrets.RELEASE_CERT_SHA256 }}
         run: |
@@ -194,6 +196,7 @@ jobs:
             echo "::error::The APK is signed by ${GOT:-nobody}, not the release certificate $WANT."
             exit 1
           fi
+          echo "signer=$GOT" >> "$GITHUB_OUTPUT"
 
           BADGING="$("$TOOLS/aapt2" dump badging "$APK")"
           BADGING="${BADGING%%$'\n'*}"
@@ -242,6 +245,7 @@ jobs:
       contents: write
     env:
       VERSION: ${{ needs.build.outputs.version }}
+      CERT: ${{ needs.build.outputs.signer }}
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -256,8 +260,11 @@ jobs:
           SERVER="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
           # The last published release of this repository; its git tags also hold upstream's.
           PREVIOUS="$(gh release list --repo "$GITHUB_REPOSITORY" --exclude-drafts --limit 1 --json tagName --jq '.[0].tagName // empty')"
+          SHA="$(cut -d' ' -f1 dist/SHA256SUMS.txt)"
           {
-            echo "OpenPlay $VERSION, the scooter build of DiPlay for OpenDash."
+            echo "## OpenPlay $VERSION"
+            echo
+            echo "<!-- What changed for riders, in a few plain lines: edit before publishing. -->"
             echo
             if [ -n "$PREVIOUS" ]; then
               echo "Changes: $SERVER/compare/$PREVIOUS...v$VERSION"
@@ -265,10 +272,14 @@ jobs:
               echo "Commits: $SERVER/commits/v$VERSION"
             fi
             echo
-            echo "SHA-256:"
-            echo '```'
-            cat dist/SHA256SUMS.txt
-            echo '```'
+            echo "<details>"
+            echo "<summary>Check your download</summary>"
+            echo
+            echo "- File: \`opendash-play-$VERSION.apk\`"
+            echo "- SHA-256: \`$SHA\`"
+            echo "- Signed with OpenDash's certificate, SHA-256 \`$CERT\`"
+            echo
+            echo "</details>"
           } > notes.md
           # shellcheck disable=SC2086
           gh release create "v$VERSION" "dist/opendash-play-$VERSION.apk" dist/SHA256SUMS.txt \
