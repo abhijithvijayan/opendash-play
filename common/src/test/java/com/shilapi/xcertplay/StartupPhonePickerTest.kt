@@ -28,6 +28,21 @@ class StartupPhonePickerTest {
         assertEquals(Decision.Skip, StartupPhonePicker.decide(emptyList(), null))
     }
 
+    @Test fun theOnlyPairedIphoneIsUsedWithoutAsking() {
+        assertEquals(alex.address, StartupPhonePicker.onlyIphone(listOf(alex, headset, android), null))
+        // The saved iPhone was replaced by a new one.
+        assertEquals(alex.address, StartupPhonePicker.onlyIphone(listOf(alex, headset), sam.address))
+    }
+
+    @Test fun anUnclearChoiceIsLeftToTheRider() {
+        assertEquals(null, StartupPhonePicker.onlyIphone(listOf(alex, sam), null))
+        assertEquals(null, StartupPhonePicker.onlyIphone(listOf(alex, sam), sam.address))
+        assertEquals(null, StartupPhonePicker.onlyIphone(listOf(headset, android), null))
+        assertEquals(null, StartupPhonePicker.onlyIphone(emptyList(), null))
+        // Neither services nor a device class: it could be a helmet.
+        assertEquals(null, StartupPhonePicker.onlyIphone(listOf(alex.copy(uuids = null, isPhone = null)), null))
+    }
+
     @Test fun pairedDevicesThatAreNotPhonesNeverCauseTheQuestion() {
         assertEquals(Decision.Skip, StartupPhonePicker.decide(listOf(alex, headset), alex.address))
     }
