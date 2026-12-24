@@ -37,6 +37,9 @@ object CarPlayGlance {
     /** Called with each new snapshot, on the thread that changed it. */
     @Volatile var listener: ((Snapshot) -> Unit)? = null
 
+    /** More listeners, called after [listener] in the same way: a launcher link next to the widget. */
+    val listeners: MutableSet<(Snapshot) -> Unit> = java.util.concurrent.CopyOnWriteArraySet()
+
     /** Lane guidance from 0x5204, on the iAP2 thread; empty when the lane strip goes away. */
     @Volatile var laneListener: ((List<LaneGuidanceLane>) -> Unit)? = null
 
@@ -46,8 +49,13 @@ object CarPlayGlance {
     /** Refresh time-dependent guidance even when no new metadata frame has arrived. */
     fun snapshot(): Snapshot {
         val (changed, current) = synchronized(this) { publishLocked() to last }
-        changed?.let { listener?.invoke(it) }
+        changed?.let(::publish)
         return current
+    }
+
+    private fun publish(snapshot: Snapshot) {
+        listener?.invoke(snapshot)
+        for (each in listeners) each(snapshot)
     }
 
     fun onFrame(frame: Iap2Frame) {
@@ -71,7 +79,7 @@ object CarPlayGlance {
             }
             publishLocked()
         }
-        changed?.let { listener?.invoke(it) }
+        changed?.let(::publish)
     }
 
     fun setConnected(next: Boolean) {
@@ -84,7 +92,7 @@ object CarPlayGlance {
             }
             publishLocked()
         }
-        changed?.let { listener?.invoke(it) }
+        changed?.let(::publish)
     }
 
     /**

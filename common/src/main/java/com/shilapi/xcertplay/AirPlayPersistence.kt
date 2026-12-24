@@ -160,6 +160,9 @@ object AirPlayPersistence {
     private const val SAFE_AREA_KEY_PREFIX = "safe_area_"
     private const val CUSTOM_ICON_FILE = "airplay-icon.png"
 
+    /** OpenDash Play: the scooters' 7-inch 5:3 panels are about 152 mm wide (on the 5 mm grid, 150). */
+    const val SCOOTER_WIDTH_PHYSICAL_MM = 150
+
     const val DEFAULT_MANUFACTURER = "DiPlay"
     const val DEFAULT_MODEL = "DiPlay"
     const val DEFAULT_OEM_LABEL = "BYD"
@@ -785,8 +788,15 @@ object AirPlayPersistence {
 
     fun loadFps(context: Context): Int = AirPlayDisplaySettings.sanitizeFps(
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            .getInt(KEY_FPS, 30),
+            .getInt(KEY_FPS, panelFps(context)),
     )
+
+    /** OpenDash Play: until the rider picks one, the panel's own refresh rate (30 where it cannot be read). */
+    private fun panelFps(context: Context): Int = runCatching {
+        context.getSystemService(android.hardware.display.DisplayManager::class.java)
+            ?.getDisplay(android.view.Display.DEFAULT_DISPLAY)?.refreshRate
+            ?.takeIf { it.isFinite() && it > 0f }?.let { Math.round(it) }
+    }.getOrNull() ?: 30
 
     /** Music buffer for the session's transport. Wireless and wired USB have separate settings. */
     fun loadMediaBufferMillis(context: Context, wireless: Boolean): Int {
@@ -1057,7 +1067,7 @@ object AirPlayPersistence {
         AirPlayDisplaySettings.sanitizeWidthPhysicalMm(
             context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getInt(
                 KEY_WIDTH_PHYSICAL_MM,
-                com.shilapi.xcertplay.airplay.CarPlaySize.DEFAULT.widthMillimeters,
+                SCOOTER_WIDTH_PHYSICAL_MM,
             ),
         )
 

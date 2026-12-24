@@ -130,6 +130,7 @@ import com.shilapi.xcertplay.transport.BluetoothRadioCheck
 import com.shilapi.xcertplay.transport.IphoneUsbMatcher
 import com.shilapi.xcertplay.transport.UsbDeviceId
 import com.shilapi.xcertplay.transport.VehicleSpeedLocationProvider
+import com.shilapi.xcertplay.opendash.OpenDashLink
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.ArrayDeque
@@ -221,10 +222,13 @@ open class CarPlayHostActivity : ComponentActivity() {
             hardwareVersion = "1.0",
             carPlayUsbInterfaceNumber = 3,
             locationInformationEnabled = locationReportingEnabled,
-            vehicleStatusEnabled = com.shilapi.xcertplay.hud.BydOutputSettings.batteryToIphoneActive(this),
+            // OpenDash's EV is declared only once its snapshot has the charge (withVehicleStatusFrom).
+            vehicleStatusEnabled = openDashLinked ||
+                com.shilapi.xcertplay.hud.BydOutputSettings.batteryToIphoneActive(this),
             chargingConnectors = com.shilapi.xcertplay.hud.BydOutputSettings.chargingConnectors(this),
             vehicleSpeedEnabled = locationReportingEnabled &&
-                (com.shilapi.xcertplay.hud.BydOutputSettings.wheelSpeedToIphoneActive(this) || EcarxWheelSpeed.present()),
+                (openDashLinked || com.shilapi.xcertplay.hud.BydOutputSettings.wheelSpeedToIphoneActive(this) ||
+                    EcarxWheelSpeed.present()),
         ),
         label = "DiPlay",
         hostName = "diplay-" + DiPlayBootstrap.deviceId(airPlayIdentity).replace(":", "").lowercase(),
@@ -658,6 +662,8 @@ open class CarPlayHostActivity : ComponentActivity() {
     private var appNight = true
     private var hostAppearanceResumed = false
     private var callPopupSessionReady = false
+    /** OpenDash was installed and linkable when this attempt started; decided once per attempt. */
+    private var openDashLinked = false
     private var hideBydCallPopup = false
     private var paintWaitingScreen: () -> Unit = {}
     private var carPlayNightMode = CarPlayNightMode.SYSTEM
@@ -989,6 +995,7 @@ open class CarPlayHostActivity : ComponentActivity() {
         CenterMapOverlay.requestShow = ::showCenterMap
         MapMirrors.sink = mirrorSink
         MapMirrors.onChanged = mirrorsChanged
+        OpenDashLink.nightListener = openDashNightListener
         observeClusterPlayerSettings()
         languagePreferenceAtCreate = AppLocale.preference(this)
         if (isIphoneUsbAttachment(intent)) {
@@ -1004,7 +1011,7 @@ open class CarPlayHostActivity : ComponentActivity() {
         initializeSessionLog()
         lastConfiguration = Configuration(resources.configuration)
         darkMode = savedInstanceState?.getBoolean("carplay_night_active")
-            ?: nightModeOrNull(resources.configuration.uiMode) ?: false
+            ?: hostNightOrNull(resources.configuration.uiMode) ?: false
         appNight = resolveAppNightNow(darkMode)
         logThemeState(ThemeModeDiagnostics.Source.CREATE, resources.configuration)
         advancedAudioChannelMappingSupported =
@@ -1055,7 +1062,7 @@ open class CarPlayHostActivity : ComponentActivity() {
         nightSchedule = AirPlayPersistence.loadCarPlayNightSchedule(this)
         nightModeController.configure(
             carPlayNightMode,
-            nightModeOrNull(resources.configuration.uiMode) ?: false,
+            hostNightOrNull(resources.configuration.uiMode) ?: false,
             ambientLightThreshold,
             ambientDelaySeconds,
             nightSchedule,
@@ -1349,7 +1356,7 @@ open class CarPlayHostActivity : ComponentActivity() {
         val savedThreshold = AirPlayPersistence.loadAmbientLightThreshold(this)
         val savedDelay = AirPlayPersistence.loadAmbientDelaySeconds(this)
         val savedSchedule = AirPlayPersistence.loadCarPlayNightSchedule(this)
-        val systemNight = nightModeOrNull(resources.configuration.uiMode) ?: false
+        val systemNight = hostNightOrNull(resources.configuration.uiMode) ?: false
         if (savedNightMode != carPlayNightMode || savedThreshold != ambientLightThreshold ||
             savedDelay != ambientDelaySeconds || savedSchedule != nightSchedule) {
             carPlayNightMode = savedNightMode
@@ -2151,6 +2158,7 @@ open class CarPlayHostActivity : ComponentActivity() {
         hostAppearanceResumed = false
         updateCallPopupGuard()
         AppAppearanceRuntime.clearHost(this)
+        if (OpenDashLink.nightListener === openDashNightListener) OpenDashLink.nightListener = null
         nightModeController.pause()
         pictureBinding?.close()
         pictureBinding = null
@@ -5808,6 +5816,7 @@ open class CarPlayHostActivity : ComponentActivity() {
                         return@runOnUiThread
                     }
                     activeAirPlaySession = session
+                    OpenDashLink.projecting()
                     if (!session.hasRenderedMainFrame) clusterSurface?.let { sink?.clearSurface(SCREEN_TYPE_ALT, it) }
                     val pending = pendingIphoneCornerMask
                     if (pending?.first === session) {
@@ -5861,6 +5870,7 @@ open class CarPlayHostActivity : ComponentActivity() {
                     if (controllerGeneration != restartGeneration || startupRetryStopped) return@runOnUiThread
                     startupRetryBudget.disconnected()
                     activeAirPlaySession = null
+                    OpenDashLink.reconnecting()
                     clusterSurface?.let { sink?.clearSurface(SCREEN_TYPE_ALT, it) }
                     clearIphoneCornerMask()
                     CarPlayBackgroundSession.active = false
@@ -5881,6 +5891,7 @@ open class CarPlayHostActivity : ComponentActivity() {
             override fun onTransportError(message: String) {
                 runOnUiThread {
                     if (controllerGeneration != restartGeneration || startupRetryStopped) return@runOnUiThread
+                    OpenDashLink.reconnecting()
                     callPopupSessionReady = false
                     updateCallPopupGuard()
                     startupRetryBudget.disconnected()
@@ -6081,6 +6092,9 @@ open class CarPlayHostActivity : ComponentActivity() {
         // Settings → Connection can change the target while this screen stays open (#696).
         mfiTarget = AirPlayPersistence.loadMfiTarget(this)
         runCatching { DiPlayBootstrap.ensure(this, mfiTarget) }
+        openDashLinked = OpenDashLink.available(this)
+        if (openDashLinked) OpenDashLink.sessionStarting(applicationContext)
+        appendLog("OpenDash link ${if (openDashLinked) "available" else "not available"}")
         val config = createRuntimeConfig()
         val effectiveSize = if (isMultiWindowActive() && !AirPlayPersistence.loadAdaptPipResolution(this) &&
             maximumDetectedWidthPixels >= size.width && maximumDetectedHeightPixels >= size.height &&
@@ -6097,6 +6111,12 @@ open class CarPlayHostActivity : ComponentActivity() {
         val locationProvider: Iap2LocationProvider? =
             when {
                 !config.locationReportingEnabled -> null
+                // The scooter's head unit has its own GPS; OpenDash adds the speed and gear.
+                config.identification.vehicleSpeedEnabled && openDashLinked -> VehicleSpeedLocationProvider(
+                    AndroidCarPlayLocationProvider(this),
+                    OpenDashLink.speedSource,
+                    log = ::appendLog,
+                )
                 config.identification.vehicleSpeedEnabled &&
                     !com.shilapi.xcertplay.hud.BydOutputSettings.wheelSpeedToIphoneActive(this) ->
                     // ECARX: the head unit has no GPS of its own, so only the wheel speed goes to the iPhone.
@@ -6163,10 +6183,11 @@ open class CarPlayHostActivity : ComponentActivity() {
             savePairRecord = { record -> AirPlayPersistence.saveLockdownRecord(this, record) },
             clearPairRecord = { devicePublicKey -> AirPlayPersistence.clearLockdownRecord(this, devicePublicKey) },
             locationProvider = locationProvider,
-            vehicleStatusProvider = if (com.shilapi.xcertplay.hud.BydOutputSettings.batteryToIphoneActive(this)) {
-                com.shilapi.xcertplay.hud.BydNavigationOutputs.batteryStatus(applicationContext)
-            } else {
-                null
+            vehicleStatusProvider = when {
+                openDashLinked -> OpenDashLink.statusProvider
+                com.shilapi.xcertplay.hud.BydOutputSettings.batteryToIphoneActive(this) ->
+                    com.shilapi.xcertplay.hud.BydNavigationOutputs.batteryStatus(applicationContext)
+                else -> null
             },
         )
         controller = next
@@ -6200,6 +6221,17 @@ open class CarPlayHostActivity : ComponentActivity() {
         }
     }
 
+    /**
+     * The "system" day/night for CarPlay: the dashboard's own style while OpenDash is linked and says
+     * it, else Android's. Only the System mode (and Ambient's fallback) follows it; the rider's
+     * Day, Night, Schedule and Ambient choices are untouched.
+     */
+    private fun hostNightOrNull(uiMode: Int): Boolean? = OpenDashLink.night ?: nightModeOrNull(uiMode)
+
+    private val openDashNightListener: () -> Unit = {
+        if (!isDestroyed) hostNightOrNull(resources.configuration.uiMode)?.let { nightModeController.systemChanged(it) }
+    }
+
     private fun refreshConfiguration(
         newConfig: Configuration = resources.configuration,
         source: ThemeModeDiagnostics.Source,
@@ -6212,7 +6244,7 @@ open class CarPlayHostActivity : ComponentActivity() {
         lastConfiguration = Configuration(newConfig)
         nightModeDiagnosticSource = source
         try {
-            nightModeOrNull(newConfig.uiMode)?.let { nightModeController.systemChanged(it) }
+            hostNightOrNull(newConfig.uiMode)?.let { nightModeController.systemChanged(it) }
         } finally {
             nightModeDiagnosticSource = ThemeModeDiagnostics.Source.CARPLAY_MODE
         }
@@ -7007,6 +7039,7 @@ open class CarPlayHostActivity : ComponentActivity() {
         sink = null
         sessionDisplay = null
         discardLastPicture()
+        OpenDashLink.sessionStopped()
         Log.i(TAG, "shutdown reason=$reason terminateProcess=$terminateProcess")
         teardownExecutor.execute {
             closeRetiringController(oldController)

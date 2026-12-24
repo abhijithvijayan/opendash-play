@@ -96,7 +96,7 @@
     <string name="safe_area_mapping_summary">Área segura: %1$d x %2$d em (%3$d, %4$d) de %5$d x %6$d</string>
     <string name="settings_android9_compat">As seguintes configurações não estão disponíveis e ficam ocultas no Android 9 (API 28):\n• Decodificador HEVC por software — a decodificação por hardware é usada no lugar.</string>
     <string name="settings_mfi_address_hint">O endereço deve começar com http:// ou https://. O token é opcional e enviado como bearer token de Authorization.</string>
-    <string name="app_name">DiPlay</string>
+    <string name="app_name">OpenDash Play</string>
     <string name="language_section_title">Idioma</string>
     <string name="language_app_language">Idioma do app</string>
     <string name="language_system_default">Padrão do sistema</string>

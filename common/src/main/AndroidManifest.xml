@@ -19,8 +19,12 @@
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
     <!-- Optional, owner-enabled Usage Access for the verified DiLink 5.1 cluster profile. -->
     <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" tools:ignore="ProtectedPermissions" />
+    <!-- OpenDash's projection link (signature-level: only an app signed with OpenDash's key holds it). -->
+    <uses-permission android:name="in.abhijithvijayan.opendash.permission.PROJECTION" />
     <!-- The centre card also follows whichever launcher is the default home. -->
     <queries>
+        <!-- OpenDash, the scooter's dashboard, whose link service this app binds during a session. -->
+        <package android:name="in.abhijithvijayan.opendash" />
         <package android:name="com.byd.carsettings" />
         <!-- Opt-in (#1450): Android's own Bluetooth player, asked to take audio focus back. -->
         <package android:name="com.android.bluetooth" />
