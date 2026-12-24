@@ -42,6 +42,7 @@ class ExternalIntentExtrasTest {
     }
 
     @After fun cleanup() {
+        TestIdentity.reset()
         controllers.forEach { runCatching { it.pause().stop().destroy() } }
         CarPlayBackgroundSession.clear()
     }
@@ -58,28 +59,11 @@ class ExternalIntentExtrasTest {
 
     private fun page(activity: DiPlayActivity) = ReflectionHelpers.getField<String>(activity, "page")
 
-    private fun backupServer(activity: DiPlayActivity) =
-        ReflectionHelpers.getField<Any?>(activity, "backupServer")
-
     private fun external(vararg extras: Pair<String, Any>) = Intent(app, DiPlayActivity::class.java).apply {
         for ((key, value) in extras) when (value) {
             is Boolean -> putExtra(key, value)
             else -> putExtra(key, value.toString())
         }
-    }
-
-    @Test fun externalIntentCannotOpenTheBackupPage() {
-        val activity = open(external("page" to "backup")).get()
-        assertEquals("home", page(activity))
-        assertNull(backupServer(activity))
-    }
-
-    @Test fun externalNewIntentCannotOpenTheBackupPage() {
-        val controller = open(Intent(app, DiPlayActivity::class.java))
-        controller.newIntent(external("page" to "backup"))
-        shadowOf(Looper.getMainLooper()).idle()
-        assertEquals("home", page(controller.get()))
-        assertNull(backupServer(controller.get()))
     }
 
     @Test fun pagesDiPlayOpensItselfStillOpen() {
@@ -150,8 +134,8 @@ class ExternalIntentExtrasTest {
     private fun coldStart(intent: Intent): DiPlayActivity {
         val controller = Robolectric.buildActivity(DiPlayActivity::class.java, intent)
         controllers += controller
-        // Source-only test builds have no authentication assets; a remote target skips loading them.
-        AirPlayPersistence.saveMfiTarget(app, MfiTarget.REMOTE)
+        // Source-only test builds have no authentication assets.
+        TestIdentity.assumeLoaded()
         controller.create()
         return controller.get()
     }

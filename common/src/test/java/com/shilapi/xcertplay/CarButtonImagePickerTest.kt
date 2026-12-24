@@ -163,44 +163,6 @@ class CarButtonImagePickerTest {
         match = IntentFilter.MATCH_CATEGORY_TYPE
     }
 
-    @Test fun savingCarButtonNameMarksTheActiveSessionWithoutStoppingIt() = withHome { activity ->
-        val session = mock(CarPlayController::class.java)
-        val sink = mock(AndroidMediaSink::class.java)
-        val previousName = AirPlayPersistence.loadOemLabel(activity)
-        var stops = 0
-        CarPlayBackgroundSession.store(session, sink, 800, 480, Any(),
-            CarPlaySessionDisplay(800, 480, Surface.ROTATION_0, false, false, 800, 480)) {
-            stops++
-        }
-        CarPlayBackgroundSession.active = true
-        PendingReconnect.clear()
-        try {
-            ReflectionHelpers.setField(activity, "page", "settings")
-            ReflectionHelpers.setField(activity, "settingsCategory", SettingsCategory.VEHICLE)
-            ReflectionHelpers.callInstanceMethod<Unit>(activity, "render")
-            val bar = ReflectionHelpers.getField<View>(activity, "reconnectBar")
-            assertEquals(View.GONE, bar.visibility)
-            val name = views(activity.window.decorView).filterIsInstance<Button>().single {
-                it.text.startsWith(activity.getString(R.string.car_button_name) + " · ")
-            }
-            name.performClick()
-            val dialog = requireNotNull(ShadowAlertDialog.getLatestAlertDialog())
-            views(dialog.window!!.decorView).filterIsInstance<EditText>().single().setText("My car")
-            dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick()
-            shadowOf(Looper.getMainLooper()).idle()
-
-            assertEquals("My car", AirPlayPersistence.loadOemLabel(activity))
-            assertTrue(PendingReconnect.isPending(session))
-            assertEquals(View.VISIBLE, bar.visibility)
-            assertSame(session, CarPlayBackgroundSession.snapshot()?.controller)
-            assertEquals(0, stops)
-            assertNull(shadowOf(activity).nextStartedActivity)
-        } finally {
-            AirPlayPersistence.saveOemLabel(activity, previousName)
-            PendingReconnect.clear()
-        }
-    }
-
     private fun assertDocumentFilter(intent: Intent) {
         assertEquals(Intent.ACTION_OPEN_DOCUMENT, intent.action)
         assertEquals(listOf("image/*"), intent.getStringArrayExtra(Intent.EXTRA_MIME_TYPES)?.toList())

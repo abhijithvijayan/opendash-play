@@ -107,18 +107,14 @@ internal object WheelKeyServiceReset {
 
     /**
      * The command adbd runs. Its child leaves adbd's process group first (setsid), or it would end with this
-     * stream or with DiPlay, and waits a second so the reply gets out. Force-stopping an app also takes its other
-     * accessibility services off the allowed list, so USB auto-confirm goes back when it was on
-     * ([keepUsbConfirm]), after Android has handled the force-stop.
+     * stream or with DiPlay, and waits a second so the reply gets out.
      */
-    internal fun command(packageName: String, keepUsbConfirm: Boolean): String {
+    internal fun command(packageName: String): String {
         require(Regex("[A-Za-z0-9_]+(?:\\.[A-Za-z0-9_]+)+").matches(packageName))
-        val script = listOfNotNull(
+        val script = listOf(
             "sleep 1",
             "am force-stop $packageName",
             "sleep 2",
-            "( ${UsbPermissionSetup.command(UsbPermissionSetup.Permission.ACCESSIBILITY, packageName)} )"
-                .takeIf { keepUsbConfirm },
             "am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER " +
                 "-n $packageName/${DiPlayActivity::class.java.name}",
         ).joinToString("; ")
@@ -297,7 +293,7 @@ internal object WheelKeyServiceReset {
     ): Boolean =
         synchronized(UsbPermissionSetup.accessibilityLock) {
             if (sent) return@synchronized false
-            val command = command(app.packageName, UsbAutoConfirmService.isEnabled(app))
+            val command = command(app.packageName)
             val previous = load(app)
             val now = SystemClock.elapsedRealtime()
             // Stored first, because DiPlay is gone right after. Without the record a restart could repeat.

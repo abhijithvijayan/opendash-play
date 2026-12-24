@@ -6,7 +6,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import com.shilapi.xcertplay.host.R
-import com.shilapi.xcertplay.setup.SetupGuide
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -45,18 +44,8 @@ class ChooseIphoneTitleTest {
         Intent(context, DiPlayActivity::class.java).putExtra("page", page),
     ).setup().get().also { opened += it }
 
-    /** Connection setup, the setup guide's iPhone step, and Settings → Connection: each has the button. */
-    private fun pages(): List<Pair<String, DiPlayActivity>> = listOf(
-        "connection setup" to open("connection"),
-        "setup guide" to open("setup").also {
-            ReflectionHelpers.setField(it, "setupStep", SetupGuide.STEP_IPHONE)
-            ReflectionHelpers.callInstanceMethod<Unit>(it, "render")
-        },
-        "settings" to open("settings").also {
-            ReflectionHelpers.setField(it, "settingsCategory", SettingsCategory.CONNECTION)
-            ReflectionHelpers.callInstanceMethod<Unit>(it, "render")
-        },
-    )
+    /** Settings → Overview has the one button that names the iPhone. */
+    private fun pages(): List<Pair<String, DiPlayActivity>> = listOf("settings" to open("settings"))
 
     private fun texts(screen: DiPlayActivity): List<String> =
         descendants(screen.window.decorView).filterIsInstance<TextView>().map { it.text.toString() }.toList()
@@ -75,14 +64,6 @@ class ChooseIphoneTitleTest {
             assertEquals(name, listOf(screen.getString(R.string.choose_iphone)), chooseButtons(screen))
             assertFalse(name, texts(screen).any { "Your iPhone" in it })
         }
-    }
-
-    @Test fun theSetupGuideNoLongerNamesAnIphoneUnderNoIphoneChosenYet() {
-        val (_, guide) = pages()[1]
-        val shown = texts(guide)
-        val none = shown.indexOf(guide.getString(R.string.setup_iphone_none))
-        assertTrue(shown.toString(), none >= 0)
-        assertEquals(guide.getString(R.string.choose_iphone), shown[none + 1])
     }
 
     @Test fun aChosenIphoneIsNamedOnTheButton() {

@@ -50,7 +50,7 @@ class BydSettingsDecoyTest {
         content = LinearLayout(activity)
         // Render the one card that holds the button under test rather than the whole settings page.
         ReflectionHelpers.setField(activity, "settingsSectionFilter",
-            setOf(SettingsSection.PERMISSIONS_AND_HELP))
+            setOf(SettingsSection.CONNECTION_SETUP))
     }
 
     /** Installs a component that can be opened by name, without claiming any action. */

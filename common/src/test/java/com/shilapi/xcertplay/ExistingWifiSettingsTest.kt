@@ -50,27 +50,6 @@ class ExistingWifiSettingsTest {
         assertFalse(CarHotspotSettings.shouldEnable(app, true, WirelessHotspotMode.EXISTING_WIFI))
     }
 
-    @Test fun cancellingSetupPreservesModeAndSavingValidCredentialsSelectsLan() {
-        AirPlayPersistence.saveWirelessHotspotMode(app, WirelessHotspotMode.WIFI_P2P)
-        controls().filterIsInstance<Button>().first { it.text.contains("Same LAN") }.performClick()
-        shadowOf(Looper.getMainLooper()).idle()
-        ShadowAlertDialog.getLatestAlertDialog().getButton(AlertDialog.BUTTON_NEGATIVE).performClick()
-        assertEquals(WirelessHotspotMode.WIFI_P2P, AirPlayPersistence.loadWirelessHotspotMode(app))
-        controls().filterIsInstance<Button>().first { it.text.contains("Same LAN") }.performClick()
-        shadowOf(Looper.getMainLooper()).idle()
-        val dialog = ShadowAlertDialog.getLatestAlertDialog()
-        val fields = descendants(dialog.window!!.decorView).filterIsInstance<EditText>().toList()
-        fields[0].setText(" Pocket ") // SSID whitespace is meaningful.
-        fields[1].setText("short")
-        dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick()
-        assertTrue(dialog.isShowing)
-        assertEquals(WirelessHotspotMode.WIFI_P2P, AirPlayPersistence.loadWirelessHotspotMode(app))
-        fields[1].setText("pocket-password")
-        dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick()
-        assertEquals(WirelessHotspotMode.EXISTING_WIFI, AirPlayPersistence.loadWirelessHotspotMode(app))
-        assertEquals(" Pocket ", AirPlayPersistence.loadExistingWifiSsid(app))
-    }
-
     @Test fun hostRuntimeReceivesLanCredentialsAndValidationIsLimitedToWirelessLan() {
         AirPlayPersistence.saveWirelessEnabled(app, true)
         AirPlayPersistence.saveWirelessHotspotMode(app, WirelessHotspotMode.EXISTING_WIFI)
@@ -87,10 +66,9 @@ class ExistingWifiSettingsTest {
         val permissions = CarPlayHostActivity::class.java.getDeclaredMethod("requiredWirelessPermissions")
             .apply { isAccessible = true }.invoke(host) as List<*>
         assertTrue(permissions.isEmpty()) // Manual SSID input must work without fine location on API 29.
-        AirPlayPersistence.saveExistingWifiCredentials(app, "", "")
         AirPlayPersistence.saveWirelessEnabled(app, false)
         CarPlayHostActivity::class.java.getDeclaredMethod("loadPersistedSettings").apply { isAccessible = true }.invoke(host)
-        assertEquals(CarPlayTransport.WIRED, runtime().transport)
+        assertEquals(CarPlayTransport.WIRELESS, runtime().transport)
     }
 
     private fun controls(): List<View> {

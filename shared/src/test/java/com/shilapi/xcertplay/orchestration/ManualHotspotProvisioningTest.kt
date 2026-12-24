@@ -12,11 +12,11 @@ class ManualHotspotProvisioningTest {
     private val passphraseAlphabet = "abcdefghijkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789"
 
     @Test
-    fun ssidFollowsTheDiplayXXXXShape() {
+    fun ssidFollowsTheOpenDashXXXXShape() {
         val generated = ManualHotspotProvisioning.generate(Random(1))
-        assertTrue(generated.ssid.startsWith("DiPlay-"))
-        assertEquals("DiPlay-XXXX".length, generated.ssid.length)
-        assertTrue(generated.ssid.removePrefix("DiPlay-").all { it in ssidAlphabet })
+        assertTrue(generated.ssid.startsWith("OpenDash-"))
+        assertEquals("OpenDash-XXXX".length, generated.ssid.length)
+        assertTrue(generated.ssid.removePrefix("OpenDash-").all { it in ssidAlphabet })
     }
 
     @Test

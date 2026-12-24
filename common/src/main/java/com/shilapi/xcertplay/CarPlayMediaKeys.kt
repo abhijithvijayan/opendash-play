@@ -363,7 +363,7 @@ internal object CarPlayMediaKeys {
         if (!carBluetoothAudio || session != null || nowPlaying.title.isNullOrBlank()) return
         val context = appContext ?: return
         displayOnly = true
-        session = MediaSession(context, "DiPlay CarPlay").apply {
+        session = MediaSession(context, "OpenPlay CarPlay").apply {
             setCallback(displayOnlyCallback, mainHandler)
             setMetadata(androidMetadata(nowPlaying, shownArtworkLocked()))
             isActive = true
@@ -411,7 +411,7 @@ internal object CarPlayMediaKeys {
                 if (it) forwardGrantedFocusLocked()
             }
         }
-        session = MediaSession(context, "DiPlay CarPlay").apply {
+        session = MediaSession(context, "OpenPlay CarPlay").apply {
             setCallback(callback, mainHandler)
             setMetadata(androidMetadata(nowPlaying, shownArtworkLocked()))
             isActive = true

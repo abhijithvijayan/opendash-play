@@ -86,36 +86,6 @@ class ClusterSpeedometerSettingsTest {
         controller.pause().stop().destroy()
     }
 
-    @Test fun speedometerControlsOnlyAppearWithClusterMapEnabled() {
-        val controller = Robolectric.buildActivity(DiPlayActivity::class.java,
-            Intent(context, DiPlayActivity::class.java).putExtra("page", "settings")).setup()
-        val activity = controller.get()
-        ReflectionHelpers.setField(activity, "settingsCategory", SettingsCategory.ADVANCED)
-        fun hasToggle(id: Int = com.shilapi.xcertplay.host.R.string.settings_cluster_speedometer): Boolean {
-            fun texts(view: View): List<String> = if (view is android.view.ViewGroup)
-                (0 until view.childCount).flatMap { texts(view.getChildAt(it)) }
-                else if (view is android.widget.TextView) listOf(view.text.toString()) else emptyList()
-            return texts(activity.window.decorView).contains(activity.getString(id))
-        }
-        ReflectionHelpers.callInstanceMethod<Unit>(activity, "render")
-        assertFalse(hasToggle())
-        AirPlayPersistence.saveClusterMapEnabled(context, true)
-        ReflectionHelpers.callInstanceMethod<Unit>(activity, "render")
-        assertTrue(hasToggle())
-        val colorSetting = com.shilapi.xcertplay.host.R.string.settings_cluster_speedometer_album_color
-        assertFalse(hasToggle(colorSetting))
-        AirPlayPersistence.saveClusterSpeedometerEnabled(context, true)
-        ReflectionHelpers.callInstanceMethod<Unit>(activity, "render")
-        assertTrue(hasToggle(colorSetting))
-        AirPlayPersistence.saveClusterSpeedometerEnabled(context, false)
-        ReflectionHelpers.callInstanceMethod<Unit>(activity, "render")
-        assertFalse(hasToggle(colorSetting))
-        AirPlayPersistence.saveClusterMapEnabled(context, false)
-        ReflectionHelpers.callInstanceMethod<Unit>(activity, "render")
-        assertFalse(hasToggle())
-        controller.pause().stop().destroy()
-    }
-
     @Test fun albumBackgroundFadesRetainsOpacityAndRestoresDefaultWithoutRestartingSpeed() {
         ClusterMusicState.publish(com.shilapi.xcertplay.media.CarPlayNowPlaying(), null)
         shadowOf(Looper.getMainLooper()).idle()

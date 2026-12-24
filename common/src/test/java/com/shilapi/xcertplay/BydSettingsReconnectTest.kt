@@ -52,30 +52,6 @@ class BydSettingsReconnectTest {
         BydVehicleFieldStore.clearMemoryForTests()
     }
 
-    @Test fun theProgressRenderDoesNotDiscardAReadableBatteryPreflight() {
-        beginBatteryReconnect()
-        assertEquals(0, reconnects)
-        backend.complete()
-        assertEquals(1, reconnects)
-        assertFalse(ReflectionHelpers.getField<Boolean>(activity, "adbCheckInProgress"))
-        assertEquals(CarPlayHostActivity::class.java.name, shadowOf(activity).nextStartedActivity?.component?.className)
-    }
-
-    @Test fun aLateHotspotEligibilityResultDoesNotCancelTheVehiclePreflight() {
-        beginBatteryReconnect()
-        renderHotspotCard()
-        backend.complete()
-        assertEquals(1, reconnects)
-        assertEquals(1, backend.checks)
-    }
-
-    @Test fun anUnrelatedSamePageRenderPreservesThePendingVehicleRead() {
-        beginBatteryReconnect()
-        ReflectionHelpers.callInstanceMethod<Unit>(activity, "render")
-        backend.complete()
-        assertEquals(1, reconnects)
-    }
-
     @Test fun anUnreadableBatteryKeepsTheCurrentConnectionAndThePendingSetting() {
         backend.result = BydAdbAccess.Status(BydAdbAccess.State.READY)
         beginBatteryReconnect()

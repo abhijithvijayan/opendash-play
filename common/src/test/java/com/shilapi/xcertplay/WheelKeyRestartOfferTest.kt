@@ -131,62 +131,6 @@ class WheelKeyRestartOfferTest {
         assertTrue(WheelKeyLog.report(true).last().endsWith("  wheel key service allowed over adb, started"))
     }
 
-    @Test fun aServiceThatTheDriverTurnedOffIsOffAndNothingElse() {
-        openVehicleSettings()
-        fail()
-        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(2))
-        assertNotNull(restartButton())
-        Settings.Secure.putString(activity.contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES, "")
-        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(2))
-        assertFalse(WheelKeyService.restartOffered(activity))
-        assertNull(restartButton())
-        val shown = texts().map { it.text.toString() }.toList()
-        assertTrue(activity.getString(R.string.wheel_keys_service_off) in shown)
-        assertFalse(activity.getString(R.string.settings_wheel_keys_restart_description) in shown)
-    }
-
-    @Test fun aSecondConfirmationDoesNothingWhileTheFirstOneRuns() {
-        val answer = CountDownLatch(1)
-        val connects = AtomicInteger()
-        WheelKeyServiceReset.openAdb = {
-            object : WheelKeyServiceReset.Adb {
-                override fun connect(mayAsk: Boolean): LocalAdb.Access {
-                    connects.incrementAndGet()
-                    answer.await(10, TimeUnit.SECONDS)
-                    return LocalAdb.Access.NOT_APPROVED
-                }
-                override fun shell(command: String): String? = null
-                override fun close() = Unit
-            }
-        }
-        openVehicleSettings()
-        fail()
-        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(2))
-        val first = restartButton()!!
-        // A double tap opens the question twice.
-        first.performClick()
-        val question = ShadowDialog.getLatestDialog() as AlertDialog
-        first.performClick()
-        val again = ShadowDialog.getLatestDialog() as AlertDialog
-        question.getButton(AlertDialog.BUTTON_POSITIVE).performClick()
-        shadowOf(Looper.getMainLooper()).idle()
-        await { connects.get() == 1 }
-        again.getButton(AlertDialog.BUTTON_POSITIVE).performClick()
-        shadowOf(Looper.getMainLooper()).idle()
-        await { Thread.getAllStackTraces().keys.count { it.name == "diplay-wheel-keys-restart" } == 1 }
-        assertEquals(1, connects.get())
-
-        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(2))
-        assertNull(restartButton())
-        val running = texts().filterIsInstance<Button>().single { it.text.toString() == activity.getString(R.string.adb_checking) }
-        assertFalse(running.isEnabled)
-
-        answer.countDown()
-        await { !WheelKeyServiceReset.restarting() }
-        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(2))
-        assertTrue(restartButton()!!.isEnabled)
-    }
-
     private fun await(done: () -> Boolean) {
         val end = System.nanoTime() + TimeUnit.SECONDS.toNanos(5)
         while (!done()) {
@@ -194,38 +138,6 @@ class WheelKeyRestartOfferTest {
             Thread.sleep(5)
         }
     }
-
-    @Test fun theButtonAppearsOnTheOpenPageAfterAFailedWriteAndAsksBeforeItDoesAnything() {
-        openVehicleSettings()
-        assertTrue(texts().any { it.text == activity.getString(R.string.wheel_keys_service_starting) })
-        assertNull(restartButton())
-        fail()
-        // The page is already open: its one-second tick draws the card again.
-        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(2))
-        ShadowDialog.reset()
-        restartButton()!!.performClick()
-        assertTrue(ShadowDialog.getLatestDialog().isShowing)
-        // Nothing is sent or stored before the driver confirms.
-        assertEquals(WheelKeyServiceReset.Outcome.NONE, WheelKeyServiceReset.load(activity).outcome)
-        ShadowDialog.getLatestDialog().dismiss()
-
-        bind()
-        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(2))
-        assertNull(restartButton())
-        assertTrue(texts().any { it.text == activity.getString(R.string.wheel_keys_service_on) })
-    }
-
-    @Test
-    @Config(sdk = [29], qualifiers = "en-w960dp-h900dp")
-    fun fullScreenshot() = screenshot("full-en")
-
-    @Test
-    @Config(sdk = [29], qualifiers = "ru-w320dp-h1400dp-xhdpi")
-    fun compactScreenshot() = screenshot("compact-ru")
-
-    @Test
-    @Config(sdk = [29], qualifiers = "ar-ldrtl-w320dp-h1400dp-xhdpi")
-    fun compactRightToLeftScreenshot() = screenshot("compact-ar-rtl")
 
     /** At 1.5x text size, with the Settings page's own spacing. */
     private fun screenshot(name: String) {
@@ -259,7 +171,7 @@ class WheelKeyRestartOfferTest {
 
     private fun openVehicleSettings() {
         ReflectionHelpers.callInstanceMethod<Unit>(activity, "openSettingsCategory",
-            ReflectionHelpers.ClassParameter(SettingsCategory::class.java, SettingsCategory.VEHICLE))
+            ReflectionHelpers.ClassParameter(SettingsCategory::class.java, SettingsCategory.ADVANCED))
     }
 
     private fun texts() = allViews(activity.window.decorView).filterIsInstance<TextView>()

@@ -85,7 +85,7 @@ class CarPlayHostSettingsTest {
         setField("activeDisplaySize", size)
         CarPlayBackgroundSession::class.java.getDeclaredField("owner").apply { isAccessible = true }
             .set(CarPlayBackgroundSession, activity)
-        AirPlayPersistence.saveMfiTarget(activity, MfiTarget.USB_CH341)
+        TestIdentity.assumeLoaded()
         AirPlayPersistence.saveWirelessHotspotMode(activity, WirelessHotspotMode.WIFI_P2P)
         // OpenDash Play reports location by default, and a start then asks for it first; these
         // tests start from a rider who turned it off (the location tests here turn it on themselves).
@@ -95,6 +95,7 @@ class CarPlayHostSettingsTest {
     }
 
     @After fun tearDown() {
+        TestIdentity.reset()
         (field("shuttingDown") as AtomicBoolean).set(true)
         (field("mainHandler") as Handler).removeCallbacksAndMessages(null)
         (field("teardownExecutor") as ExecutorService).shutdownNow()
@@ -191,48 +192,15 @@ class CarPlayHostSettingsTest {
             // Exit ends CarPlay: it stays at the end of the More page, never pinned next to Save.
             val exit = action(R.string.exit_application)
             val pageHost = scroll.getChildAt(0) as ViewGroup
-            val morePage = pageHost.getChildAt(pageHost.childCount - 1) as ViewGroup
-            assertTrue(morePage.getChildAt(morePage.childCount - 1) === exit)
+            val scooterPage = pageHost.getChildAt(0) as ViewGroup
+            assertTrue(scooterPage.getChildAt(scooterPage.childCount - 1) === exit)
             assertTrue(views(scroll).any { it === exit })
         }
-    }
-
-    @Test fun categoryNavigationShowsOnePageAndKeepsSavePinned() {
-        invoke("openSettingsMenu")
-        val panel = (menu() as ViewGroup).getChildAt(0)
-        val scroll = views(panel).filterIsInstance<ScrollView>().first {
-            it.getChildAt(0) is android.widget.FrameLayout
-        }
-        val pages = scroll.getChildAt(0) as ViewGroup
-        assertEquals(1, (0 until pages.childCount).count { pages.getChildAt(it).visibility == View.VISIBLE })
-        val save = views(panel).filterIsInstance<Button>().first {
-            it.text == activity.getString(R.string.save_and_reconnect)
-        }
-        assertFalse(views(scroll).contains(save))
-
-        views(panel).filterIsInstance<Button>().first {
-            it.text == activity.getString(R.string.settings_display)
-        }.performClick()
-        assertEquals("display", field("settingsMenuCategoryKey"))
-        assertEquals(1, (0 until pages.childCount).count { pages.getChildAt(it).visibility == View.VISIBLE })
-        fun page(key: String) = (0 until pages.childCount).map(pages::getChildAt).single { it.tag == key }
-        assertTrue(views(page("display")).filterIsInstance<TextView>().any {
-            it.text == activity.getString(R.string.frame_rate)
-        })
-        assertTrue(views(page("display")).filterIsInstance<TextView>().any {
-            it.text == activity.getString(R.string.carplay_dock)
-        })
-        assertFalse(views(page("display")).filterIsInstance<TextView>().any { it.text == "HEVC (H.265)" })
-        assertTrue(views(page("advanced")).filterIsInstance<TextView>().any { it.text == "HEVC (H.265)" })
-        assertTrue(views(page("vehicle")).filterIsInstance<Button>().any {
-            it.text == activity.getString(R.string.settings_gesture_fingers, 3)
-        })
     }
 
     @Test
     @Config(qualifiers = "en-w320dp-h480dp-xhdpi")
     fun narrowHighDensityMenuKeepsCategoryAndActionsInThePanel() {
-        setField("settingsMenuCategoryKey", "more")
         invoke("openSettingsMenu")
         val overlay = menu() as ViewGroup
         repeat(2) {
@@ -253,30 +221,7 @@ class CarPlayHostSettingsTest {
         }
         assertFalse(views(contentScroll).contains(save))
         assertTrue(exit.width <= contentScroll.width)
-        assertEquals("more", field("settingsMenuCategoryKey"))
-    }
-
-    @Test
-    @Config(qualifiers = "en-w1920dp-h1080dp-mdpi")
-    fun appearanceChangeRestoresContentScrollRatherThanCategoryRail() {
-        setField("settingsMenuCategoryKey", "display")
-        invoke("openSettingsMenu")
-        fun layoutMenu() {
-            repeat(2) {
-                menu().measure(View.MeasureSpec.makeMeasureSpec(1920, View.MeasureSpec.EXACTLY),
-                    View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY))
-                menu().layout(0, 0, 1920, 1080)
-            }
-        }
-        layoutMenu()
-        (field("settingsMenuContentScroll") as ScrollView).scrollTo(0, 180)
-        assertEquals(180, (field("settingsMenuContentScroll") as ScrollView).scrollY)
-        AirPlayPersistence.saveAppAppearance(activity, AppAppearance.LIGHT)
-        invoke("refreshAppAppearance")
-        layoutMenu()
-        shadowOf(Looper.getMainLooper()).idle()
-        assertEquals("display", field("settingsMenuCategoryKey"))
-        assertEquals(180, (field("settingsMenuContentScroll") as ScrollView).scrollY)
+        assertEquals("scooter", field("settingsMenuCategoryKey"))
     }
 
     @Test
@@ -385,28 +330,6 @@ class CarPlayHostSettingsTest {
         assertEquals(activity.getString(CarBrandBadge.DENZA.labelRes), (field("iconStatusView") as TextView).text)
     }
 
-    @Test fun aSessionStartingAsTheMenuClosesSendsTheIconThatIsPutBack() {
-        val icon = activity.resources.openRawResource(R.raw.placeholder_icon).use { it.readBytes() }
-        AirPlayPersistence.saveCustomAirPlayIcon(activity, icon)
-        // A real icon thread: the session has to wait for it, which a paused one would never answer.
-        (field("iconExecutor") as ExecutorService).shutdownNow()
-        val iconThread = Executors.newSingleThreadExecutor()
-        setField("iconExecutor", iconThread)
-        activity.iconIoWaitMillis = 30_000 // a busy test machine must not run into the driver's limit
-        attachController()
-        invoke("openSettingsMenu")
-        views(menu()).filterIsInstance<Button>()
-            .first { it.text == activity.getString(R.string.default_icon) }.performClick()
-        iconThread.submit {}.get(10, TimeUnit.SECONDS)
-        assertNull(AirPlayPersistence.loadCustomAirPlayIconFile(activity))
-        // The icon thread is busy as the menu closes, so the icon is not back yet when the session asks.
-        iconThread.execute { Thread.sleep(150) }
-        invoke("cancelSettingsEdits")
-
-        val sent = invoke("loadAirPlayIcon") as AirPlayIcon
-        assertArrayEquals(AirPlayIconSizing.fit(icon)!!.second, sent.data)
-        assertArrayEquals(icon, AirPlayPersistence.loadCustomAirPlayIconFile(activity)!!.readBytes())
-    }
 
     @Test fun closeButtonDiscardsEditsWithoutRestartingCarPlay() {
         val controller = attachController()
@@ -892,27 +815,6 @@ class CarPlayHostSettingsTest {
         assertTrue(AirPlayPersistence.loadAdvancedAudioChannelMapping(activity))
     }
 
-    @Test fun reopeningShowsSavedValuesFromTheMenuAndFromFullSettings() {
-        attachController()
-        invoke("openSettingsMenu")
-        val built = menu()
-        input(R.string.manufacturer).setText("Saved maker")
-        invoke("saveSettingsAndReconnect")
-        assertEquals("Saved maker", AirPlayPersistence.loadManufacturer(activity))
-        invoke("openSettingsMenu")
-        // The menu already shows what it saved.
-        assertSame(built, menu())
-        assertEquals("Saved maker", input(R.string.manufacturer).text.toString())
-        invoke("cancelSettingsEdits")
-
-        // The full settings screen saves while this menu is closed.
-        AirPlayPersistence.saveManufacturer(activity, "Full settings maker")
-        AirPlayPersistence.saveDebugLogsEnabled(activity, !AirPlayPersistence.loadDebugLogsEnabled(activity))
-        invoke("openSettingsMenu")
-        assertNotSame(built, menu())
-        assertEquals("Full settings maker", input(R.string.manufacturer).text.toString())
-        assertEquals(AirPlayPersistence.loadDebugLogsEnabled(activity), switch(R.string.show_on_screen_debug_logs).isChecked)
-    }
 
     // Android and the session can change what the menu is built from while it is open.
     @Test fun aMenuBuiltForAnotherDensityIsNotReused() {
@@ -992,25 +894,6 @@ class CarPlayHostSettingsTest {
         assertTrue(line, line.contains("DIRECT-dp-test"))
     }
 
-    @Test fun aReusedMenuDropsTheMessageOfARejectedSave() {
-        AirPlayPersistence.saveWirelessEnabled(activity, false)
-        AirPlayPersistence.saveWirelessHotspotMode(activity, WirelessHotspotMode.MANUAL)
-        AirPlayPersistence.saveManualHotspotSsid(activity, "")
-        attachController()
-        invoke("openSettingsMenu")
-        val built = menu()
-        // Switching to wireless checks the car hotspot, which is not set up, so Save is rejected.
-        setField("wirelessEnabled", true)
-        saveButton().performClick()
-        val message = field("manualHotspotErrorView") as TextView
-        assertTrue(field("menuOpen") as Boolean)
-        assertEquals(View.VISIBLE, message.visibility)
-        setField("wirelessEnabled", false)
-        invoke("cancelSettingsEdits")
-        invoke("openSettingsMenu")
-        assertSame(built, menu())
-        assertEquals(View.GONE, message.visibility)
-    }
 
     @Test fun customResolutionSurvivesCancelAndUnrelatedSettingsSave() {
         for (percent in listOf(73, 157, 160)) {
@@ -1061,14 +944,11 @@ class CarPlayHostSettingsTest {
         invoke("openSettingsMenu")
         setField("wirelessHotspotMode", WirelessHotspotMode.MANUAL)
         setField("manualHotspotSsid", "Draft hotspot")
-        setField("mfiTarget", MfiTarget.LOCAL)
         invoke("onResume")
         assertEquals(WirelessHotspotMode.MANUAL, field("wirelessHotspotMode"))
         assertEquals("Draft hotspot", field("manualHotspotSsid"))
-        assertEquals(MfiTarget.LOCAL, field("mfiTarget"))
         invoke("cancelSettingsEdits")
         assertEquals(WirelessHotspotMode.WIFI_P2P, field("wirelessHotspotMode"))
-        assertEquals(MfiTarget.USB_CH341, field("mfiTarget"))
     }
 
     @Test fun lightAppearanceRepaintsAnOpenMenuWithoutLosingDraftState() {
@@ -1122,47 +1002,6 @@ class CarPlayHostSettingsTest {
         assertEquals(1, field("restartGeneration"))
     }
 
-    // Switching to wireless puts the hotspot to use, so its details are checked although nobody touched them.
-    @Test fun switchingToWirelessChecksTheUnsetHotspot() {
-        AirPlayPersistence.saveWirelessEnabled(activity, false)
-        AirPlayPersistence.saveWirelessHotspotMode(activity, WirelessHotspotMode.MANUAL)
-        AirPlayPersistence.saveManualHotspotSsid(activity, "")
-        invoke("loadPersistedSettings")
-        attachController()
-        invoke("openSettingsMenu")
-        setField("wirelessEnabled", true)
-        saveButton().performClick()
-        assertTrue("Save stored wireless CarPlay without a hotspot", field("menuOpen") as Boolean)
-        assertEquals("connection", field("settingsMenuCategoryKey"))
-        val message = field("manualHotspotErrorView") as TextView
-        assertEquals(View.VISIBLE, message.visibility)
-        assertEquals(activity.getString(R.string.hotspot_ssid_is_required), message.text.toString())
-        assertFalse(AirPlayPersistence.loadWirelessEnabled(activity))
-        assertEquals(0, field("restartGeneration"))
-    }
-
-    @Test fun aRejectedHotspotEditOpensTheConnectionPageWithItsMessage() {
-        AirPlayPersistence.saveWirelessHotspotMode(activity, WirelessHotspotMode.MANUAL)
-        AirPlayPersistence.saveManualHotspotSsid(activity, "Car hotspot")
-        AirPlayPersistence.saveManualHotspotPassphrase(activity, "password1")
-        AirPlayPersistence.saveManualHotspotSecurity(activity, ManualHotspotSecurity.WPA2)
-        invoke("loadPersistedSettings")
-        attachController()
-        invoke("openSettingsMenu")
-        views(menu()).filterIsInstance<Button>().first { it.text == activity.getString(R.string.settings_more) }
-            .performClick()
-        setField("manualHotspotSsid", "")
-        saveButton().performClick()
-        assertTrue(field("menuOpen") as Boolean)
-        assertEquals("connection", field("settingsMenuCategoryKey"))
-        assertEquals(View.VISIBLE, views(menu()).first { it.tag == "connection" }.visibility)
-        assertEquals(View.GONE, views(menu()).first { it.tag == "more" }.visibility)
-        val message = field("manualHotspotErrorView") as TextView
-        assertEquals(View.VISIBLE, message.visibility)
-        assertEquals(activity.getString(R.string.hotspot_ssid_is_required), message.text.toString())
-        assertEquals("Car hotspot", AirPlayPersistence.loadManualHotspotSsid(activity))
-        assertEquals(0, field("restartGeneration"))
-    }
 
     // Galaxy Note20 in portrait: the menu said "1080 x 2249 -> 1080 x 2250" while DiPlay asked for 1080x2248.
     @Test fun theDisplaySummaryNamesTheSizeThatIsRequested() {
@@ -1281,16 +1120,6 @@ class CarPlayHostSettingsTest {
         assertEquals(0, field("restartGeneration"))
     }
 
-    @Test fun savingWiredModeAfterWifiResetFailureRestartsWithTheNewSettings() {
-        attachController()
-        AirPlayPersistence.saveWirelessEnabled(activity, true)
-        invoke("openSettingsMenu")
-        report(CarPlayStatus.Failed("Wi-Fi needs a reset", wifiResetRequired = true))
-        setField("wirelessEnabled", false)
-        invoke("saveSettingsAndReconnect")
-        assertFalse(AirPlayPersistence.loadWirelessEnabled(activity))
-        assertEquals(1, field("restartGeneration"))
-    }
 
     @Test fun staleFailureDoesNotRestartWhenTheMenuCloses() {
         val controller = attachController()
@@ -1301,47 +1130,68 @@ class CarPlayHostSettingsTest {
         assertEquals(0, field("restartGeneration"))
     }
 
-    @Test fun authenticationChoicesOnlyExposeLocalAndCh341() {
+
+
+
+    @Test fun theScooterMenuIsOnePageWithSizeWifiResetSettingsAndExit() {
         invoke("openSettingsMenu")
-        val options = views(menu()).filterIsInstance<RadioButton>().filter { it.tag is MfiTarget }.toList()
-        assertEquals(listOf(MfiTarget.LOCAL, MfiTarget.USB_CH341), options.map { it.tag })
-        options.first().performClick()
-        invoke("cancelSettingsEdits")
-        assertEquals(MfiTarget.USB_CH341, AirPlayPersistence.loadMfiTarget(activity))
-        assertEquals(MfiTarget.USB_CH341, field("mfiTarget"))
+        val panel = (menu() as ViewGroup).getChildAt(0)
+        val scroll = views(panel).filterIsInstance<ScrollView>().first {
+            it.getChildAt(0) is android.widget.FrameLayout
+        }
+        val pages = scroll.getChildAt(0) as ViewGroup
+        val shown = (0 until pages.childCount).map(pages::getChildAt).filter { it.visibility == View.VISIBLE }
+        assertEquals(listOf("scooter"), shown.map { it.tag })
+        val texts = views(shown.single()).filterIsInstance<TextView>().map { it.text.toString() }.toList()
+        assertTrue(texts.contains(activity.getString(R.string.physical_length)))
+        assertTrue(texts.contains(activity.getString(R.string.reset_carplay_wi_fi)))
+        assertTrue(texts.contains(activity.getString(R.string.app_name) + " " + activity.getString(R.string.settings)))
+        assertTrue(texts.contains(activity.getString(R.string.exit_application)))
+        // No category buttons lead to the upstream pages.
+        assertFalse(views(panel).filterIsInstance<Button>().any {
+            it.isShown && it.text == activity.getString(R.string.settings_display)
+        })
+        val save = views(panel).filterIsInstance<Button>().first { it.text == activity.getString(R.string.save_and_reconnect) }
+        assertFalse(views(scroll).contains(save))
     }
 
-    @Test fun selectingLocalWithoutIdentityKeepsTheMenuAndSavedUsbChoice() {
-        attachController()
+    @Test fun theMenuDoesNotOpenWhileTheScooterIsMoving() {
+        fun vehicle(value: com.shilapi.xcertplay.opendash.OpenDashVehicle?) = org.robolectric.util.ReflectionHelpers.setStaticField(
+            com.shilapi.xcertplay.opendash.OpenDashLink::class.java, "vehicle", value)
+        vehicle(com.shilapi.xcertplay.opendash.OpenDashVehicle(riding = true))
+        try {
+            invoke("openSettingsMenu")
+            assertFalse(field("menuOpen") as Boolean)
+        } finally {
+            vehicle(null)
+        }
         invoke("openSettingsMenu")
-        views(menu()).filterIsInstance<RadioButton>().first { it.tag == MfiTarget.LOCAL }.performClick()
-        invoke("saveSettingsAndReconnect")
         assertTrue(field("menuOpen") as Boolean)
-        assertEquals(MfiTarget.USB_CH341, AirPlayPersistence.loadMfiTarget(activity))
-        assertEquals(View.VISIBLE, (field("mfiErrorView") as View).visibility)
-        assertEquals(0, field("restartGeneration"))
     }
 
-    @Test fun switchingToUsbPersistsAndPassesUsbToTheRuntime() {
-        AirPlayPersistence.saveMfiTarget(activity, MfiTarget.LOCAL)
-        attachController()
-        invoke("openSettingsMenu")
-        views(menu()).filterIsInstance<RadioButton>().first { it.tag == MfiTarget.USB_CH341 }.performClick()
-        invoke("saveSettingsAndReconnect")
-        assertFalse(field("menuOpen") as Boolean)
-        assertEquals(MfiTarget.USB_CH341, AirPlayPersistence.loadMfiTarget(activity))
-        val config = invoke("createRuntimeConfig") as CarPlayRuntimeConfig
-        assertEquals(MfiTarget.USB_CH341, config.mfiTarget)
-        assertEquals(listOf(com.shilapi.xcertplay.transport.UsbDeviceId(0x1a86, 0x5512)), config.ch341Devices)
-        assertEquals(1, field("restartGeneration"))
-    }
-
-    @Test fun localRuntimeDoesNotRequestCh341Devices() {
-        AirPlayPersistence.saveMfiTarget(activity, MfiTarget.LOCAL)
+    @Test fun runtimeIsAlwaysWirelessWithTheBuiltInIdentity() {
+        AirPlayPersistence.saveMfiTarget(activity, MfiTarget.USB_CH341)
+        AirPlayPersistence.saveWirelessEnabled(activity, false)
         invoke("loadPersistedSettings")
+        setField("wirelessEnabled", false)
+        setField("mfiTarget", MfiTarget.USB_CH341)
         val config = invoke("createRuntimeConfig") as CarPlayRuntimeConfig
+        assertEquals(CarPlayTransport.WIRELESS, config.transport)
         assertEquals(MfiTarget.LOCAL, config.mfiTarget)
         assertTrue(config.ch341Devices.isEmpty())
+        assertNull(config.linuxI2cPath)
+        assertNull(config.remoteMfiServer)
+    }
+
+    @Test fun theIphoneSeesOpenDash() {
+        setField("manufacturer", "DiPlay")
+        setField("model", "DiPlay")
+        setField("oemLabel", "BYD")
+        val config = invoke("createRuntimeConfig") as CarPlayRuntimeConfig
+        assertEquals("OpenDash", config.identification.name)
+        assertEquals("OpenDash", config.identification.manufacturer)
+        assertEquals("OpenPlay", config.identification.modelIdentifier)
+        assertTrue(config.identification.serialNumber.startsWith("DIPLAY-"))
     }
 
     @Test fun ch341AttachmentKeepsTheWirelessSession() {
@@ -1362,73 +1212,18 @@ class CarPlayHostSettingsTest {
         assertNull(shadowOf(activity).nextStartedActivity)
     }
 
-    @Test fun iphoneAttachmentSwitchesToWiredTransportWithoutFinishing() {
-        org.robolectric.shadows.ShadowVpnService.setPrepareResult(null)
-        attachController()
-        AirPlayPersistence.saveWirelessEnabled(activity, true)
+    @Test fun iphoneAttachmentNeverLeavesWireless() {
+        val controller = attachController()
         invoke("loadPersistedSettings")
         val device = mock(UsbDevice::class.java)
         `when`(device.vendorId).thenReturn(0x05ac)
         val intent = Intent(UsbManager.ACTION_USB_DEVICE_ATTACHED).putExtra(UsbManager.EXTRA_DEVICE, device)
         activity.javaClass.getDeclaredMethod("onNewIntent", Intent::class.java)
             .apply { isAccessible = true }.invoke(activity, intent)
-        assertFalse(AirPlayPersistence.loadWirelessEnabled(activity))
-        assertFalse(field("wirelessEnabled") as Boolean)
-        assertTrue(field("vpnReady") as Boolean)
-        assertFalse((field("shuttingDown") as AtomicBoolean).get())
+        assertTrue(AirPlayPersistence.loadWirelessEnabled(activity))
+        assertTrue(field("wirelessEnabled") as Boolean)
+        assertSame(controller, field("controller"))
         assertFalse(activity.isFinishing)
-        assertNull(shadowOf(activity).nextStartedActivity)
-    }
-
-    @Test fun switchingToUsbRequestsVpnConsentAndDoesNotRepeatPendingConsent() {
-        org.robolectric.shadows.ShadowVpnService.setPrepareResult(Intent("test.VPN_CONSENT"))
-        attachController()
-        AirPlayPersistence.saveWirelessEnabled(activity, true)
-        invoke("loadPersistedSettings")
-        setField("vpnReady", true) // Previously granted permission may have been revoked.
-        val device = mock(UsbDevice::class.java)
-        `when`(device.vendorId).thenReturn(0x05ac)
-        val intent = Intent(UsbManager.ACTION_USB_DEVICE_ATTACHED).putExtra(UsbManager.EXTRA_DEVICE, device)
-        val method = activity.javaClass.getDeclaredMethod("onNewIntent", Intent::class.java).apply { isAccessible = true }
-        method.invoke(activity, intent)
-        assertTrue(field("awaitingVpnConsent") as Boolean)
-        assertFalse(field("vpnReady") as Boolean)
-        assertNull(field("controller"))
-        assertEquals("test.VPN_CONSENT", shadowOf(activity).nextStartedActivityForResult.intent.action)
-        method.invoke(activity, intent)
-        assertNull(shadowOf(activity).nextStartedActivityForResult)
-        assertFalse(activity.isFinishing)
-    }
-
-    @Test fun usbAttachmentClosesSettingsAndRestartsInPlace() {
-        org.robolectric.shadows.ShadowVpnService.setPrepareResult(null)
-        attachController()
-        AirPlayPersistence.saveWirelessEnabled(activity, true)
-        invoke("loadPersistedSettings")
-        invoke("openSettingsMenu")
-        assertTrue(field("menuOpen") as Boolean)
-        val device = mock(UsbDevice::class.java)
-        `when`(device.vendorId).thenReturn(0x05ac)
-        val intent = Intent(UsbManager.ACTION_USB_DEVICE_ATTACHED).putExtra(UsbManager.EXTRA_DEVICE, device)
-        activity.javaClass.getDeclaredMethod("onNewIntent", Intent::class.java).apply { isAccessible = true }
-            .invoke(activity, intent)
-        assertFalse(field("menuOpen") as Boolean)
-        assertFalse(field("wirelessEnabled") as Boolean)
-        assertTrue(field("vpnReady") as Boolean)
-        assertNull(field("controller"))
-        assertEquals(1, field("restartGeneration"))
-        assertFalse(activity.isFinishing)
-    }
-
-    @Test fun onlyIphoneAttachmentSelectsWiredTransport() {
-        val method = activity.javaClass.getDeclaredMethod("isIphoneUsbAttachment", Intent::class.java)
-            .apply { isAccessible = true }
-        val device = mock(UsbDevice::class.java)
-        `when`(device.vendorId).thenReturn(0x05ac)
-        val attached = Intent(UsbManager.ACTION_USB_DEVICE_ATTACHED).putExtra(UsbManager.EXTRA_DEVICE, device)
-        assertEquals(true, method.invoke(activity, attached))
-        assertEquals(false, method.invoke(activity, Intent(UsbManager.ACTION_USB_DEVICE_ATTACHED)))
-        assertEquals(false, method.invoke(activity, Intent(UsbManager.ACTION_USB_DEVICE_DETACHED).putExtra(UsbManager.EXTRA_DEVICE, device)))
     }
 
     // Galaxy Note20: closing the quick menu with nothing changed left its connection page saying

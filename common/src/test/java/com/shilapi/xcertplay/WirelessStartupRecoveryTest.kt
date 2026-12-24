@@ -272,7 +272,7 @@ class WirelessStartupRecoveryTest {
         ReflectionHelpers.setField(activity, "stageStatusView", stage)
         val log = File(activity.filesDir, "known-cause.log")
         ReflectionHelpers.setField(activity, "sessionLog", SessionLogFile(log))
-        val notPaired = "The selected iPhone is no longer paired. Choose it again in DiPlay."
+        val notPaired = "The selected iPhone is no longer paired. Choose it again in OpenPlay."
         report(status = CarPlayStatus.Failed(notPaired, knownCause = ConnectionFailureCause.CHOSEN_IPHONE_NOT_PAIRED))
         assertEquals(activity.getString(R.string.chosen_iphone_not_paired), stage.text.toString())
         assertEquals(0, budget().retries)

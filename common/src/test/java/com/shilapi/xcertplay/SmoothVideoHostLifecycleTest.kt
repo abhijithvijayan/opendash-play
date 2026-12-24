@@ -58,7 +58,7 @@ class SmoothVideoHostLifecycleTest {
         CarPlayBackgroundSession.clear()
         activity = Robolectric.buildActivity(CarPlayHostActivity::class.java).get()
         AirPlayPersistence.saveAdaptPipResolution(activity, false)
-        AirPlayPersistence.saveMfiTarget(activity, MfiTarget.USB_CH341)
+        TestIdentity.assumeLoaded()
         // Host startup without vendor-service workers or real transports.
         controllerConstruction = mockConstruction(CarPlayController::class.java) { controller, _ ->
             org.mockito.Mockito.`when`(controller.nowPlayingSnapshot()).thenReturn(CarPlayNowPlaying())
@@ -70,6 +70,7 @@ class SmoothVideoHostLifecycleTest {
     }
 
     @After fun tearDown() {
+        TestIdentity.reset()
         (getField("shuttingDown") as AtomicBoolean).set(true)
         (getField("mainHandler") as Handler).removeCallbacksAndMessages(null)
         AirPlayPersistence.overlaySettingsListener = null
@@ -334,6 +335,7 @@ class SmoothVideoHostLifecycleTest {
         setField(target, "airPlayIdentity", AirPlayIdentity.generate())
         setField(target, "mfiTarget", MfiTarget.LOCAL)
         setField(target, "vpnReady", true)
+        setField(target, "wirelessPermissionsReady", true)
         setField(target, "microphonePermissionResolved", true)
     }
 

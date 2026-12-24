@@ -219,36 +219,13 @@ class WheelKeyServiceResetTest {
     @Test fun theCommandStopsDiPlayThenOpensItAndOutlivesItsShell() {
         assertEquals(
             listOf("setsid nohup sh -c", "sleep 1", "am force-stop com.shihab.diplay", "sleep 2", AM_START),
-            run(WheelKeyServiceReset.command("com.shihab.diplay", keepUsbConfirm = false)),
+            run(WheelKeyServiceReset.command("com.shihab.diplay")),
         )
-    }
-
-    @Test fun usbAutoConfirmGoesBackOnTheListBeforeDiPlayOpens() {
-        val command = WheelKeyServiceReset.command("com.shihab.diplay", keepUsbConfirm = true)
-        val calls = run(command)
-        assertEquals(listOf("setsid nohup sh -c", "sleep 1", "am force-stop com.shihab.diplay", "sleep 2"), calls.take(4))
-        assertEquals(listOf(
-            "settings get secure enabled_accessibility_services",
-            "settings put secure enabled_accessibility_services car.package/.Service:com.shihab.diplay/com.shilapi.xcertplay.UsbAutoConfirmService",
-            "settings put secure accessibility_enabled 1",
-            AM_START,
-        ), calls.drop(4))
-    }
-
-    @Test fun usbAutoConfirmIsKeptOnlyWhenItWasOn() {
-        assertTrue(WheelKeyServiceReset.restart(context, ::shell) {})
-        assertFalse("UsbAutoConfirmService" in sent().single())
-        WheelKeyServiceReset.resetForTest()
-        Settings.Secure.putString(context.contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES,
-            android.content.ComponentName(context, UsbAutoConfirmService::class.java).flattenToString())
-        commands.clear()
-        assertTrue(WheelKeyServiceReset.restart(context, ::shell) {})
-        assertTrue("UsbAutoConfirmService" in sent().single())
     }
 
     @Test fun onlyAPackageNameGoesIntoTheCommand() {
         for (name in listOf("diplay", "a.b; rm -rf /", "a.b'", "")) {
-            assertThrows(IllegalArgumentException::class.java) { WheelKeyServiceReset.command(name, false) }
+            assertThrows(IllegalArgumentException::class.java) { WheelKeyServiceReset.command(name) }
         }
     }
 

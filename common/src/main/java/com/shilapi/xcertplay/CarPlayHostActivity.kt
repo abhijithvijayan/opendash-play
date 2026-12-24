@@ -14,8 +14,6 @@ import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.content.res.Resources
 import android.content.res.ColorStateList
-import android.hardware.usb.UsbDevice
-import android.hardware.usb.UsbManager
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Color
@@ -128,8 +126,6 @@ import com.shilapi.xcertplay.transport.Iap2IdentificationConfig
 import com.shilapi.xcertplay.transport.Iap2LocationProvider
 import com.shilapi.xcertplay.transport.BluetoothLinkCheck
 import com.shilapi.xcertplay.transport.BluetoothRadioCheck
-import com.shilapi.xcertplay.transport.IphoneUsbMatcher
-import com.shilapi.xcertplay.transport.UsbDeviceId
 import com.shilapi.xcertplay.transport.VehicleSpeedLocationProvider
 import com.shilapi.xcertplay.opendash.OpenDashLink
 import `in`.abhijithvijayan.opendash.applog.AppEventLog
@@ -176,6 +172,8 @@ open class CarPlayHostActivity : ComponentActivity() {
     private var projectionWaiting: ProjectionWaitingView? = null
     private var connectionInstructionsView: TextView? = null
     private var connectionHelpView: TextView? = null
+    private var notConnectedButton: DiPlayButton? = null
+    private val notConnectedCheck = Runnable { showNotConnectedCause() }
     private var wifiRecoveryButton: View? = null
     private var reconnectAttempts = 0
     private val siriKey = WheelSiriKey()
@@ -199,24 +197,21 @@ open class CarPlayHostActivity : ComponentActivity() {
     }
 
     // CH341 USB\VID_1A86&PID_5512&REV_0304 is the deployment-supplied bridge identity.
+    // The scooter has no reachable USB port and no CH341 adapter: wireless with the built-in identity, always.
     private fun createRuntimeConfig(): CarPlayRuntimeConfig = CarPlayRuntimeConfig(
-        mfiTarget = mfiTarget,
-        ch341Devices = if (mfiTarget == MfiTarget.USB_CH341) {
-            listOf(UsbDeviceId(0x1a86, 0x5512))
-        } else {
-            emptyList()
-        },
+        mfiTarget = ScooterConnection.MFI_TARGET,
+        ch341Devices = emptyList(),
         // The CP latches its I2C address from the RST level at its own power-up, so the host must
         // not pulse RST before discovery. Driving D0 re-latches the part onto the alternate
         // address (0x10), where the accessory certificate is not readable. Leave RST at its
         // hardware pull (VCC -> 0x11) and let the scanner find the part with its certificate.
         // Set this back to 0 to restore the D0 pulse.
         ch341MfiResetGpio = null,
-        linuxI2cPath = if (mfiTarget == MfiTarget.I2C) mfiI2cPath.trim() else null,
-        remoteMfiServer = remoteMfiServer.trim().takeIf { it.isNotEmpty() },
-        remoteMfiToken = remoteMfiToken.takeIf { it.isNotEmpty() },
+        linuxI2cPath = null,
+        remoteMfiServer = null,
+        remoteMfiToken = null,
         identification = Iap2IdentificationConfig(
-            name = "DiPlay",
+            name = ScooterConnection.ACCESSORY_NAME,
             modelIdentifier = normalizedModel(),
             manufacturer = normalizedManufacturer(),
             serialNumber = "DIPLAY-" + DiPlayBootstrap.deviceId(airPlayIdentity).replace(":", ""),
@@ -234,11 +229,11 @@ open class CarPlayHostActivity : ComponentActivity() {
                 (openDashLinked || com.shilapi.xcertplay.hud.BydOutputSettings.wheelSpeedToIphoneActive(this) ||
                     EcarxWheelSpeed.present()),
         ),
-        label = "DiPlay",
+        label = ScooterConnection.ACCESSORY_NAME,
         hostName = "diplay-" + DiPlayBootstrap.deviceId(airPlayIdentity).replace(":", "").lowercase(),
         hostMac = DiPlayBootstrap.deviceId(airPlayIdentity).split(":").map { it.toInt(16).toByte() }.toByteArray(),
         wirelessBluetoothDeviceAddress = DiPlayPreferences.phoneAddress(this),
-        transport = if (wirelessEnabled) CarPlayTransport.WIRELESS else CarPlayTransport.WIRED,
+        transport = ScooterConnection.TRANSPORT,
         wirelessHotspotMode = wirelessHotspotMode,
         wifiP2pPreferredChannel = AirPlayPersistence.loadWifiP2pPreferredChannel(this),
         offerAllWirelessAddresses = AirPlayPersistence.loadWirelessOfferAllAddresses(this),
@@ -439,7 +434,7 @@ open class CarPlayHostActivity : ComponentActivity() {
     private var picturePanelGeneration = 0
     private var gestureOverlay: View? = null
     private var settingsMenu: View? = null
-    private var settingsMenuCategoryKey = "connection"
+    private var settingsMenuCategoryKey = SCOOTER_MENU_PAGE
     private var settingsMenuContentScroll: ScrollView? = null
     // The [settingsMenuState] the built menu's controls show, or null once they may show something else.
     // Values, not a hash: a collision would show a discarded edit. It holds the fields' own strings.
@@ -630,7 +625,7 @@ open class CarPlayHostActivity : ComponentActivity() {
     private var locationPermissionAvailable = false
     private var microphoneAvailable = false
     private var microphonePermissionResolved = false
-    private var wirelessEnabled = false
+    private var wirelessEnabled = true
     private var mfiTarget = MfiTarget.LOCAL
     private var mfiI2cPath = AirPlayPersistence.DEFAULT_MFI_I2C_PATH
     private var remoteMfiServer = ""
@@ -1003,9 +998,7 @@ open class CarPlayHostActivity : ComponentActivity() {
         OpenDashLink.nightListener = openDashNightListener
         observeClusterPlayerSettings()
         languagePreferenceAtCreate = AppLocale.preference(this)
-        if (isIphoneUsbAttachment(intent)) {
-            AirPlayPersistence.saveWirelessEnabled(this, false)
-        }
+        ScooterConnection.migrate(this)
         if (runCatching { DiPlayBootstrap.ensure(this, AirPlayPersistence.loadMfiTarget(this)) }.isFailure) {
             OwnScreenStart.start(this, Intent(this, DiPlayActivity::class.java), ::appendLog)
             finish(); return
@@ -1306,29 +1299,10 @@ open class CarPlayHostActivity : ComponentActivity() {
     private fun requiredWirelessPermissions(): List<String> =
         WirelessPermissions.required(wirelessHotspotMode, Build.VERSION.SDK_INT)
 
+    // An iPhone plugged in by USB never changes the connection: the scooter's USB port is not a rider's.
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        if (isIphoneUsbAttachment(intent)) {
-            if (wirelessEnabled) {
-                if (menuOpen) cancelSettingsEdits()
-                AirPlayPersistence.saveWirelessEnabled(this, false)
-                wirelessEnabled = false
-                wirelessPermissionsReady = true
-                if (controller != null) {
-                    restartCarPlay("switching to USB")
-                }
-                requestStartupPrerequisites()
-            } else if (controller == null) {
-                requestStartupPrerequisites()
-            }
-        }
-    }
-
-    private fun isIphoneUsbAttachment(intent: Intent): Boolean {
-        if (intent.action != UsbManager.ACTION_USB_DEVICE_ATTACHED) return false
-        val device = androidx.core.content.IntentCompat.getParcelableExtra(intent, UsbManager.EXTRA_DEVICE, UsbDevice::class.java)
-        return device?.vendorId == IphoneUsbMatcher.APPLE_VENDOR_ID
     }
 
     override fun onStart() {
@@ -2311,9 +2285,18 @@ open class CarPlayHostActivity : ComponentActivity() {
             startupRetryButton = this
         }
         panel.addView(retry, LinearLayout.LayoutParams(dp(300), dp(64)).apply { bottomMargin = dp(12) })
+        val openBluetooth = DiPlayButton(this).apply {
+            text = getString(R.string.open_bluetooth)
+            visibility = View.GONE
+            setOnClickListener {
+                runCatching { startActivity(Intent(android.provider.Settings.ACTION_BLUETOOTH_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+            }
+            notConnectedButton = this
+        }
+        panel.addView(openBluetooth, LinearLayout.LayoutParams(dp(300), dp(64)).apply { bottomMargin = dp(12) })
         val back = DiPlayButton(this).apply {
-            text = getString(R.string.back_to_diplay)
-            setOnClickListener { showDiPlayHome() }
+            text = getString(R.string.settings)
+            setOnClickListener { showDiPlayHome("settings") }
         }
         panel.addView(back, LinearLayout.LayoutParams(dp(300), dp(64)))
         val gestureHint = TextView(this).apply {
@@ -2334,6 +2317,7 @@ open class CarPlayHostActivity : ComponentActivity() {
             back.style(DiPlayButtonKind.PRIMARY, buttonPalette, overlay = false)
             retry.style(DiPlayButtonKind.SECONDARY, buttonPalette, overlay = false)
             recovery.style(DiPlayButtonKind.SECONDARY, buttonPalette, overlay = false)
+            openBluetooth.style(DiPlayButtonKind.SECONDARY, buttonPalette, overlay = false)
         }
         paintWaitingScreen()
         viewport.addView(panel, FrameLayout.LayoutParams(-1, -2, Gravity.CENTER))
@@ -2355,7 +2339,7 @@ open class CarPlayHostActivity : ComponentActivity() {
             fun spacing(short: Float, regular: Float) = dp(size(short, regular).toInt())
             val availableWidth = viewport.width - viewport.paddingLeft - viewport.paddingRight - dp(48)
             val buttonWidth = minOf(dp(300), availableWidth.coerceAtLeast(dp(48)))
-            for (button in listOf(back, recovery, retry)) {
+            for (button in listOf(back, recovery, retry, openBluetooth)) {
                 if (button.layoutParams.width != buttonWidth) {
                     button.layoutParams = button.layoutParams.apply { width = buttonWidth }
                 }
@@ -2372,7 +2356,7 @@ open class CarPlayHostActivity : ComponentActivity() {
             instructions.setPadding(0, spacing(8f, 14f), 0, spacing(12f, 24f))
             help.textSize = size(15f, 17f)
             help.setPadding(0, spacing(8f, 14f), 0, spacing(12f, 24f))
-            for (button in listOf(back, recovery, retry)) {
+            for (button in listOf(back, recovery, retry, openBluetooth)) {
                 button.textSize = size(17f, 18f)
                 button.layoutParams = button.layoutParams.apply { this.height = spacing(50f, 64f) }
             }
@@ -3252,37 +3236,6 @@ open class CarPlayHostActivity : ComponentActivity() {
             }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         }
         content.addView(
-            buildMfiTargetSection(),
-            LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT,
-            ).apply { topMargin = dp(14) },
-        )
-
-        val wirelessRowResult = ConnectionSettingsSection.createWirelessCarPlayRow(
-            context = this,
-            checked = wirelessEnabled,
-            theme = settingsOverlayTheme,
-        ) { checked ->
-            if (wirelessEnabled == checked) return@createWirelessCarPlayRow
-            wirelessEnabled = checked
-            hotspotStatus = HotspotStatus(state = if (wirelessEnabled) getString(R.string.hotspot_state_stopped) else getString(R.string.hotspot_state_off))
-            updateHotspotStatusBlock()
-            appendLog(
-                "Wireless CarPlay ${if (wirelessEnabled) "enabled" else "disabled"}; " +
-                    "applies when settings close",
-            )
-            requestStartupPrerequisites()
-        }
-        content.addView(
-            wirelessRowResult.rowView,
-            LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT,
-            ).apply { topMargin = dp(30) },
-        )
-
-        content.addView(
             buildHotspotModeSection(),
             LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
@@ -3453,8 +3406,7 @@ open class CarPlayHostActivity : ComponentActivity() {
             ).apply { topMargin = dp(24) },
         )
 
-        content.addView(
-            buildStepSliderSection(
+        val sizeSlider = buildStepSliderSection(
                 title = getString(R.string.physical_length),
                 values = (
                     AirPlayDisplaySettings.MIN_WIDTH_PHYSICAL_MM..
@@ -3467,12 +3419,7 @@ open class CarPlayHostActivity : ComponentActivity() {
                     widthPhysicalMm = value
                     updateResolutionMenu()
                 },
-            ),
-            LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT,
-            ).apply { topMargin = dp(16) },
-        )
+            )
 
         val hevcRow = DisplaySettingsSection.createHevcRow(
             context = this,
@@ -3636,8 +3583,38 @@ open class CarPlayHostActivity : ComponentActivity() {
             ).apply { topMargin = dp(30) },
         )
 
+        // On the scooter the menu is one short page: the size, the Wi-Fi reset, Settings and Exit.
+        val scooterPage = LinearLayout(this).apply {
+            tag = SCOOTER_MENU_PAGE
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
+            setPadding(dp(SWIPE_CHROME_PADDING_DP), dp(SWIPE_CONTENT_TOP_PADDING_DP),
+                dp(SWIPE_CHROME_PADDING_DP), dp(SWIPE_CONTENT_BOTTOM_PADDING_DP))
+        }
+        scooterPage.addView(sizeSlider, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(12) })
+        scooterPage.addView(DiPlayButton(this).apply {
+            text = getString(R.string.reset_carplay_wi_fi)
+            textSize = 17f
+            minHeight = dp(52)
+            style(DiPlayButtonKind.SECONDARY, overlayPalette, overlay = true)
+            setOnClickListener { leaveSettingsMenu { showDiPlayHome("wireless-recovery") } }
+        }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+            .apply { topMargin = dp(24) })
+        for (button in listOf(openDiPlaySettingsButton, exitApplicationButton)) {
+            val params = button.layoutParams
+            (button.parent as? ViewGroup)?.removeView(button)
+            scooterPage.addView(button, params)
+        }
+        // The upstream pages stay in the layout, hidden, so the controls keep their state; nothing leads to them.
+        val upstreamPages = LinkedHashMap(pages)
+        pages.clear()
+        pages[SCOOTER_MENU_PAGE] = scooterPage
+        pages.putAll(upstreamPages)
+        val shownCategories = listOf(SCOOTER_MENU_PAGE to R.string.carplay_settings)
+
         val pageHost = FrameLayout(this)
-        val selectedPage = settingsMenuCategoryKey.takeIf(pages::containsKey) ?: "connection"
+        val selectedPage = SCOOTER_MENU_PAGE
         settingsMenuCategoryKey = selectedPage
         pages.forEach { (key, page) ->
             page.visibility = if (key == selectedPage) View.VISIBLE else View.GONE
@@ -3687,10 +3664,10 @@ open class CarPlayHostActivity : ComponentActivity() {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(SWIPE_CHROME_PADDING_DP), dp(SWIPE_CHROME_PADDING_DP),
                 dp(SWIPE_CHROME_PADDING_DP), dp(SWIPE_CHROME_PADDING_DP))
-            categories.forEachIndexed { index, (key, title) ->
+            shownCategories.forEachIndexed { index, (key, title) ->
                 addView(categoryButton(key, title), LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
-                    if (index < categories.lastIndex) bottomMargin = dp(SWIPE_ACTION_GAP_DP)
+                    if (index < shownCategories.lastIndex) bottomMargin = dp(SWIPE_ACTION_GAP_DP)
                 })
             }
         }
@@ -3703,17 +3680,17 @@ open class CarPlayHostActivity : ComponentActivity() {
             orientation = LinearLayout.HORIZONTAL
             setPadding(dp(SWIPE_CHROME_PADDING_DP), dp(SWIPE_ACTION_GAP_DP),
                 dp(SWIPE_CHROME_PADDING_DP), dp(SWIPE_ACTION_GAP_DP))
-            categories.forEachIndexed { index, (key, title) ->
+            shownCategories.forEachIndexed { index, (key, title) ->
                 addView(categoryButton(key, title), LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
-                    if (index < categories.lastIndex) marginEnd = dp(SWIPE_ACTION_GAP_DP)
+                    if (index < shownCategories.lastIndex) marginEnd = dp(SWIPE_ACTION_GAP_DP)
                 })
             }
         }
         chips = object : HorizontalScrollView(this) {
             override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
                 super.onLayout(changed, left, top, right, bottom)
-                val selectedIndex = categories.indexOfFirst { it.first == settingsMenuCategoryKey }
+                val selectedIndex = shownCategories.indexOfFirst { it.first == settingsMenuCategoryKey }
                 if (selectedIndex >= 0) {
                     scrollTo((chipRow.getChildAt(selectedIndex).left - dp(SWIPE_CHROME_PADDING_DP))
                         .coerceAtLeast(0), 0)
@@ -3728,12 +3705,16 @@ open class CarPlayHostActivity : ComponentActivity() {
         var railShown: Boolean? = null
         overlay.fitNavigation = { panelWidth ->
             val showRail = panelWidth >= dp(SWIPE_CATEGORY_RAIL_MIN_WIDTH_DP)
+            val onePage = shownCategories.size == 1
             if (railShown != showRail) {
                 railShown = showRail
                 body.removeAllViews()
                 (scroll.parent as? ViewGroup)?.removeView(scroll)
                 body.orientation = if (showRail) LinearLayout.HORIZONTAL else LinearLayout.VERTICAL
-                if (showRail) {
+                if (onePage) {
+                    body.orientation = LinearLayout.VERTICAL
+                    body.addView(scroll, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+                } else if (showRail) {
                     body.addView(railScroll, LinearLayout.LayoutParams(dp(SWIPE_CATEGORY_RAIL_WIDTH_DP),
                         ViewGroup.LayoutParams.MATCH_PARENT))
                     body.addView(scroll, LinearLayout.LayoutParams(0,
@@ -4009,126 +3990,6 @@ open class CarPlayHostActivity : ComponentActivity() {
         } else {
             refreshWindowIfFitChanged(fitBefore)
         }
-    }
-
-    private fun buildMfiTargetSection(): View {
-        val section = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-        }
-        val targetChoice = ConnectionSettingsSection.createMfiTargetChoice(
-            context = this,
-            selected = mfiTarget,
-            theme = settingsOverlayTheme,
-        ) { target ->
-            if (mfiTarget == target) return@createMfiTargetChoice
-            mfiTarget = target
-            updateMfiTargetFields()
-            appendLog("MFI target: ${mfiTargetLabel(target)}; applies when settings close")
-        }
-        mfiTargetGroup = targetChoice.radioGroup
-        section.addView(
-            targetChoice.container,
-            LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT,
-            ),
-        )
-
-        val i2cFields = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            addView(
-                settingsInputRow(
-                    getString(R.string.i2c_device),
-                    mfiI2cPath,
-                    onInputCreated = { mfiI2cPathInput = it },
-                ) { value ->
-                    mfiI2cPath = value
-                    mfiErrorView?.visibility = View.GONE
-                },
-                LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT,
-                    ViewGroup.LayoutParams.WRAP_CONTENT,
-                ),
-            )
-            addView(
-                menuText(getString(R.string.linux_device_path_for_example_dev_i2c_1), 14f, MENU_SECONDARY),
-                LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT,
-                    ViewGroup.LayoutParams.WRAP_CONTENT,
-                ).apply { topMargin = dp(4) },
-            )
-        }
-        section.addView(
-            i2cFields,
-            LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT,
-            ).apply { topMargin = dp(8) },
-        )
-        mfiI2cFields = i2cFields
-
-        val remoteFields = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            addView(
-                settingsInputRow(
-                    getString(R.string.server_address),
-                    remoteMfiServer,
-                    onInputCreated = { remoteMfiServerInput = it },
-                ) { value ->
-                    remoteMfiServer = value
-                },
-                LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT,
-                    ViewGroup.LayoutParams.WRAP_CONTENT,
-                ),
-            )
-            addView(
-                settingsInputRow(
-                    getString(R.string.token_optional),
-                    remoteMfiToken,
-                    password = true,
-                    onInputCreated = { remoteMfiTokenInput = it },
-                ) { value ->
-                    remoteMfiToken = value
-                },
-                LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT,
-                    ViewGroup.LayoutParams.WRAP_CONTENT,
-                ).apply { topMargin = dp(8) },
-            )
-            addView(
-                menuText(
-                    getString(R.string.settings_mfi_address_hint),
-                    14f,
-                    MENU_SECONDARY,
-                ),
-                LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT,
-                    ViewGroup.LayoutParams.WRAP_CONTENT,
-                ).apply { topMargin = dp(4) },
-            )
-        }
-        section.addView(
-            remoteFields,
-            LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT,
-            ).apply { topMargin = dp(8) },
-        )
-        mfiRemoteFields = remoteFields
-        val error = menuText("", 14f, MENU_DANGER).apply {
-            visibility = View.GONE
-        }
-        section.addView(
-            error,
-            LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT,
-            ).apply { topMargin = dp(6) },
-        )
-        mfiErrorView = error
-        updateMfiTargetFields()
-        return section
     }
 
     private fun updateMfiTargetFields() {
@@ -5037,28 +4898,6 @@ open class CarPlayHostActivity : ComponentActivity() {
         if (!visible) manualHotspotErrorView?.visibility = View.GONE
     }
 
-    private fun validateMfiSettings(): Boolean {
-        val error = when {
-            mfiTarget == MfiTarget.LOCAL && runCatching { DiPlayBootstrap.ensure(this, mfiTarget) }.isFailure ->
-                getString(R.string.setup_error_auth)
-            mfiTarget == MfiTarget.I2C && mfiI2cPath.isBlank() ->
-                getString(R.string.i2c_device_path_is_required)
-            mfiTarget == MfiTarget.REMOTE && remoteMfiServer.isBlank() ->
-                getString(R.string.remote_server_address_is_required)
-            mfiTarget == MfiTarget.REMOTE &&
-                !remoteMfiServer.trim().startsWith("http://") &&
-                !remoteMfiServer.trim().startsWith("https://") ->
-                getString(R.string.remote_server_address_must_start_with_http_or_https)
-            '\u0000' in mfiI2cPath -> getString(R.string.i2c_device_path_contains_u_0000)
-            '\u0000' in remoteMfiServer -> getString(R.string.remote_server_address_contains_u_0000)
-            '\u0000' in remoteMfiToken -> getString(R.string.remote_token_contains_u_0000)
-            else -> null
-        }
-        mfiErrorView?.text = error.orEmpty()
-        mfiErrorView?.visibility = if (error == null) View.GONE else View.VISIBLE
-        return error == null
-    }
-
     private fun validateManualHotspotSettings(): Boolean {
         if (wirelessHotspotMode == WirelessHotspotMode.EXISTING_WIFI) {
             val error = com.shilapi.xcertplay.orchestration.ManualHotspotValidation.error(existingWifiSsid, existingWifiPassphrase)
@@ -5474,7 +5313,7 @@ open class CarPlayHostActivity : ComponentActivity() {
         appendLog(MusicOutputDiagnostics.read(AirPlayPersistence.loadMediaAudioChannel(this))
             .summary(audioOffered = !carBluetoothAudio))
         return AirPlayConfig(
-            deviceName = "DiPlay",
+            deviceName = ScooterConnection.ACCESSORY_NAME,
             deviceId = DiPlayBootstrap.deviceId(airPlayIdentity),
             btMac = DiPlayBluetooth.localAddress(this) ?: DiPlayBootstrap.deviceId(airPlayIdentity),
             sourceVersion = "950.7.1",
@@ -5486,7 +5325,7 @@ open class CarPlayHostActivity : ComponentActivity() {
             microphoneOpus = com.shilapi.xcertplay.media.OpusEncoderSupport.isAvailable(),
             manufacturer = normalizedManufacturer(),
             model = normalizedModel(),
-            oemLabel = oemLabel,
+            oemLabel = AirPlayPersistence.DEFAULT_OEM_LABEL,
             icons = listOf(loadAirPlayIcon()),
             videoInCar = com.shilapi.xcertplay.hud.BydOutputSettings.videoWhileParkedActive(this),
             mainBufferedAudio = AirPlayPersistence.loadMainBufferedAudio(this),
@@ -5517,15 +5356,7 @@ open class CarPlayHostActivity : ComponentActivity() {
 
     private fun loadAirPlayIcon(): AirPlayIcon {
         awaitMenuIconChange()
-        val customBytes = try {
-            AirPlayPersistence.loadCustomAirPlayIconFile(this)?.readBytes()
-        } catch (_: Exception) {
-            null
-        }
-        if (customBytes != null) {
-            decodeAirPlayIcon(customBytes)?.let { return it }
-            AirPlayPersistence.clearCustomAirPlayIcon(this)
-        }
+        // The tile is OpenDash's, never a car brand or a picture saved by an upstream build.
         return decodeAirPlayIcon(defaultAirPlayIconBytes())
             ?: throw IllegalStateException("Packaged AirPlay icon is invalid")
     }
@@ -5537,10 +5368,8 @@ open class CarPlayHostActivity : ComponentActivity() {
     }
 
     private fun defaultAirPlayIconBytes(): ByteArray =
-        // Shown in CarPlay's app list as the "back to the car" button.
-        resources.openRawResource(
-            CarBrandBadge.fromKey(AirPlayPersistence.loadCarBrand(this)).iconRawRes,
-        ).use { it.readBytes() }
+        // Shown in CarPlay's app list as the way back to OpenDash.
+        resources.openRawResource(R.raw.ic_opendash_home).use { it.readBytes() }
 
     /** Decodes the icon on [iconExecutor] at about the preview's size and shows it when ready. */
     private fun updateAirPlayIconPreview() {
@@ -5726,11 +5555,10 @@ open class CarPlayHostActivity : ComponentActivity() {
         }
     }
 
-    private fun normalizedManufacturer(): String =
-        manufacturer.trim().ifBlank { AirPlayPersistence.DEFAULT_MANUFACTURER }
+    // The scooter's identity is OpenDash's; the upstream fields are no longer offered.
+    private fun normalizedManufacturer(): String = AirPlayPersistence.DEFAULT_MANUFACTURER
 
-    private fun normalizedModel(): String =
-        model.trim().ifBlank { AirPlayPersistence.DEFAULT_MODEL }
+    private fun normalizedModel(): String = AirPlayPersistence.DEFAULT_MODEL
 
     private fun createMediaSink(
         videoWidth: Int,
@@ -6099,6 +5927,9 @@ open class CarPlayHostActivity : ComponentActivity() {
         // This is a new attempt: a stop left by a blocked start must not hide its failure or its end.
         startupRetryStopped = false
         startupRetryButton?.visibility = View.GONE
+        notConnectedButton?.visibility = View.GONE
+        mainHandler.removeCallbacks(notConnectedCheck)
+        mainHandler.postDelayed(notConnectedCheck, NotConnectedCause.AFTER_MILLIS)
         val controllerGeneration = restartGeneration
         // Settings → Connection can change the target while this screen stays open (#696).
         mfiTarget = AirPlayPersistence.loadMfiTarget(this)
@@ -6880,6 +6711,11 @@ open class CarPlayHostActivity : ComponentActivity() {
     private fun openSettingsMenu() {
         cancelTemporarySystemBars()
         if (menuOpen) return
+        // Never on the move: OpenDash's riding signal comes over the projection link.
+        if (!OpenDashPlay.menuAllowed(OpenDashLink.vehicle)) {
+            appendLog("CarPlay menu not opened: the scooter is moving")
+            return
+        }
         releaseCarPlayTouches()
         loadPersistedSettings()
         settingsBaseline = captureSettingsBaseline()
@@ -6940,10 +6776,6 @@ open class CarPlayHostActivity : ComponentActivity() {
 
     private fun saveSettingsAndReconnect() {
         if (!menuOpen) return
-        if (!validateMfiSettings()) {
-            showRejectedSetting(mfiErrorView, "MFi settings")
-            return
-        }
         // Wi-Fi details the menu left alone are saved as they are. A driver on USB who never set up the
         // car hotspot has an empty one, and checking it kept every other setting from saving (#848).
         if (wirelessNetworkSignature() != menuWirelessNetworkSignature && !validateManualHotspotSettings()) {
@@ -7505,6 +7337,36 @@ open class CarPlayHostActivity : ComponentActivity() {
         else -> R.string.use_a_usb_data_cable_and_unlock_your_iphone_allow_trust_an
     })
 
+    /** About 30 s after a start with no picture yet: one likely cause and one button (NotConnectedCause). */
+    private fun showNotConnectedCause() {
+        if (isFinishing || isDestroyed || menuOpen || connectionPanel?.visibility != View.VISIBLE) return
+        val saved = DiPlayPreferences.phoneAddress(this)
+        val paired = saved != null && runCatching {
+            val adapter = getSystemService(android.bluetooth.BluetoothManager::class.java)?.adapter
+            adapter == null || adapter.bondedDevices.any { it.address == saved }
+        }.getOrDefault(true)
+        val cause = NotConnectedCause.of(
+            pairedIphone = paired,
+            wifiResetRequired = wifiRecoveryButton?.visibility == View.VISIBLE,
+            noPicture = noPictureShown,
+        )
+        appendLog("Not connected after ${NotConnectedCause.AFTER_MILLIS / 1000} s: $cause")
+        connectionInstructionsView?.visibility = View.GONE
+        connectionHelpView?.apply {
+            visibility = View.VISIBLE
+            text = getString(when (cause) {
+                NotConnectedCause.PAIR_IPHONE -> R.string.not_connected_pair_iphone
+                NotConnectedCause.RESET_WIFI -> R.string.connection_help_reset_wifi
+                NotConnectedCause.NO_PICTURE -> R.string.not_connected_no_picture
+                NotConnectedCause.KEEP_IPHONE_READY -> R.string.not_connected_keep_iphone_ready
+            })
+        }
+        notConnectedButton?.visibility = if (cause == NotConnectedCause.PAIR_IPHONE) View.VISIBLE else View.GONE
+        wifiRecoveryButton?.visibility = if (cause == NotConnectedCause.RESET_WIFI) View.VISIBLE else View.GONE
+        startupRetryButton?.visibility = if (cause == NotConnectedCause.NO_PICTURE ||
+            cause == NotConnectedCause.KEEP_IPHONE_READY) View.VISIBLE else View.GONE
+    }
+
     private fun showConnectionHelp(failure: CarPlayStatus.Failed?) {
         connectionInstructionsView?.visibility = if (failure == null) View.VISIBLE else View.GONE
         connectionHelpView?.apply {
@@ -7558,7 +7420,7 @@ open class CarPlayHostActivity : ComponentActivity() {
         englishMessage.contains("unsupported", true) || englishMessage.contains("not supported", true) -> getString(R.string.this_head_unit_may_not_support_wireless_carplay_try_a_usb)
         englishMessage.contains("denied", true) || englishMessage.contains("permission", true) -> getString(R.string.allow_the_connection_permission_to_continue)
         englishMessage.contains("Failed", true) || englishMessage.contains("error", true) -> getString(R.string.connection_interrupted_retrying)
-        englishMessage.contains("Waiting for iPhone", true) || englishMessage.contains("Discovering iPhone", true) -> getString(R.string.connect_your_iphone_with_a_usb_cable)
+        englishMessage.contains("Waiting for iPhone", true) || englishMessage.contains("Discovering iPhone", true) -> getString(R.string.looking_for_your_paired_iphone)
         englishMessage.contains("paired", true) -> getString(R.string.looking_for_your_paired_iphone)
         englishMessage.contains("Bluetooth", true) -> getString(R.string.connecting_to_your_iphone)
         englishMessage.contains("reconnect", true) || englishMessage.contains("ended", true) -> getString(R.string.reconnecting_to_your_iphone)
@@ -7776,6 +7638,7 @@ open class CarPlayHostActivity : ComponentActivity() {
         const val SETTINGS_SWIPE_HOLD_MILLIS = 80L
         const val MAX_SETTINGS_MENU_WIDTH_DP = 720
         const val SWIPE_PANEL_MARGIN_DP = 16
+        private const val SCOOTER_MENU_PAGE = "scooter"
         const val SWIPE_PANEL_RADIUS_DP = 28
         const val SWIPE_PANEL_ELEVATION_DP = 24
         const val SWIPE_PANEL_HEIGHT_PERCENT = 94
