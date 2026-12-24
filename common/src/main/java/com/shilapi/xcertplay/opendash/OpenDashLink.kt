@@ -1,5 +1,6 @@
 package com.shilapi.xcertplay.opendash
 
+import `in`.abhijithvijayan.opendash.applog.AppEventLog
 import `in`.abhijithvijayan.opendash.projection.ProjectionContract
 import android.content.ComponentName
 import android.content.Context
@@ -64,6 +65,8 @@ internal object OpenDashLink {
         override fun onServiceConnected(name: ComponentName, binder: IBinder) {
             service = Messenger(binder)
             Log.i(TAG, "connected")
+            AppEventLog.event("link/connected", "session=$session")
+            AppEventLog.forward = { event, detail -> main.post { sendEvent(event, detail) } }
             send(ProjectionContract.MSG_HELLO, Bundle().apply {
                 putInt(ProjectionContract.K_VERSION, ProjectionContract.VERSION)
                 putString(ProjectionContract.K_APP, ProjectionContract.APP_CARPLAY)
@@ -75,13 +78,17 @@ internal object OpenDashLink {
 
         override fun onServiceDisconnected(name: ComponentName) {
             Log.i(TAG, "disconnected")
+            AppEventLog.forward = null
             service = null
+            AppEventLog.event("link/disconnected", "session=$session")
             setVehicle(null)
         }
 
         override fun onBindingDied(name: ComponentName) {
             Log.i(TAG, "binding died")
+            AppEventLog.forward = null
             service = null
+            AppEventLog.event("link/died", "session=$session")
             setVehicle(null)
             unbind()
             if (session != ProjectionContract.SESSION_IDLE) bind()
@@ -89,6 +96,7 @@ internal object OpenDashLink {
 
         override fun onNullBinding(name: ComponentName) {
             Log.i(TAG, "null binding")
+            AppEventLog.event("link/null_binding")
             unbind()
         }
     }
@@ -105,6 +113,7 @@ internal object OpenDashLink {
     /** A CarPlay attempt starts: bind, so OpenDash's snapshot is here before the iPhone identifies us. */
     fun sessionStarting(context: Context) = onMain {
         app = context.applicationContext
+        AppEventLog.install(context, "openplay")
         CarPlayGlance.listeners.add(glanceListener)
         setSession(ProjectionContract.SESSION_CONNECTING)
         bind()
@@ -131,6 +140,7 @@ internal object OpenDashLink {
     private fun setSession(next: String) {
         if (session == next) return
         session = next
+        AppEventLog.event("link/session", next, forward = false)
         sendSession()
     }
 
@@ -144,14 +154,20 @@ internal object OpenDashLink {
         if (!available(context)) return
         val intent = Intent().setClassName(ProjectionContract.OPENDASH, ProjectionContract.SERVICE)
         bound = runCatching { context.bindService(intent, connection, Context.BIND_AUTO_CREATE) }
-            .onFailure { Log.w(TAG, "bind refused: ${it.javaClass.simpleName}") }
+            .onFailure {
+                Log.w(TAG, "bind refused: ${it.javaClass.simpleName}")
+                AppEventLog.event("link/refused", it.javaClass.simpleName)
+            }
             .getOrDefault(false)
         // A refused bind still holds the connection until it is unbound.
         if (!bound) runCatching { context.unbindService(connection) }
         Log.i(TAG, "bind ${if (bound) "requested" else "not possible"}")
+        AppEventLog.event("link/bind", if (bound) "requested" else "not_possible")
     }
 
     private fun unbind() {
+        if (bound) AppEventLog.event("link/unbind", "session=$session")
+        AppEventLog.forward = null
         if (bound) runCatching { app?.unbindService(connection) }
         bound = false
         service = null
@@ -159,8 +175,11 @@ internal object OpenDashLink {
 
     private fun onMessage(message: Message) {
         when (message.what) {
-            ProjectionContract.MSG_WELCOME ->
-                Log.i(TAG, "welcome version=${message.data.getInt(ProjectionContract.K_VERSION, 0)}")
+            ProjectionContract.MSG_WELCOME -> {
+                val version = message.data.getInt(ProjectionContract.K_VERSION, 0)
+                Log.i(TAG, "welcome version=$version")
+                AppEventLog.event("link/welcome", "version=$version", forward = false)
+            }
             ProjectionContract.MSG_VEHICLE -> {
                 if (!bound) return
                 val data = message.data
@@ -207,8 +226,16 @@ internal object OpenDashLink {
         runCatching { target.send(message) }.onFailure {
             Log.w(TAG, "send $what failed: ${it.javaClass.simpleName}")
             service = null
+            AppEventLog.forward = null
+            if (what != ProjectionContract.MSG_EVENT) AppEventLog.event("link/send_failed", "what=$what ${it.javaClass.simpleName}", forward = false)
         }
     }
+
+    /** One line of this app's log for OpenDash's ([ProjectionContract.MSG_EVENT]); already masked by [AppEventLog]. */
+    private fun sendEvent(event: String, detail: String) = send(ProjectionContract.MSG_EVENT, Bundle().apply {
+        putString(ProjectionContract.K_EVENT, event)
+        putString(ProjectionContract.K_DETAIL, detail)
+    })
 
     private fun bundleOf(values: Map<String, Any>): Bundle = Bundle().apply {
         for ((key, value) in values) when (value) {
