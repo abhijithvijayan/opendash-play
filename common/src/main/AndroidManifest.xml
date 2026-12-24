@@ -19,7 +19,12 @@
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
     <!-- Optional, owner-enabled Usage Access for the verified DiLink 5.1 cluster profile. -->
     <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" tools:ignore="ProtectedPermissions" />
-    <!-- OpenDash's projection link (signature-level: only an app signed with OpenDash's key holds it). -->
+    <!-- OpenDash's projection link (signature-level: only an app signed with OpenDash's key holds it).
+         Declared here as in OpenDash, so whichever is installed first defines it and the grant
+         holds in either order. -->
+    <permission
+        android:name="in.abhijithvijayan.opendash.permission.PROJECTION"
+        android:protectionLevel="signature" />
     <uses-permission android:name="in.abhijithvijayan.opendash.permission.PROJECTION" />
     <!-- The centre card also follows whichever launcher is the default home. -->
     <queries>

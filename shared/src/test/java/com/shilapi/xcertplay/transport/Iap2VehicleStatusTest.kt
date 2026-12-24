@@ -46,6 +46,8 @@ class Iap2VehicleStatusTest {
         assertEquals(listOf(1, 4), connectors(EvChargingConnectors.CCS2_TYPE2))
         assertEquals(listOf(5, 6), connectors(EvChargingConnectors.GB_T))
         assertEquals(listOf(0, 2), connectors(EvChargingConnectors.CCS1_J1772))
+        // A vehicle with no standard inlet (an Ola scooter over OpenDash) declares none.
+        assertEquals(emptyList<Int>(), connectors(null))
     }
 
     @Test
@@ -67,7 +69,7 @@ class Iap2VehicleStatusTest {
         assertEquals(25_000, ByteBuffer.wrap(parameters.first(24)!!.payload).int)
     }
 
-    private fun connectors(choice: EvChargingConnectors): List<Int> {
+    private fun connectors(choice: EvChargingConnectors?): List<Int> {
         val config = identification(vehicleStatusEnabled = true).copy(chargingConnectors = choice)
         val vehicle = Iap2ParameterList.parse(parameters(config).first(20)!!.payload)
         return vehicle.all(11).map { it.payload.single().toInt() }

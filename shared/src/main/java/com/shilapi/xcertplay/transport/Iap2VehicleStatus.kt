@@ -52,14 +52,14 @@ object Iap2VehicleStatus {
     private const val ENGINE_TYPE_ELECTRIC = 2
 
     /** IdentificationInformation params 20 (VehicleInformation) and 21 (VehicleStatus). */
-    fun Iap2BodyBuilder.electricVehicleComponents(name: String, connectors: EvChargingConnectors) {
+    fun Iap2BodyBuilder.electricVehicleComponents(name: String, connectors: EvChargingConnectors?) {
         group(20) {
             u16(0, 3) // Identifier
             string(1, name) // Name
             u8(2, ENGINE_TYPE_ELECTRIC) // EngineType
             string(6, name) // DisplayName
             string(8, name) // MapsDisplayName
-            for (connector in connectors.wireValues) u8(11, connector) // SupportedChargingConnectors
+            for (connector in connectors?.wireValues ?: IntArray(0)) u8(11, connector) // SupportedChargingConnectors
         }
         group(21) {
             u16(0, 4) // Identifier
