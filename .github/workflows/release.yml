@@ -1,0 +1,265 @@
+# Builds, signs and drafts a release of OpenPlay (in.abhijithvijayan.opendash.play).
+#
+# Started by pushing a version tag on main:
+#
+#     git tag v0.1.0 && git push origin v0.1.0
+#
+# or by hand (Actions > Release > Run workflow, on main, with the version).
+# The version is the tag without its "v" and must equal versionName in
+# mobile/build.gradle.kts. The release is left as a DRAFT for a person to read and
+# publish; OpenDash's catalogue finds it by the asset name opendash-play-<version>.apk.
+#
+# OpenPlay is signed with OpenDash's own key (OpenDash grants its projection
+# link by signature), so the key is protected as in OpenDash's release:
+#   - the key's secrets belong to the "release" environment, which should
+#     require a reviewer and allow only main and v* tags;
+#   - it runs for a version tag or by hand on main, never for a pull request,
+#     and only for a commit that is on main;
+#   - every action is pinned to a commit;
+#   - the APK's certificate must equal RELEASE_CERT_SHA256 (OpenDash's:
+#     25f012a33b86ab2365b480b594998a131fa8e0edc3768c9e258440f98d4ba7ee), so a
+#     swapped key cannot sign;
+#   - no build cache is read or written, so nothing a pull request left can
+#     reach a signed build.
+# Tests are not repeated here; Android checks runs them on every push to main.
+# R8 stays off (no -PopendashMinify) until a minified build is tried on a scooter.
+# No runtime authentication assets (DIPLAY_AUTH_ASSETS_DIR) are given: this is
+# the source build, as upstream's CI makes it.
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version to release, as versionName in mobile/build.gradle.kts (e.g. 0.1.0)'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build and sign
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    environment: release
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      artifact-id: ${{ steps.upload.outputs.artifact-id }}
+    env:
+      INPUT_VERSION: ${{ inputs.version }}
+      PACKAGE: in.abhijithvijayan.opendash.play
+      ASSET_PREFIX: opendash-play
+    steps:
+      - name: Which version
+        run: |
+          if [ "$GITHUB_REF_TYPE" = "tag" ]; then
+            VERSION="${GITHUB_REF_NAME#v}"
+          elif [ "$GITHUB_REF" = "refs/heads/main" ]; then
+            VERSION="${INPUT_VERSION#v}"
+          else
+            echo "::error::A release run by hand is started on main, not on $GITHUB_REF."
+            exit 1
+          fi
+          if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]]; then
+            echo "::error::\"$VERSION\" is not a version (X.Y.Z or X.Y.Z-beta.N)."
+            exit 1
+          fi
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Whole history: the commit must be shown to be on main.
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Only a commit that is on main
+        run: |
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "::error::The commit being released is not on main. Tag a commit of main."
+            exit 1
+          fi
+
+      - name: The version is the app's versionName
+        id: version
+        run: |
+          NAMES="$(sed -nE 's/^[[:space:]]*versionName = "([^"]+)".*/\1/p' mobile/build.gradle.kts)"
+          if [ "$(printf '%s\n' "$NAMES" | grep -c .)" != 1 ]; then
+            echo "::error::Expected one versionName in mobile/build.gradle.kts, found: ${NAMES:-none}"
+            exit 1
+          fi
+          if [ "$NAMES" != "$VERSION" ]; then
+            echo "::error::Release $VERSION, but mobile/build.gradle.kts has versionName $NAMES. Bump versionName (and versionCode) on main, or tag v$NAMES."
+            exit 1
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Reject credential files in the source
+        run: python3 scripts/check_public_tree.py
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      # The SDK, build tools and NDK Android checks installs (docs/BUILD.md).
+      - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
+        with:
+          packages: platform-tools platforms;android-37.0 build-tools;36.0.0 ndk;28.2.13676358
+
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          cache-disabled: true
+
+      - name: Signing key from the environment's secrets
+        env:
+          KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+          CERT: ${{ vars.RELEASE_CERT_SHA256 || secrets.RELEASE_CERT_SHA256 }}
+        run: |
+          for name in KEYSTORE_BASE64 STORE_PASSWORD KEY_ALIAS KEY_PASSWORD CERT; do
+            if [ -z "${!name}" ]; then
+              echo "::error::The release environment is missing a value ($name). Set it in the repository's \"release\" environment."
+              exit 1
+            fi
+          done
+          mkdir -p "$RUNNER_TEMP/signing"
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/signing/release.jks"
+          # storeFile is resolved relative to this file.
+          {
+            echo "storeFile=release.jks"
+            echo "storePassword=$STORE_PASSWORD"
+            echo "keyAlias=$KEY_ALIAS"
+            echo "keyPassword=$KEY_PASSWORD"
+          } > "$RUNNER_TEMP/signing/key.properties"
+
+      - name: Build the release
+        run: ./gradlew :mobile:assembleRelease -PopendashKeyProperties="$RUNNER_TEMP/signing/key.properties" --no-daemon --stacktrace
+
+      - name: Check the signer, package and version, and name the asset
+        env:
+          CERT: ${{ vars.RELEASE_CERT_SHA256 || secrets.RELEASE_CERT_SHA256 }}
+        run: |
+          shopt -s nullglob
+          APKS=(mobile/build/outputs/apk/release/*.apk)
+          if [ "${#APKS[@]}" != 1 ]; then
+            echo "::error::Expected one APK in mobile/build/outputs/apk/release, found ${#APKS[@]}."
+            exit 1
+          fi
+          APK="${APKS[0]}"
+          TOOLS="$(printf '%s\n' "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -n 1)"
+
+          "$TOOLS/apksigner" verify "$APK"
+          WANT="$(printf '%s' "$CERT" | tr -d ': ' | tr '[:upper:]' '[:lower:]')"
+          GOT="$("$TOOLS/apksigner" verify --print-certs "$APK" | sed -nE 's/^Signer #[0-9]+ certificate SHA-256 digest: ([0-9a-fA-F]+)$/\1/p' | tr '[:upper:]' '[:lower:]' | sort -u)"
+          if [ "$GOT" != "$WANT" ]; then
+            echo "::error::The APK is signed by ${GOT:-nobody}, not the release certificate $WANT."
+            exit 1
+          fi
+
+          BADGING="$("$TOOLS/aapt2" dump badging "$APK")"
+          BADGING="${BADGING%%$'\n'*}"
+          GOT_PACKAGE="$(printf '%s' "$BADGING" | sed -nE "s/.*package: name='([^']+)'.*/\1/p")"
+          GOT_VERSION="$(printf '%s' "$BADGING" | sed -nE "s/.*versionName='([^']+)'.*/\1/p")"
+          if [ "$GOT_PACKAGE" != "$PACKAGE" ]; then
+            echo "::error::The APK's package is $GOT_PACKAGE, not $PACKAGE."
+            exit 1
+          fi
+          if [ "$GOT_VERSION" != "$VERSION" ]; then
+            echo "::error::The APK's versionName is $GOT_VERSION, not $VERSION."
+            exit 1
+          fi
+
+          mkdir -p dist
+          cp "$APK" "dist/$ASSET_PREFIX-$VERSION.apk"
+          (cd dist && sha256sum "$ASSET_PREFIX-$VERSION.apk" > SHA256SUMS.txt)
+          {
+            echo "### $ASSET_PREFIX $VERSION"
+            echo "- package: \`$GOT_PACKAGE\`, $(printf '%s' "$BADGING" | sed -nE "s/.*(versionCode='[^']+').*/\1/p")"
+            echo "- signer: \`$GOT\`"
+            echo "- sha256: \`$(cut -d' ' -f1 dist/SHA256SUMS.txt)\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Remove the signing key
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/signing"
+
+      - name: Keep the signed build for the draft
+        id: upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-dist
+          path: |
+            dist/${{ env.ASSET_PREFIX }}-${{ env.VERSION }}.apk
+            dist/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 1
+
+  draft:
+    name: Draft the release
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    needs: build
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.build.outputs.version }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-dist
+          path: dist
+
+      - name: Draft the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          case "$VERSION" in *-*) PRE=--prerelease ;; *) PRE= ;; esac
+          SERVER="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          # The last published release of this repository; its git tags also hold upstream's.
+          PREVIOUS="$(gh release list --repo "$GITHUB_REPOSITORY" --exclude-drafts --limit 1 --json tagName --jq '.[0].tagName // empty')"
+          {
+            echo "OpenPlay $VERSION, the scooter build of DiPlay for OpenDash."
+            echo
+            if [ -n "$PREVIOUS" ]; then
+              echo "Changes: $SERVER/compare/$PREVIOUS...v$VERSION"
+            else
+              echo "Commits: $SERVER/commits/v$VERSION"
+            fi
+            echo
+            echo "SHA-256:"
+            echo '```'
+            cat dist/SHA256SUMS.txt
+            echo '```'
+          } > notes.md
+          # shellcheck disable=SC2086
+          gh release create "v$VERSION" "dist/opendash-play-$VERSION.apk" dist/SHA256SUMS.txt \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "OpenPlay $VERSION" --notes-file notes.md --draft $PRE
+          echo "A draft release v$VERSION is waiting on the Releases page. Read it, then publish it." >> "$GITHUB_STEP_SUMMARY"
+
+  # The signed APK lives on in the draft only: the run's copy goes, whether
+  # the draft was made or not.
+  cleanup:
+    name: Delete the build artifact
+    runs-on: ubuntu-latest
+    needs: [build, draft]
+    if: ${{ always() && needs.build.outputs.artifact-id != '' }}
+    permissions:
+      actions: write
+    steps:
+      - name: Delete the signed build's artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_ID: ${{ needs.build.outputs.artifact-id }}
+        run: gh api -X DELETE "repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT_ID"
