@@ -1102,4 +1102,11 @@
     <string name="settings_cluster_song_worker_hint">透過 ADB 保持一個寫入程序常駐，不再每次更新都啟動新程序，並從車機自身的軟體讀取音樂來源 ID。音樂卡片不更新時可以試試；已經正常顯示就保持關閉。立即生效。</string>
     <string name="settings_ambient_short_beats">保留短拍</string>
     <string name="settings_ambient_short_beats_description">落在兩次燈光寫入之間的短拍也會顯示到燈上，燈光可能閃動得更頻繁。儲存後生效。</string>
+    <string name="this_head_unit_may_not_support_wireless_carplay_try_a_usb">無法在這台機車上啟動 CarPlay。請在 iPhone 上重新啟動 CarPlay，然後再試一次。</string>
+    <string name="bluetooth_connections_not_real">這台機車的藍牙顯示已連線，但沒有任何資料到達 iPhone，因此無線 CarPlay 無法在這裡使用。</string>
+    <string name="bluetooth_cannot_open_connections">這台機車的藍牙無法為應用程式開啟連線，因此無線 CarPlay 無法在這裡使用。透過藍牙通話和聽音樂不受影響。</string>
+    <string name="bluetooth_will_not_stay_on_hint">如果藍牙在那裡無法保持開啟，應用程式就無法使用這台機車的藍牙，無線 CarPlay 也無法使用。</string>
+    <string name="connection_help_bluetooth_unusable">這台機車無法向 iPhone 傳送藍牙資料，因此無線 CarPlay 無法在這裡使用。</string>
+    <string name="carplay_at_home_in_your_car">在機車上使用 CarPlay。</string>
+    <string name="an_independent_carplay_receiver_for_android_head_units_wir">為 OpenDash 機車打造的 CarPlay。iPhone 透過 Wi-Fi 連線機車，無需越獄、Mac、轉接器或登入。\n\nOpenPlay 使用自己的配件身分，並非 Apple 認證產品。</string>
 </resources>

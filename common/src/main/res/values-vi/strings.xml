@@ -1145,4 +1145,11 @@
     <string name="settings_cluster_song_worker_hint">Giữ một tiến trình ghi chạy liên tục qua ADB thay vì khởi động tiến trình mới cho mỗi lần cập nhật, và lấy ID nguồn nhạc từ phần mềm của chính chiếc xe. Hãy thử nếu thẻ nhạc không cập nhật; để tắt nếu thẻ đã hoạt động. Áp dụng ngay.</string>
     <string name="settings_ambient_short_beats">Giữ nhịp ngắn</string>
     <string name="settings_ambient_short_beats_description">Một nhịp rơi vào giữa hai lần cập nhật đèn vẫn đến được đèn. Đèn có thể nháy theo nhịp nhiều hơn. Thay đổi áp dụng sau khi lưu.</string>
+    <string name="this_head_unit_may_not_support_wireless_carplay_try_a_usb">Không thể khởi động CarPlay trên xe tay ga này. Hãy khởi động lại CarPlay trên iPhone rồi thử lại.</string>
+    <string name="bluetooth_connections_not_real">Bluetooth của xe tay ga này báo đã kết nối nhưng không có gì đến được iPhone, nên CarPlay không dây không thể hoạt động ở đây.</string>
+    <string name="bluetooth_cannot_open_connections">Bluetooth của xe tay ga này không thể mở kết nối cho ứng dụng, nên CarPlay không dây không thể hoạt động ở đây. Cuộc gọi và nhạc qua Bluetooth không bị ảnh hưởng.</string>
+    <string name="bluetooth_will_not_stay_on_hint">Nếu Bluetooth không giữ được trạng thái bật ở đó, ứng dụng không thể dùng Bluetooth của xe tay ga này và CarPlay không dây không thể hoạt động.</string>
+    <string name="connection_help_bluetooth_unusable">Xe tay ga này không thể gửi dữ liệu Bluetooth đến iPhone, nên CarPlay không dây không thể hoạt động ở đây.</string>
+    <string name="carplay_at_home_in_your_car">CarPlay trên xe tay ga của bạn.</string>
+    <string name="an_independent_carplay_receiver_for_android_head_units_wir">CarPlay cho xe tay ga OpenDash của bạn. iPhone kết nối với xe qua Wi-Fi, không cần jailbreak, máy Mac, bộ chuyển đổi hay đăng nhập.\n\nOpenPlay dùng danh tính phụ kiện riêng và không phải sản phẩm được Apple chứng nhận.</string>
 </resources>

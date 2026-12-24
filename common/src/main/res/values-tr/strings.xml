@@ -1130,4 +1130,11 @@
     <string name="settings_cluster_song_worker_hint">Her güncellemede yeni bir yazıcı başlatmak yerine ADB üzerinden tek bir yazıcıyı çalışır tutar ve müzik kaynağı kimliğini aracın kendi yazılımından alır. Müzik kartı güncellenmiyorsa deneyin; zaten çalışıyorsa kapalı bırakın. Hemen uygulanır.</string>
     <string name="settings_ambient_short_beats">Kısa vuruşları koru</string>
     <string name="settings_ambient_short_beats_description">İki lamba güncellemesi arasına düşen bir vuruş da lambalara ulaşır. Lambalar daha sık yanıp sönebilir. Değişiklikler kaydedildikten sonra geçerli olur.</string>
+    <string name="this_head_unit_may_not_support_wireless_carplay_try_a_usb">CarPlay bu skuterde başlatılamadı. iPhone’da CarPlay’i yeniden başlatıp tekrar deneyin.</string>
+    <string name="bluetooth_connections_not_real">Bu skuterin Bluetooth’u bir bağlantı bildiriyor ancak iPhone’a hiçbir şey ulaşmıyor, bu yüzden kablosuz CarPlay burada çalışamaz.</string>
+    <string name="bluetooth_cannot_open_connections">Bu skuterin Bluetooth’u uygulamalar için bağlantı açamıyor, bu yüzden kablosuz CarPlay burada çalışamaz. Bluetooth üzerinden aramalar ve müzik etkilenmez.</string>
+    <string name="bluetooth_will_not_stay_on_hint">Bluetooth orada açık kalmıyorsa uygulamalar bu skuterin Bluetooth’unu kullanamaz ve kablosuz CarPlay çalışamaz.</string>
+    <string name="connection_help_bluetooth_unusable">Bu skuter iPhone’a Bluetooth verisi gönderemiyor, bu yüzden kablosuz CarPlay burada çalışamaz.</string>
+    <string name="carplay_at_home_in_your_car">Skuterinizde CarPlay.</string>
+    <string name="an_independent_carplay_receiver_for_android_head_units_wir">OpenDash skuteriniz için CarPlay. iPhone’unuz skutere Wi-Fi ile bağlanır; jailbreak, Mac, adaptör veya oturum açma gerekmez.\n\nOpenPlay kendi aksesuar kimliğini kullanır ve Apple sertifikalı bir ürün değildir.</string>
 </resources>

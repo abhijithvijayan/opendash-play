@@ -1132,4 +1132,11 @@
     <string name="settings_cluster_song_worker_hint">Mantiene attivo un solo processo di scrittura via ADB invece di avviarne uno a ogni aggiornamento, e prende l’ID della sorgente musicale dal software dell’auto. Provalo se la scheda musicale non si aggiorna; lascialo disattivato se funziona già. Si applica subito.</string>
     <string name="settings_ambient_short_beats">Mantieni i battiti brevi</string>
     <string name="settings_ambient_short_beats_description">Un battito che cade tra due aggiornamenti delle luci arriva comunque alle luci. Le luci possono pulsare più spesso. Le modifiche si applicano dopo il salvataggio.</string>
+    <string name="this_head_unit_may_not_support_wireless_carplay_try_a_usb">CarPlay non si è avviato su questo scooter. Riavvia CarPlay sull’iPhone e riprova.</string>
+    <string name="bluetooth_connections_not_real">Il Bluetooth di questo scooter segnala una connessione, ma all’iPhone non arriva nulla, quindi CarPlay wireless non può funzionare qui.</string>
+    <string name="bluetooth_cannot_open_connections">Il Bluetooth di questo scooter non può aprire connessioni per le app, quindi CarPlay wireless non può funzionare qui. Chiamate e musica via Bluetooth non sono interessate.</string>
+    <string name="bluetooth_will_not_stay_on_hint">Se lì il Bluetooth non resta attivo, le app non possono usare il Bluetooth di questo scooter e CarPlay wireless non può funzionare.</string>
+    <string name="connection_help_bluetooth_unusable">Questo scooter non può inviare dati Bluetooth all’iPhone, quindi CarPlay wireless non può funzionare qui.</string>
+    <string name="carplay_at_home_in_your_car">CarPlay sul tuo scooter.</string>
+    <string name="an_independent_carplay_receiver_for_android_head_units_wir">CarPlay per il tuo scooter con OpenDash. L’iPhone si collega allo scooter via Wi-Fi, senza jailbreak, Mac, adattatori o accessi.\n\nOpenPlay usa una propria identità di accessorio e non è un prodotto certificato da Apple.</string>
 </resources>

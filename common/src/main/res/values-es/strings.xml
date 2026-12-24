@@ -1046,4 +1046,11 @@
     <string name="settings_cluster_song_worker_hint">Mantiene un solo escritor activo por ADB en lugar de iniciar uno en cada actualización, y toma el ID de la fuente de música del propio software del coche. Pruébalo si la tarjeta de música no se actualiza; déjalo desactivado si ya funciona. Se aplica al instante.</string>
     <string name="settings_ambient_short_beats">Conservar los pulsos cortos</string>
     <string name="settings_ambient_short_beats_description">Un pulso que cae entre dos actualizaciones de las luces también llega a ellas. Las luces pueden latir más a menudo. Los cambios se aplican al guardar.</string>
+    <string name="this_head_unit_may_not_support_wireless_carplay_try_a_usb">CarPlay no pudo iniciarse en este scooter. Reinicia CarPlay en tu iPhone y vuelve a intentarlo.</string>
+    <string name="bluetooth_connections_not_real">El Bluetooth de este scooter indica una conexión, pero nada llega al iPhone, así que CarPlay inalámbrico no puede funcionar aquí.</string>
+    <string name="bluetooth_cannot_open_connections">El Bluetooth de este scooter no puede abrir conexiones para apps, así que CarPlay inalámbrico no puede funcionar aquí. Las llamadas y la música por Bluetooth no se ven afectadas.</string>
+    <string name="bluetooth_will_not_stay_on_hint">Si el Bluetooth no se mantiene activado allí, las apps no pueden usar el Bluetooth de este scooter y CarPlay inalámbrico no puede funcionar.</string>
+    <string name="connection_help_bluetooth_unusable">Este scooter no puede enviar datos por Bluetooth al iPhone, así que CarPlay inalámbrico no puede funcionar aquí.</string>
+    <string name="carplay_at_home_in_your_car">CarPlay en tu scooter.</string>
+    <string name="an_independent_carplay_receiver_for_android_head_units_wir">CarPlay para tu scooter con OpenDash. Tu iPhone se conecta al scooter por Wi-Fi, sin jailbreak, Mac, adaptador ni inicio de sesión.\n\nOpenPlay usa una identidad de accesorio propia y no es un producto certificado por Apple.</string>
 </resources>

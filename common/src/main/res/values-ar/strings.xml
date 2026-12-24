@@ -1091,4 +1091,11 @@
     <string name="settings_cluster_song_worker_hint">يُبقي كاتبًا واحدًا يعمل عبر ADB بدلًا من تشغيل كاتب جديد لكل تحديث، ويأخذ معرّف مصدر الموسيقى من برنامج السيارة نفسه. جرّبه إذا لم تتحدّث بطاقة الموسيقى، واتركه متوقفًا إذا كانت تعمل. يُطبَّق فورًا.</string>
     <string name="settings_ambient_short_beats">الاحتفاظ بالإيقاعات القصيرة</string>
     <string name="settings_ambient_short_beats_description">الإيقاع الذي يقع بين تحديثين للإضاءة يصل إليها أيضًا. قد تنبض الإضاءة أكثر. تُطبق التغييرات بعد الحفظ.</string>
+    <string name="this_head_unit_may_not_support_wireless_carplay_try_a_usb">تعذّر تشغيل CarPlay على هذا السكوتر. أعد تشغيل CarPlay على iPhone ثم حاول مرة أخرى.</string>
+    <string name="bluetooth_connections_not_real">يُبلغ بلوتوث هذا السكوتر عن اتصال، لكن لا يصل شيء إلى iPhone، لذا لا يمكن أن يعمل CarPlay اللاسلكي هنا.</string>
+    <string name="bluetooth_cannot_open_connections">لا يستطيع بلوتوث هذا السكوتر فتح اتصالات للتطبيقات، لذا لا يمكن أن يعمل CarPlay اللاسلكي هنا. لا تتأثر المكالمات والموسيقى عبر البلوتوث.</string>
+    <string name="bluetooth_will_not_stay_on_hint">إذا لم يبقَ البلوتوث مفعّلًا هناك، فلا يمكن للتطبيقات استخدام بلوتوث هذا السكوتر ولا يمكن أن يعمل CarPlay اللاسلكي.</string>
+    <string name="connection_help_bluetooth_unusable">لا يستطيع هذا السكوتر إرسال بيانات البلوتوث إلى iPhone، لذا لا يمكن أن يعمل CarPlay اللاسلكي هنا.</string>
+    <string name="carplay_at_home_in_your_car">CarPlay على السكوتر.</string>
+    <string name="an_independent_carplay_receiver_for_android_head_units_wir">CarPlay لسكوتر OpenDash. يتصل iPhone بالسكوتر عبر Wi-Fi دون جيلبريك أو Mac أو محوّل أو تسجيل دخول.\n\nيستخدم OpenPlay هوية ملحق خاصة به، وهو ليس منتجًا معتمدًا من Apple.</string>
 </resources>

@@ -1139,4 +1139,11 @@
     <string name="settings_cluster_song_worker_hint">Garde un seul processus d’écriture actif via ADB au lieu d’en lancer un à chaque mise à jour, et prend l’identifiant de la source musicale dans le logiciel de la voiture. Essayez-le si la fiche musique ne se met pas à jour ; laissez-le désactivé si elle fonctionne déjà. S’applique immédiatement.</string>
     <string name="settings_ambient_short_beats">Garder les battements courts</string>
     <string name="settings_ambient_short_beats_description">Un battement qui tombe entre deux mises à jour des lampes leur parvient quand même. Les lampes peuvent pulser plus souvent. Les changements s’appliquent après l’enregistrement.</string>
+    <string name="this_head_unit_may_not_support_wireless_carplay_try_a_usb">CarPlay n’a pas pu démarrer sur ce scooter. Redémarrez CarPlay sur votre iPhone, puis réessayez.</string>
+    <string name="bluetooth_connections_not_real">Le Bluetooth de ce scooter signale une connexion, mais rien n’arrive à l’iPhone : CarPlay sans fil ne peut donc pas fonctionner ici.</string>
+    <string name="bluetooth_cannot_open_connections">Le Bluetooth de ce scooter ne peut pas ouvrir de connexions pour les apps : CarPlay sans fil ne peut donc pas fonctionner ici. Les appels et la musique en Bluetooth ne sont pas concernés.</string>
+    <string name="bluetooth_will_not_stay_on_hint">Si le Bluetooth ne reste pas activé, les apps ne peuvent pas utiliser le Bluetooth de ce scooter et CarPlay sans fil ne peut pas fonctionner.</string>
+    <string name="connection_help_bluetooth_unusable">Ce scooter ne peut pas envoyer de données Bluetooth à l’iPhone : CarPlay sans fil ne peut donc pas fonctionner ici.</string>
+    <string name="carplay_at_home_in_your_car">CarPlay sur votre scooter.</string>
+    <string name="an_independent_carplay_receiver_for_android_head_units_wir">CarPlay pour votre scooter OpenDash. Votre iPhone se connecte au scooter en Wi-Fi, sans jailbreak, Mac, adaptateur ni connexion à un compte.\n\nOpenPlay utilise sa propre identité d’accessoire et n’est pas un produit certifié par Apple.</string>
 </resources>
