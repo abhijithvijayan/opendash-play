@@ -87,6 +87,9 @@ class CarPlayHostSettingsTest {
             .set(CarPlayBackgroundSession, activity)
         AirPlayPersistence.saveMfiTarget(activity, MfiTarget.USB_CH341)
         AirPlayPersistence.saveWirelessHotspotMode(activity, WirelessHotspotMode.WIFI_P2P)
+        // OpenDash Play reports location by default, and a start then asks for it first; these
+        // tests start from a rider who turned it off (the location tests here turn it on themselves).
+        AirPlayPersistence.saveLocationReportingEnabled(activity, false)
         invoke("loadPersistedSettings")
         invoke("buildContentView")
     }

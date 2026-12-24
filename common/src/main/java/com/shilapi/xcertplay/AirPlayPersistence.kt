@@ -680,7 +680,9 @@ object AirPlayPersistence {
 
     fun loadLocationReportingEnabled(context: Context): Boolean =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            .getBoolean(KEY_LOCATION_REPORTING_ENABLED, false)
+            // OpenDash Play: on until the rider turns it off, so the scooter's speed and gear ($PASCD)
+            // reach the iPhone. A saved choice, either way, is kept.
+            .getBoolean(KEY_LOCATION_REPORTING_ENABLED, true)
 
     fun saveLocationReportingEnabled(context: Context, enabled: Boolean) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()

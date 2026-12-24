@@ -36,14 +36,19 @@ class LocationReportingSettingsTest {
         controller?.pause()?.stop()?.destroy()
     }
 
-    @Test fun currentSettingsExposeLocationSwitchWithDefaultOff() {
+    @Test fun currentSettingsExposeLocationSwitchWithDefaultOn() {
+        // OpenDash Play: on by default, so the scooter's speed and gear reach the iPhone.
         openSettings()
 
-        assertFalse(locationSwitch().isChecked)
-        assertFalse(AirPlayPersistence.loadLocationReportingEnabled(context))
+        assertTrue(locationSwitch().isChecked)
+        assertTrue(AirPlayPersistence.loadLocationReportingEnabled(context))
     }
 
+    /** The rest start from a rider who turned it off. */
+    private fun turnedOff() = AirPlayPersistence.saveLocationReportingEnabled(context, false)
+
     @Test fun grantedSettingSurvivesRecreationAndCanBeDisabled() {
+        turnedOff()
         shadowOf(context).grantPermissions(Manifest.permission.ACCESS_FINE_LOCATION)
         openSettings()
 
@@ -58,6 +63,7 @@ class LocationReportingSettingsTest {
     }
 
     @Test fun enablingWaitsForPrecisePermissionAndRejectsApproximateOnly() {
+        turnedOff()
         openSettings()
         locationSwitch().performClick()
 
@@ -75,6 +81,7 @@ class LocationReportingSettingsTest {
     }
 
     @Test fun precisePermissionResultEnablesReporting() {
+        turnedOff()
         openSettings()
         locationSwitch().performClick()
         val request = shadowOf(activity).lastRequestedPermission
@@ -88,6 +95,7 @@ class LocationReportingSettingsTest {
     }
 
     @Test fun eitherToggleDirectionStopsTheOldSessionAndOpensANewHostWithSavedSetting() {
+        turnedOff()
         shadowOf(context).grantPermissions(Manifest.permission.ACCESS_FINE_LOCATION)
         AirPlayPersistence.saveWirelessEnabled(context, false)
         openSettings()
