@@ -44,6 +44,9 @@ class WirelessPermissionRefusalTest {
         AirPlayPersistence.saveWirelessHotspotMode(context, WirelessHotspotMode.WIFI_P2P)
         // Not the built-in identity, which needs the private assets of a real build.
         AirPlayPersistence.saveMfiTarget(context, MfiTarget.USB_CH341)
+        // OpenDash Play reports location by default and asks for it before a start; these are about
+        // the wireless permissions alone, so location reporting is off here.
+        AirPlayPersistence.saveLocationReportingEnabled(context, false)
         shadowOf(context).grantPermissions(Manifest.permission.RECORD_AUDIO)
         shadowOf(context).denyPermissions(*wireless.toTypedArray())
     }
