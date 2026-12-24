@@ -97,7 +97,8 @@ class LocationReportingSettingsTest {
     @Test fun eitherToggleDirectionStopsTheOldSessionAndOpensANewHostWithSavedSetting() {
         turnedOff()
         shadowOf(context).grantPermissions(Manifest.permission.ACCESS_FINE_LOCATION)
-        AirPlayPersistence.saveWirelessEnabled(context, false)
+        DiPlayPreferences.savePhone(context, "00:11:22:33:44:55", "iPhone")
+        context.getSharedPreferences("diplay", 0).edit().putBoolean("notification_asked", true).commit()
         openSettings()
         // Authentication assets are deliberately absent from unit tests. Model an already
         // provisioned, connected host without constructing transports or native decoders.

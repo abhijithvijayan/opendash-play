@@ -439,7 +439,6 @@
     <string name="this_head_unit_could_not_open_a_save_location_please_try_s">Cet autoradio n’a pas pu ouvrir d’emplacement d’enregistrement. Réessayez d’enregistrer dans Téléchargements.</string>
     <string name="this_head_unit_does_not_support_wi_fi_direct">Cet autoradio ne prend pas en charge le Wi-Fi Direct.</string>
     <string name="this_head_unit_has_no_available_file_picker_to_save_the_re">Cet autoradio n’a pas de sélecteur de fichiers disponible pour enregistrer le rapport.</string>
-    <string name="this_head_unit_may_not_support_wireless_carplay_try_a_usb">Cet autoradio ne prend peut-être pas en charge CarPlay sans fil. Essayez une connexion USB.</string>
     <string name="token_optional">Jeton (facultatif)</string>
     <string name="transport_error_reconnecting">Erreur de transport ; reconnexion</string>
     <string name="turn_on_bluetooth">Activer le Bluetooth</string>
@@ -1028,9 +1027,6 @@
     <string name="settings_call_at_call_rate_description">Propose les appels en PCM à leur propre fréquence (8, 16, 24 ou 32 kHz) au lieu d’Opus à 48 kHz, comme le fait le récepteur CarPlay d’origine. Câble USB uniquement : en Wi-Fi, l’iPhone gardait alors tout le son de CarPlay, donc les sessions sans fil proposent les formats habituels. S’applique à la prochaine connexion. Si un appel n’a pas de son, désactivez cette option.</string>
     <string name="settings_wheel_long_press_seek">Appui long sur suivant/précédent pour avancer ou reculer (expérimental)</string>
     <string name="settings_wheel_long_press_seek_description">Sur les autoradios dont le volant envoie ses propres touches d’appui long pour suivant et précédent (BYD DiLink 3), un appui long avance ou recule rapidement d’environ 2,5 secondes au lieu de ne rien faire. Pas encore testé avec un iPhone. S’applique à la prochaine connexion.</string>
-    <string name="bluetooth_connections_not_real">Le Bluetooth Android de cet autoradio signale une connexion, mais rien n’arrive à l’iPhone : même une connexion à un service qui n’existe pas réussit. Ici, le Bluetooth est géré par le module propre au fabricant, que les apps ne peuvent pas utiliser : CarPlay sans fil ne peut donc pas fonctionner sur cet autoradio. Essayez une connexion USB.</string>
-    <string name="bluetooth_cannot_open_connections">Le Bluetooth Android de cet autoradio ne peut pas ouvrir de connexions pour les apps : son firmware omet la partie par laquelle les apps se connectent. Les appels et la musique via le Bluetooth de la voiture ne sont pas concernés, mais CarPlay sans fil ne peut pas fonctionner sur cet autoradio. Essayez une connexion USB.</string>
-    <string name="bluetooth_will_not_stay_on_hint">Si le Bluetooth ne reste pas activé, cet autoradio garde le Bluetooth pour ses propres appels et sa musique, et les apps ne peuvent pas l’utiliser. CarPlay sans fil ne peut alors pas fonctionner : utilisez un câble USB.</string>
     <string name="settings_fce_cluster_guidance">Guidage sur le combiné FCE (expérimental)</string>
     <string name="settings_fce_cluster_guidance_description">Affiche les flèches CarPlay et la distance jusqu’au prochain virage dans la vue navigation du combiné d’instruments des autoradios FCE, en écrivant dans le service véhicule de l’autoradio. Testé sur une seule voiture ; désactivez cette option si le combiné se comporte de façon inattendue.</string>
     <string name="settings_direct_hud">Guidage direct sur l’affichage tête haute (expérimental)</string>
@@ -1045,7 +1041,6 @@
     <string name="settings_cluster_music_size">Fiche musique · taille</string>
     <string name="settings_cluster_music_unknown">Artiste inconnu</string>
     <string name="connection_help_reset_wifi">Un ancien groupe Wi-Fi Direct bloque peut-être cette connexion. Choisissez Réinitialiser le Wi-Fi CarPlay ci-dessous, puis reconnectez-vous.</string>
-    <string name="connection_help_bluetooth_unusable">Cet autoradio ne peut pas envoyer de données Bluetooth à l’iPhone. CarPlay sans fil ne peut pas fonctionner ici. Utilisez un câble USB de données.</string>
     <string name="connection_help_wifi_direct_beside_hotspot">Désactivez le point d’accès de la voiture et réessayez, ou choisissez Point d’accès intégré de la voiture dans Configuration de la connexion et enregistrez son nom et son mot de passe.</string>
     <string name="wifi_direct_refused_beside_hotspot">Le point d’accès de la voiture est activé, et le Wi-Fi Direct ne peut pas démarrer en même temps</string>
     <string name="chosen_iphone_not_paired">L’iPhone choisi dans OpenPlay n’est plus associé à la voiture</string>

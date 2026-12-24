@@ -12,12 +12,10 @@ internal object UsbPermissionSetup {
     // Keep wheel-service rebinding and explicit USB setup from overwriting each other's service list.
     internal val accessibilityLock = Any()
     enum class Permission {
-        ACCESSIBILITY, USAGE, OVERLAY;
+        USAGE, OVERLAY;
 
         fun granted(context: Context): Boolean = runCatching {
             when (this) {
-                ACCESSIBILITY -> UsbAutoConfirmService.isEnabled(context) &&
-                    Settings.Secure.getInt(context.contentResolver, Settings.Secure.ACCESSIBILITY_ENABLED, 0) == 1
                 USAGE -> HomeScreenMonitor.hasAccess(context)
                 OVERLAY -> Settings.canDrawOverlays(context)
             }
@@ -111,18 +109,6 @@ internal object UsbPermissionSetup {
         return when (permission) {
             Permission.USAGE -> "appops set $pkg GET_USAGE_STATS allow"
             Permission.OVERLAY -> "appops set $pkg SYSTEM_ALERT_WINDOW allow"
-            Permission.ACCESSIBILITY -> {
-                val service = quote("$packageName/com.shilapi.xcertplay.UsbAutoConfirmService")
-                """current=${'$'}(settings get secure enabled_accessibility_services) || exit 1;
-                    case "${'$'}current" in null|"") current="";; esac;
-                    case "${'$'}current" in *[!a-zA-Z0-9_./:${'$'}]*) exit 1;; esac;
-                    service=$service;
-                    case ":${'$'}current:" in *":${'$'}service:"*) ;; *)
-                        if [ -n "${'$'}current" ]; then current="${'$'}current:${'$'}service"; else current="${'$'}service"; fi;;
-                    esac;
-                    settings put secure enabled_accessibility_services "${'$'}current" &&
-                    settings put secure accessibility_enabled 1""".trimIndent().replace("\n", " ")
-            }
         }
     }
 

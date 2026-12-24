@@ -326,18 +326,16 @@ class StartupPhonePickerLifecycleTest {
         DiPlayPreferences.savePhone(context, alex.address, "Alex’s iPhone")
         connectWireless(automatic = true)
         assertNotNull(picker())
-        // The iPhone was plugged in: a wired session runs when DiPlay leaves the screen.
+        // A session started elsewhere (OpenDash) runs when OpenPlay leaves the screen.
         ReflectionHelpers.setField(CarPlayBackgroundSession, "stopAction", { done: () -> Unit -> done() })
-        AirPlayPersistence.saveWirelessEnabled(context, false)
 
         controller.pause().stop()
         idle()
         assertEquals(StartupPhonePicker.Outcome.CARPLAY_ALREADY_OPEN, StartupPhonePicker.lastOutcome)
         assertFalse(startedCarPlay())
-        assertFalse(AirPlayPersistence.loadWirelessEnabled(context))
     }
 
-    /** USB_DEVICE_ATTACHED opened the CarPlay screen; it may still wait for consent, with no session yet. */
+    /** The CarPlay screen is open with no session yet. */
     private fun openCarPlayScreen() {
         screens += Robolectric.buildActivity(CarPlayHostActivity::class.java).setup()
         assertSame(screens.single().get(), CarPlayScreen.current())

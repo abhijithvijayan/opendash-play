@@ -69,13 +69,14 @@ internal object DiPlayPreferences {
     fun savePhone(context: Context, address: String, name: String) {
         prefs(context).edit().putString("phone_address", address).putString("phone_name", name).apply()
     }
-    fun defaultConnectionMode(context: Context) =
-        DefaultConnectionMode.fromKey(prefs(context).getString("default_connection_mode", null))
+    /** Always wireless on a scooter ([ScooterConnection]); a saved USB or "last used" choice is not read. */
+    @Suppress("UNUSED_PARAMETER")
+    fun defaultConnectionMode(context: Context) = DefaultConnectionMode.WIRELESS
     fun saveDefaultConnectionMode(context: Context, mode: DefaultConnectionMode) {
         prefs(context).edit().putString("default_connection_mode", mode.key).apply()
     }
-    fun autoConnectWireless(context: Context) =
-        defaultConnectionMode(context).wireless(AirPlayPersistence.loadWirelessEnabled(context))
+    @Suppress("UNUSED_PARAMETER")
+    fun autoConnectWireless(context: Context) = true
     /** On unless the rider turned it off: opening the app is how a rider asks for CarPlay. */
     fun autoConnect(context: Context) = prefs(context).getBoolean("auto_connect", true)
     fun saveAutoConnect(context: Context, value: Boolean) {

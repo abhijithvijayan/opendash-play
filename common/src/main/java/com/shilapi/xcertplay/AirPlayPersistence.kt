@@ -399,9 +399,9 @@ object AirPlayPersistence {
             .putBoolean("vehicle_media_mute_pause_enabled", enabled).apply()
     }
 
-    fun loadWirelessEnabled(context: Context): Boolean =
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            .getBoolean(KEY_WIRELESS_ENABLED, true)
+    /** Always wireless on a scooter ([ScooterConnection]); a saved USB choice is not read. */
+    @Suppress("UNUSED_PARAMETER")
+    fun loadWirelessEnabled(context: Context): Boolean = true
 
     fun saveWirelessEnabled(context: Context, enabled: Boolean) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
@@ -409,11 +409,9 @@ object AirPlayPersistence {
             .apply()
     }
 
-    fun loadMfiTarget(context: Context): MfiTarget {
-        val stored = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            .getString(KEY_MFI_TARGET, null)
-        return MfiTarget.entries.firstOrNull { it.name == stored } ?: MfiTarget.LOCAL
-    }
+    /** Always the built-in identity on a scooter ([ScooterConnection]); a saved CH341 or I2C choice is not read. */
+    @Suppress("UNUSED_PARAMETER")
+    fun loadMfiTarget(context: Context): MfiTarget = ScooterConnection.MFI_TARGET
 
     fun saveMfiTarget(context: Context, target: MfiTarget) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()

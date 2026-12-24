@@ -427,7 +427,6 @@
     <string name="this_head_unit_could_not_open_a_save_location_please_try_s">Bu ana ünite bir kaydetme konumu açamadı. Lütfen tekrar İndirilenler\'e kaydetmeyi deneyin.</string>
     <string name="this_head_unit_does_not_support_wi_fi_direct">Bu ana ünite Wi-Fi Direct\'i desteklemiyor.</string>
     <string name="this_head_unit_has_no_available_file_picker_to_save_the_re">Bu ana ünitede raporu kaydetmek için kullanılabilir dosya seçici yok.</string>
-    <string name="this_head_unit_may_not_support_wireless_carplay_try_a_usb">Bu ana ünite kablosuz CarPlay\'i desteklemeyebilir. USB bağlantısını deneyin.</string>
     <string name="token_optional">Belirteç (isteğe bağlı)</string>
     <string name="transport_error_reconnecting">Aktarım hatası; yeniden bağlanılıyor</string>
     <string name="turn_on_bluetooth">Bluetooth\'u aç</string>
@@ -987,9 +986,6 @@
     <string name="settings_hotspot_name_non_english">Çince veya diğer İngilizce olmayan karakterler içeren adlar CarPlay\'i “CarPlay hazırlanıyor…” ekranında bırakabilir: bazı ana üniteler bunları iPhone\'un bulamadığı bir biçimde yayınlar. Bu gerçekleşirse araç erişim noktasını İngilizce harf ve rakamlarla yeniden adlandırın.</string>
     <string name="settings_speech_without_low_rates">USB üzerinden daha net navigasyon sesi (deneysel)</string>
     <string name="settings_speech_without_low_rates_description">USB üzerinden iPhone navigasyon istemlerini ve Siri\'nin sesli yanıtlarını 8 kHz telefon kalitesinde ses olarak gönderebilir. Bu ayar o ses için 8 ve 16 kHz sunmayı durdurur, böylece iPhone daha yüksek bir oran seçer. İstemler sessiz kalırsa kapatın. Sonraki bağlantıda uygulanır.</string>
-    <string name="bluetooth_connections_not_real">Bu ana ünitenin Android Bluetooth\'u bir bağlantı bildiriyor ancak iPhone\'a hiçbir şey ulaşmıyor: var olmayan bir hizmete bağlantı bile başarılı oluyor. Buradaki Bluetooth üreticinin kendi modülü tarafından yönetilir ve uygulamalar bunu kullanamaz; bu nedenle kablosuz CarPlay bu ana ünitede çalışamaz. USB bağlantısını deneyin.</string>
-    <string name="bluetooth_cannot_open_connections">Bu ana ünitenin Android Bluetooth\'u uygulamalar için bağlantı açamıyor: donanım yazılımı uygulamaların bağlandığı kısmı dışarıda bırakıyor. Aracın kendi Bluetooth\'u üzerinden yapılan aramalar ve müzik etkilenmez ancak kablosuz CarPlay bu ana ünitede çalışamaz. USB bağlantısını deneyin.</string>
-    <string name="bluetooth_will_not_stay_on_hint">Bluetooth orada açık kalmıyorsa, bu ana ünite Bluetooth\'u kendi aramaları ve müziği için saklıyordur ve uygulamalar bunu kullanamaz. Bu durumda kablosuz CarPlay çalışamaz: USB kablosu kullanın.</string>
     <string name="settings_fce_cluster_guidance">FCE gösterge panelinde rehberlik (deneysel)</string>
     <string name="settings_fce_cluster_guidance_description">Ana ünitenin araç servisine yazarak FCE ana ünitelerinde gösterge panelinin navigasyon görünümünde CarPlay oklarını ve bir sonraki dönüş mesafesini gösterir. Yalnızca bir araçta test edilmiştir; gösterge paneli beklenmedik şekilde davranırsa kapatın.</string>
     <string name="settings_direct_hud">HUD\'a doğrudan yönlendirme (deneysel)</string>
@@ -1004,7 +1000,6 @@
     <string name="settings_cluster_music_size">Müzik kartı · boyut</string>
     <string name="settings_cluster_music_unknown">Bilinmeyen sanatçı</string>
     <string name="connection_help_reset_wifi">Eski bir Wi-Fi Direct grubu bu bağlantıyı engelliyor olabilir. Aşağıdan CarPlay Wi-Fi\'ını sıfırla\'yı seçin, ardından tekrar bağlanın.</string>
-    <string name="connection_help_bluetooth_unusable">Bu ana ünite iPhone\'a Bluetooth verisi gönderemiyor. Kablosuz CarPlay burada çalışamaz. Bir USB veri kablosu kullanın.</string>
     <string name="connection_help_hotspot">Araç erişim noktasının açık olduğunu ve adının ve parolasının OpenPlay ayarlarıyla eşleştiğini kontrol edin. Varsa 5 GHz kullanın ve ardından tekrar deneyin.</string>
     <string name="connection_help_iphone_wifi">Wi-Fi ve Bluetooth\'u açık tutun. iPhone\'da araç erişim noktasına bağlanın ve Otomatik Katıl\'ı etkinleştirin, ardından tekrar deneyin. Sorun devam ederse teşhis raporu kaydedin.</string>
     <string name="connection_help_permissions">Ana ünitede OpenPlay için istenen USB, Yakındaki cihazlar veya Konum izinlerine izin verin, ardından tekrar deneyin.</string>

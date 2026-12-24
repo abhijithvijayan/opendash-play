@@ -56,7 +56,7 @@ class CarPlayHostDisplaySizeTest {
         AirPlayPersistence.saveAdaptPipResolution(activity, false)
         AirPlayPersistence.saveHarmanFullscreen(activity, false)
         // Source-only tests have no provisioned local authentication identity.
-        AirPlayPersistence.saveMfiTarget(activity, MfiTarget.USB_CH341)
+        TestIdentity.assumeLoaded()
         // Exercise host startup without launching vendor-service workers or real transports.
         controllerConstruction = mockConstruction(CarPlayController::class.java) { controller, _ ->
             org.mockito.Mockito.`when`(controller.nowPlayingSnapshot()).thenReturn(CarPlayNowPlaying())
@@ -69,6 +69,7 @@ class CarPlayHostDisplaySizeTest {
     }
 
     @After fun tearDown() {
+        TestIdentity.reset()
         CarPlayVideo.playerOnScreen = false
         VideoInCar.allowed = false
         for (name in listOf("appContext", "controller", "streamId")) {

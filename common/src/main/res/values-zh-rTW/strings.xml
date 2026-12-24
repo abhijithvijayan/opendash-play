@@ -397,7 +397,6 @@
     <string name="this_head_unit_could_not_open_a_save_location_please_try_s">車機無法開啟儲存位置，請再試一次儲存至 Downloads。</string>
     <string name="this_head_unit_does_not_support_wi_fi_direct">此車機不支援 Wi-Fi Direct。</string>
     <string name="this_head_unit_has_no_available_file_picker_to_save_the_re">此車機沒有可用於儲存報告的檔案選擇器。</string>
-    <string name="this_head_unit_may_not_support_wireless_carplay_try_a_usb">此車機可能不支援無線 CarPlay，請嘗試使用 USB 連線。</string>
     <string name="token_optional">權杖（選用）</string>
     <string name="transport_error_reconnecting">傳輸錯誤；正在重新連線</string>
     <string name="turn_on_bluetooth">開啟藍牙</string>
@@ -997,9 +996,6 @@
     <string name="settings_wheel_long_press_seek_description">在方向盤為長按「下一首」和「上一首」送出單獨按鍵的車機上（比亞迪 DiLink 3），長按會快轉或倒轉約 2.5 秒，而不是沒有反應。尚未在 iPhone 上測試。下次連線時生效。</string>
     <string name="settings_declare_automatic_appearance">告知 iPhone CarPlay 外觀為自動（實驗性）</string>
     <string name="settings_declare_automatic_appearance_description">iPhone 連線時告知它 CarPlay 及其地圖會自動選擇淺色或深色，DiPlay 自 0.2.16 起一直這樣做。如果 CarPlay 不跟隨「CarPlay 日夜模式」設定，請關閉此項。下次連線時生效。</string>
-    <string name="bluetooth_connections_not_real">此車機的系統藍牙回報「已連線」，但實際上沒有連到 iPhone：連一個不存在的服務也回報成功。這裡的藍牙由廠商自己的模組處理，App 無法使用，所以此車機無法使用無線 CarPlay。請嘗試使用 USB 連線。</string>
-    <string name="bluetooth_cannot_open_connections">此車機的系統藍牙無法替 App 建立連線：韌體沒有提供 App 連線要用的那一部分。車機自己的藍牙通話和音樂不受影響，但此車機無法使用無線 CarPlay。請嘗試使用 USB 連線。</string>
-    <string name="bluetooth_will_not_stay_on_hint">如果藍牙在那裡開不起來，或開了又自己關掉，代表這台車機的藍牙只供它自己的通話和音樂使用，App 無法使用。這種情況下無法使用無線 CarPlay，請改用 USB 線。</string>
     <string name="settings_fce_cluster_guidance">FCE 儀表導航（實驗性）</string>
     <string name="settings_fce_cluster_guidance_description">在 FCE 平台車機上，透過車機的車輛服務把 CarPlay 轉向箭頭和到下一路口的距離顯示在儀表的導航畫面。僅在一輛車上測試過；如果儀表顯示異常，請關閉。</string>
     <string name="settings_direct_hud">HUD 直接導航（實驗性）</string>
@@ -1014,7 +1010,6 @@
     <string name="settings_cluster_music_size">音樂卡片 · 大小</string>
     <string name="settings_cluster_music_unknown">未知藝人</string>
     <string name="connection_help_reset_wifi">先前的 Wi-Fi Direct 連線可能阻止新連線。點選下方的「重設 CarPlay Wi-Fi」，再重新連線。</string>
-    <string name="connection_help_bluetooth_unusable">此車機的藍牙無法將資料傳送到 iPhone，因此無法使用無線 CarPlay。請使用支援資料傳輸的 USB 線。</string>
     <string name="connection_help_wifi_direct_beside_hotspot">請關閉車載熱點後點「重新連線」；或在「連線設定」選擇「車載熱點」，並儲存熱點名稱和密碼。</string>
     <string name="wifi_direct_refused_beside_hotspot">車載熱點已開啟，Wi-Fi Direct 無法同時啟動</string>
     <string name="chosen_iphone_not_paired">在 OpenPlay 選擇的 iPhone 已不再與車機配對</string>

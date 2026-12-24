@@ -42,6 +42,7 @@ class ExternalIntentExtrasTest {
     }
 
     @After fun cleanup() {
+        TestIdentity.reset()
         controllers.forEach { runCatching { it.pause().stop().destroy() } }
         CarPlayBackgroundSession.clear()
     }
@@ -150,8 +151,8 @@ class ExternalIntentExtrasTest {
     private fun coldStart(intent: Intent): DiPlayActivity {
         val controller = Robolectric.buildActivity(DiPlayActivity::class.java, intent)
         controllers += controller
-        // Source-only test builds have no authentication assets; a remote target skips loading them.
-        AirPlayPersistence.saveMfiTarget(app, MfiTarget.REMOTE)
+        // Source-only test builds have no authentication assets.
+        TestIdentity.assumeLoaded()
         controller.create()
         return controller.get()
     }

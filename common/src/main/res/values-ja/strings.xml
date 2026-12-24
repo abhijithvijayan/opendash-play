@@ -436,7 +436,6 @@
     <string name="this_head_unit_could_not_open_a_save_location_please_try_s">保存先を開けませんでした。Downloadsへの保存をもう一度お試しください。</string>
     <string name="this_head_unit_does_not_support_wi_fi_direct">この車載端末はWi-Fi Directに対応していません。</string>
     <string name="this_head_unit_has_no_available_file_picker_to_save_the_re">この車載端末にはレポート保存用のファイル選択機能がありません。</string>
-    <string name="this_head_unit_may_not_support_wireless_carplay_try_a_usb">この車載端末はワイヤレスCarPlayに対応していない可能性があります。USB接続をお試しください。</string>
     <string name="token_optional">トークン（任意）</string>
     <string name="transport_error_reconnecting">通信エラー。再接続しています</string>
     <string name="turn_on_bluetooth">Bluetoothをオンにする</string>
@@ -1039,9 +1038,6 @@
     <string name="settings_wheel_long_press_seek_description">ハンドルが次へ・前への長押しに専用のキーを送るヘッドユニット（BYD DiLink 3）では、長押しすると何も起きない代わりに約2.5秒間早送りまたは巻き戻しします。iPhoneではまだテストされていません。次回の接続から有効になります。</string>
     <string name="settings_declare_automatic_appearance">CarPlayの外観モードを「自動」とiPhoneに通知（実験的機能）</string>
     <string name="settings_declare_automatic_appearance_description">iPhoneの接続時に、CarPlayとその地図がライト／ダークを自動で選ぶことを通知します。DiPlay 0.2.16以降と同じ動作です。CarPlayが「CarPlayの昼／夜モード」の設定に従わない場合は、オフにしてください。次回の接続から反映されます。</string>
-    <string name="bluetooth_connections_not_real">この車載端末のAndroid Bluetoothは接続中と報告しますが、iPhoneには実際の通信が届きません。存在しないサービスへの接続さえ成功と表示されます。メーカー独自のBluetoothモジュールをアプリが利用できないため、この端末ではワイヤレスCarPlayを使用できません。USB接続をお試しください。</string>
-    <string name="bluetooth_cannot_open_connections">この車載端末のAndroid Bluetoothはアプリからの接続を開始できません。アプリが接続に使う部分がファームウェアにありません。車載Bluetoothの通話と音楽には影響しませんが、この端末ではワイヤレスCarPlayを使用できません。USB接続をお試しください。</string>
-    <string name="bluetooth_will_not_stay_on_hint">そこでBluetoothをオンのままにできない場合、この車載端末のBluetoothは端末自身の通話と音楽専用で、アプリからは利用できません。その場合ワイヤレスCarPlayは使用できないため、USBケーブルで接続してください。</string>
     <string name="settings_fce_cluster_guidance">FCEメーターへの案内表示（実験的機能）</string>
     <string name="settings_fce_cluster_guidance_description">FCE車載端末の車両サービスに情報を書き込み、CarPlayの案内矢印と次の曲がり角までの距離をメーターのナビ画面に表示します。実車検証は1台のみです。メーターに異常が起きたらオフにしてください。</string>
     <string name="settings_direct_hud">HUDへの直接案内（実験的機能）</string>
@@ -1056,7 +1052,6 @@
     <string name="settings_cluster_music_size">音楽カード · サイズ</string>
     <string name="settings_cluster_music_unknown">不明なアーティスト</string>
     <string name="connection_help_reset_wifi">以前のWi-Fi Direct接続が残っている可能性があります。下の「CarPlay Wi-Fiをリセット」を選び、再接続してください。</string>
-    <string name="connection_help_bluetooth_unusable">この車載端末のBluetoothはiPhoneとデータ通信できません。ワイヤレスCarPlayは利用できないため、データ通信対応のUSBケーブルで接続してください。</string>
     <string name="connection_help_wifi_direct_beside_hotspot">車載ホットスポットをオフにして「接続を再試行」をタップするか、「接続設定」で「車載ホットスポット」を選び、名前とパスワードを保存してください。</string>
     <string name="wifi_direct_refused_beside_hotspot">車載ホットスポットがオンのため、Wi-Fi Directを同時に開始できません</string>
     <string name="chosen_iphone_not_paired">OpenPlayで選択したiPhoneは、もう車とペアリングされていません</string>

@@ -32,14 +32,6 @@ class UsbPermissionSetupTest {
         ShadowSettings.setCanDrawOverlays(false)
     }
 
-    @Test fun listedServiceWithoutGlobalAccessibilityIsNotVerified() {
-        Settings.Secure.putString(context.contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES,
-            "${context.packageName}/com.shilapi.xcertplay.UsbAutoConfirmService")
-        assertFalse(UsbPermissionSetup.Permission.ACCESSIBILITY.granted(context))
-        Settings.Secure.putInt(context.contentResolver, Settings.Secure.ACCESSIBILITY_ENABLED, 1)
-        assertTrue(UsbPermissionSetup.Permission.ACCESSIBILITY.granted(context))
-    }
-
     @Test fun unapprovedConnectionDoesNotRunAnyGrant() {
         val client = FakeClient().apply { access = LocalAdb.Access.NOT_APPROVED }
         val result = operation(client).run()
@@ -69,9 +61,8 @@ class UsbPermissionSetupTest {
         val client = FakeClient().apply { output = null }
         val result = operation(client) { it == UsbPermissionSetup.Permission.USAGE }.run()
         assertTrue(result.verified.getValue(UsbPermissionSetup.Permission.USAGE))
-        assertFalse(result.verified.getValue(UsbPermissionSetup.Permission.ACCESSIBILITY))
         assertFalse(result.verified.getValue(UsbPermissionSetup.Permission.OVERLAY))
-        assertEquals(2, client.commands.size)
+        assertEquals(1, client.commands.size)
         assertFalse(result.complete)
     }
 
@@ -82,7 +73,7 @@ class UsbPermissionSetupTest {
         }
         val result = operation(client) { it in allowed }.run()
         assertTrue(result.complete)
-        assertEquals(3, client.commands.size)
+        assertEquals(2, client.commands.size)
     }
 
     @Test fun cancelBeforeClientCreationDoesNoWork() {
@@ -113,31 +104,10 @@ class UsbPermissionSetupTest {
         assertFalse(result.complete)
     }
 
-    @Test fun accessibilityCommandPreservesExistingServicesAndAvoidsDuplicates() {
-        val target = "${context.packageName}/com.shilapi.xcertplay.UsbAutoConfirmService"
-        for (initial in listOf("other.package/.Service", "other.package/.Service:$target", "null", "")) {
-            val actual = runAccessibilityCommand(initial)
-            val expected = if (initial.isBlank() || initial == "null") target
-                else if (initial.contains(target)) initial else "$initial:$target"
-            assertEquals(expected, actual.trim())
-        }
-    }
-
-    @Test fun failedOrMalformedServiceReadNeverReplacesExistingList() {
-        assertEquals("UNCHANGED", runAccessibilityCommand("other.package/.Service", readFails = true).trim())
-        assertEquals("UNCHANGED", runAccessibilityCommand("Permission denied").trim())
-    }
-
     @Test fun manualCommandUsesTheSamePreservingGrantAndIncludesOverlay() {
         val command = UsbPermissionSetup.manualCommand(context.packageName)
-        assertTrue(command.contains("settings get secure enabled_accessibility_services"))
         assertTrue(command.contains("GET_USAGE_STATS allow"))
         assertTrue(command.contains("SYSTEM_ALERT_WINDOW allow"))
-        // Execute the exact copied command using an adb shell fixture, including its outer quoting.
-        val target = "${context.packageName}/com.shilapi.xcertplay.UsbAutoConfirmService"
-        val script = shellFixture("other.package/.Service") +
-            "\nadb() { shift; eval \"\$1\"; }; $command; printf '%s' \"\$saved\""
-        assertEquals("other.package/.Service:$target", runShell(script).trim())
     }
 
     @Test fun progressCancelUnblocksWorkerAndSuppressesLateDialogs() = cancelledUiAttempt {
@@ -186,12 +156,6 @@ class UsbPermissionSetupTest {
                 elif [ "${'$'}3" = enabled_accessibility_services ]; then saved="${'$'}4"; fi;
             };
             appops() { return 0; };""".trimIndent()
-
-    private fun runAccessibilityCommand(initial: String, readFails: Boolean = false): String = runShell(
-        shellFixture(initial, readFails) + "\n( " + UsbPermissionSetup.command(
-            UsbPermissionSetup.Permission.ACCESSIBILITY, context.packageName) +
-            "; printf '%s' \"\$saved\" ); result=\$?; if [ \"\$result\" != 0 ]; then printf UNCHANGED; fi;"
-    )
 
     @Test fun shellHarnessPreservesQuotedArgumentsAndLiteralMetacharacters() {
         assertEquals("two words\n\"quoted\"\n\$literal", runShell(

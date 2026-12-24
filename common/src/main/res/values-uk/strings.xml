@@ -401,7 +401,6 @@
     <string name="this_head_unit_could_not_open_a_save_location_please_try_s">Головний пристрій не зміг відкрити місце збереження. Спробуйте знову зберегти в «Завантаження».</string>
     <string name="this_head_unit_does_not_support_wi_fi_direct">Цей головний пристрій не підтримує Wi-Fi Direct.</string>
     <string name="this_head_unit_has_no_available_file_picker_to_save_the_re">На цьому головному пристрої немає доступного файлового менеджера для збереження звіту.</string>
-    <string name="this_head_unit_may_not_support_wireless_carplay_try_a_usb">Цей головний пристрій може не підтримувати бездротовий CarPlay. Спробуйте підключитися через USB.</string>
     <string name="token_optional">Токен (необов’язково)</string>
     <string name="transport_error_reconnecting">Помилка передавання; повторне підключення</string>
     <string name="turn_on_bluetooth">Увімкніть Bluetooth</string>
@@ -953,9 +952,6 @@
     <string name="settings_wheel_long_press_seek_description">На головних пристроях, де кермо надсилає окремі клавіші довгого натискання «далі» й «назад» (BYD DiLink 3), довге натискання перемотує вперед або назад приблизно 2,5 секунди замість того, щоб нічого не робити. З iPhone ще не перевірено. Застосовується під час наступного підключення.</string>
     <string name="settings_declare_automatic_appearance">Повідомляти iPhone, що оформлення CarPlay автоматичне (експериментально)</string>
     <string name="settings_declare_automatic_appearance_description">Під час підключення iPhone DiPlay повідомляє йому, що CarPlay і його карта вибирають світле чи темне оформлення автоматично, як це робиться починаючи з DiPlay 0.2.16. Якщо CarPlay не дотримується налаштування «Денний/нічний режим CarPlay», вимкніть цей параметр. Застосовується з наступного підключення.</string>
-    <string name="bluetooth_connections_not_real">Bluetooth Android на цьому головному пристрої повідомляє про з’єднання, але до iPhone нічого не доходить: «успішно» під’єднується навіть служба, якої не існує. Bluetooth тут обслуговує власний модуль виробника, недоступний застосункам, тому бездротовий CarPlay на цьому головному пристрої працювати не може. Спробуйте з’єднання через USB.</string>
-    <string name="bluetooth_cannot_open_connections">Bluetooth Android на цьому головному пристрої не може відкривати з’єднання для застосунків: у прошивці немає частини, через яку під’єднуються застосунки. Дзвінки й музика через Bluetooth автомобіля працюють як звичайно, але бездротовий CarPlay на цьому головному пристрої працювати не може. Спробуйте з’єднання через USB.</string>
-    <string name="bluetooth_will_not_stay_on_hint">Якщо Bluetooth там не залишається ввімкненим, цей головний пристрій залишає Bluetooth лише для власних дзвінків і музики, і застосункам він недоступний. У такому разі бездротовий CarPlay працювати не може: скористайтеся USB-кабелем.</string>
     <string name="settings_fce_cluster_guidance">Підказки на панелі приладів FCE (експериментально)</string>
     <string name="settings_fce_cluster_guidance_description">Показує стрілки CarPlay і відстань до наступного маневру в навігаційному поданні панелі приладів на головних пристроях FCE, записуючи дані в сервіс автомобіля. Перевірено лише на одному автомобілі; вимкніть, якщо панель поводиться незвично.</string>
     <string name="settings_direct_hud">Прямі підказки на HUD (експериментально)</string>
@@ -970,7 +966,6 @@
     <string name="settings_cluster_music_size">Музика · розмір</string>
     <string name="settings_cluster_music_unknown">Невідомий виконавець</string>
     <string name="connection_help_reset_wifi">Попереднє з’єднання Wi-Fi Direct може заважати підключенню. Натисніть унизу «Скинути Wi-Fi CarPlay» і підключіться знову.</string>
-    <string name="connection_help_bluetooth_unusable">Bluetooth цього пристрою не може передавати дані на iPhone. Бездротовий CarPlay тут не працюватиме. Використайте USB-кабель для даних.</string>
     <string name="connection_help_wifi_direct_beside_hotspot">Вимкніть точку доступу автомобіля й повторіть спробу або виберіть «Вбудована точка доступу автомобіля» в розділі «Налаштування підключення» та збережіть її назву й пароль.</string>
     <string name="wifi_direct_refused_beside_hotspot">Точку доступу автомобіля ввімкнено, і Wi-Fi Direct не може запуститися одночасно з нею</string>
     <string name="chosen_iphone_not_paired">iPhone, вибраний у OpenPlay, більше не спарений з автомобілем</string>

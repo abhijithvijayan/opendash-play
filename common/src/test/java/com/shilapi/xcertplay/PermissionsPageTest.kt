@@ -140,7 +140,7 @@ class PermissionsPageTest {
         assertTrue(texts(screen).any { it.text == screen.getString(R.string.adb_access_ready) })
         assertTrue(texts(screen).none { it.text == screen.getString(R.string.adb_not_approved) })
         // Automatic connection, this card and the help card each lead to the Permissions page.
-        assertEquals(3, texts(screen).count { it.text == screen.getString(R.string.settings_permission_open) })
+        assertEquals(2, texts(screen).count { it.text == screen.getString(R.string.settings_permission_open) })
     }
 
     // Drawn again during the wait, for example after a size change, the page still says that the car is asked.

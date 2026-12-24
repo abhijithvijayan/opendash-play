@@ -386,7 +386,6 @@
     <string name="this_head_unit_could_not_open_a_save_location_please_try_s">تعذّر على وحدة القيادة هذه فتح موضع حفظ. يرجى محاولة الحفظ في Downloads مجدداً.</string>
     <string name="this_head_unit_does_not_support_wi_fi_direct">لا تدعم وحدة القيادة هذه Wi-Fi Direct.</string>
     <string name="this_head_unit_has_no_available_file_picker_to_save_the_re">لا تملك وحدة القيادة هذه منتقي ملفات لحفظ التقرير.</string>
-    <string name="this_head_unit_may_not_support_wireless_carplay_try_a_usb">قد لا تدعم وحدة القيادة هذه CarPlay اللاسلكي. جرّب اتصال USB.</string>
     <string name="token_optional">الرمز (اختياري)</string>
     <string name="transport_error_reconnecting">خطأ في النقل؛ إعادة الاتصال</string>
     <string name="turn_on_bluetooth">تشغيل البلوتوث</string>
@@ -937,9 +936,6 @@
     <string name="settings_wheel_long_press_seek_description">في الوحدات الرئيسية التي يرسل مقودها مفاتيح خاصة للضغط المطوّل على التالي والسابق (BYD DiLink 3)، يؤدي الضغط المطوّل إلى التقديم السريع أو الترجيع لنحو 2.5 ثانية بدلًا من ألا يحدث شيء. لم تُختبر بعد مع iPhone. يسري عند الاتصال التالي.</string>
     <string name="settings_declare_automatic_appearance">إبلاغ iPhone بأن مظهر CarPlay تلقائي (تجريبي)</string>
     <string name="settings_declare_automatic_appearance_description">عند اتصال iPhone، يُبلغه DiPlay بأن CarPlay وخريطته يختاران المظهر الفاتح أو الداكن تلقائيًا، كما يفعل DiPlay منذ الإصدار 0.2.16. إذا لم يتبع CarPlay إعداد وضع النهار والليل في CarPlay، فأوقف هذا الخيار. يُطبَّق عند الاتصال التالي.</string>
-    <string name="bluetooth_connections_not_real">يُبلغ بلوتوث Android في وحدة القيادة هذه عن اتصال، لكن لا شيء يصل إلى iPhone: حتى الاتصال بخدمة غير موجودة ينجح. البلوتوث هنا يديره مكوّن خاص بالشركة المصنّعة لا تستطيع التطبيقات استخدامه، لذلك لا يمكن أن يعمل CarPlay اللاسلكي على وحدة القيادة هذه. جرّب اتصال USB.</string>
-    <string name="bluetooth_cannot_open_connections">لا يستطيع بلوتوث Android في وحدة القيادة هذه فتح اتصالات للتطبيقات: ينقص البرنامج الثابت الجزء الذي تتصل عبره التطبيقات. المكالمات والموسيقى عبر بلوتوث السيارة نفسه لا تتأثر، لكن لا يمكن أن يعمل CarPlay اللاسلكي على وحدة القيادة هذه. جرّب اتصال USB.</string>
-    <string name="bluetooth_will_not_stay_on_hint">إذا لم يبقَ البلوتوث مُشغّلًا هناك، فهذه الوحدة تحتفظ بالبلوتوث لمكالماتها وموسيقاها فقط ولا تستطيع التطبيقات استخدامه. في هذه الحالة لا يمكن أن يعمل CarPlay اللاسلكي: استخدم كابل USB.</string>
     <string name="settings_fce_cluster_guidance">الإرشاد في عدادات FCE (تجريبي)</string>
     <string name="settings_fce_cluster_guidance_description">يعرض أسهم CarPlay ومسافة المنعطف التالي في واجهة الملاحة بلوحة العدادات على وحدات FCE، عبر الكتابة إلى خدمة المركبة في الوحدة. جُرّب على سيارة واحدة فقط؛ أوقفه إذا تصرفت لوحة العدادات بشكل غير متوقع.</string>
     <string name="settings_direct_hud">إرشاد مباشر على شاشة HUD (تجريبي)</string>
@@ -1003,7 +999,6 @@
     <string name="retry_carplay_connection">إعادة محاولة الاتصال</string>
     <string name="auto_grant_incomplete">لم يتحقق الإعداد من جميع الأذونات المطلوبة. راجع حالة كل إذن أدناه؛ وفعّل ADB عبر الشبكة ثم أعد المحاولة، أو استخدم الإعداد اليدوي. تُحفظ الأذونات الحالية.</string>
     <string name="connection_help_reset_wifi">قد تمنع مجموعة Wi-Fi Direct سابقة الاتصال. اضغط على إعادة ضبط Wi-Fi الخاص بـ CarPlay أدناه ثم حاول الاتصال مجددًا.</string>
-    <string name="connection_help_bluetooth_unusable">لا يستطيع بلوتوث هذه الوحدة إرسال البيانات إلى iPhone، لذا لن يعمل CarPlay اللاسلكي هنا. استخدم كابل USB لنقل البيانات.</string>
     <string name="connection_help_wifi_direct_beside_hotspot">أوقف نقطة اتصال السيارة ثم اضغط «إعادة محاولة الاتصال»، أو اختر «نقطة اتصال السيارة المدمجة» في «إعداد الاتصال» واحفظ اسمها وكلمة مرورها.</string>
     <string name="wifi_direct_refused_beside_hotspot">نقطة اتصال السيارة قيد التشغيل، ولا يمكن تشغيل Wi-Fi Direct معها في الوقت نفسه</string>
     <string name="chosen_iphone_not_paired">لم يعد iPhone المختار في OpenPlay مقترنًا بالسيارة</string>

@@ -390,7 +390,6 @@
     <string name="this_head_unit_could_not_open_a_save_location_please_try_s">Esta unidad principal no pudo abrir un lugar de guardado. Inténtalo de nuevo guardando en Downloads.</string>
     <string name="this_head_unit_does_not_support_wi_fi_direct">Esta unidad principal no admite Wi-Fi Direct.</string>
     <string name="this_head_unit_has_no_available_file_picker_to_save_the_re">Esta unidad principal no tiene un selector de archivos disponible para guardar el informe.</string>
-    <string name="this_head_unit_may_not_support_wireless_carplay_try_a_usb">Esta unidad principal puede no admitir CarPlay inalámbrico. Prueba una conexión USB.</string>
     <string name="token_optional">Token (opcional)</string>
     <string name="transport_error_reconnecting">Error de transporte; reconectando</string>
     <string name="turn_on_bluetooth">Activar Bluetooth</string>
@@ -941,9 +940,6 @@
     <string name="settings_wheel_long_press_seek_description">En unidades principales cuyo volante envía teclas propias de pulsación larga para siguiente y anterior (BYD DiLink 3), una pulsación larga avanza o retrocede rápido durante unos 2,5 segundos en lugar de no hacer nada. Aún no se ha probado con un iPhone. Se aplica en la próxima conexión.</string>
     <string name="settings_declare_automatic_appearance">Indicar al iPhone que la apariencia de CarPlay es automática (experimental)</string>
     <string name="settings_declare_automatic_appearance_description">Al conectarse el iPhone, le indica que CarPlay y su mapa eligen claro u oscuro automáticamente, como hace DiPlay desde la 0.2.16. Si CarPlay no sigue el ajuste Modo día/noche de CarPlay, desactiva esta opción. Se aplica en la próxima conexión.</string>
-    <string name="bluetooth_connections_not_real">El Bluetooth de Android de esta unidad principal indica una conexión, pero nada llega al iPhone: incluso la conexión a un servicio que no existe tiene éxito. Aquí el Bluetooth lo gestiona un módulo propio del fabricante que las apps no pueden usar, por lo que CarPlay inalámbrico no puede funcionar en esta unidad principal. Prueba una conexión USB.</string>
-    <string name="bluetooth_cannot_open_connections">El Bluetooth de Android de esta unidad principal no puede abrir conexiones para las apps: al firmware le falta la parte por la que se conectan las apps. Las llamadas y la música por el Bluetooth del coche no se ven afectadas, pero CarPlay inalámbrico no puede funcionar en esta unidad principal. Prueba una conexión USB.</string>
-    <string name="bluetooth_will_not_stay_on_hint">Si el Bluetooth no se queda activado ahí, esta unidad principal reserva el Bluetooth para sus propias llamadas y música, y las apps no pueden usarlo. En ese caso CarPlay inalámbrico no puede funcionar: usa un cable USB.</string>
     <string name="settings_fce_cluster_guidance">Indicaciones en el cuadro FCE (experimental)</string>
     <string name="settings_fce_cluster_guidance_description">Muestra las flechas de CarPlay y la distancia al próximo giro en la vista de navegación del cuadro de instrumentos en unidades FCE, escribiendo en el servicio del vehículo de la unidad. Probado solo en un coche; desactívalo si el cuadro se comporta de forma inesperada.</string>
     <string name="settings_direct_hud">Indicaciones directas en el HUD (experimental)</string>
@@ -958,7 +954,6 @@
     <string name="settings_cluster_music_size">Tarjeta musical · tamaño</string>
     <string name="settings_cluster_music_unknown">Artista desconocido</string>
     <string name="connection_help_reset_wifi">Un grupo Wi-Fi Direct anterior puede impedir la conexión. Pulsa Restablecer Wi-Fi de CarPlay abajo y vuelve a conectarte.</string>
-    <string name="connection_help_bluetooth_unusable">Esta unidad no puede enviar datos Bluetooth al iPhone. CarPlay inalámbrico no funcionará aquí. Usa un cable USB de datos.</string>
     <string name="connection_help_wifi_direct_beside_hotspot">Desactiva el punto de acceso del coche y vuelve a intentarlo, o elige «Punto de acceso integrado del coche» en «Configuración de conexión» y guarda su nombre y contraseña.</string>
     <string name="wifi_direct_refused_beside_hotspot">El punto de acceso del coche está activado y Wi-Fi Direct no puede iniciarse a la vez</string>
     <string name="chosen_iphone_not_paired">El iPhone elegido en OpenPlay ya no está emparejado con el coche</string>

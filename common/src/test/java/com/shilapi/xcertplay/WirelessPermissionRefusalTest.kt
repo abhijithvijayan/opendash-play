@@ -42,8 +42,8 @@ class WirelessPermissionRefusalTest {
         context.getSharedPreferences("xcertplay_airplay", 0).edit().clear().commit()
         AirPlayPersistence.saveWirelessEnabled(context, true)
         AirPlayPersistence.saveWirelessHotspotMode(context, WirelessHotspotMode.WIFI_P2P)
-        // Not the built-in identity, which needs the private assets of a real build.
-        AirPlayPersistence.saveMfiTarget(context, MfiTarget.USB_CH341)
+        // The built-in identity needs the private assets of a real build.
+        TestIdentity.assumeLoaded()
         // OpenDash Play reports location by default and asks for it before a start; these are about
         // the wireless permissions alone, so location reporting is off here.
         AirPlayPersistence.saveLocationReportingEnabled(context, false)
@@ -52,6 +52,7 @@ class WirelessPermissionRefusalTest {
     }
 
     @After fun tearDown() {
+        TestIdentity.reset()
         controller?.let { host ->
             runCatching { host.pause().stop().destroy() }
             for (field in listOf("teardownExecutor", "airPlayCommandExecutor")) {

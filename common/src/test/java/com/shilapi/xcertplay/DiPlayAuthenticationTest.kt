@@ -40,14 +40,6 @@ class DiPlayAuthenticationTest {
         assertThrows(Exception::class.java) { DiPlayBootstrap.ensure(context, MfiTarget.LOCAL) }
     }
 
-    @Test fun savedUsbChoiceSurvivesBootstrapWithoutLocalAssets() {
-        AirPlayPersistence.saveMfiTarget(context, MfiTarget.USB_CH341)
-        DiPlayBootstrap.ensure(context, AirPlayPersistence.loadMfiTarget(context))
-        assertEquals(MfiTarget.USB_CH341, AirPlayPersistence.loadMfiTarget(context))
-        assertFalse(directory.exists())
-        assertFalse(File(context.noBackupFilesDir, "offline-mfi-staging").exists())
-    }
-
     @Test fun usbBootstrapDoesNotReadAnExistingBrokenLocalIdentity() {
         assertTrue(directory.mkdirs())
         File(directory, "identity.pk8").writeText("invalid local identity")

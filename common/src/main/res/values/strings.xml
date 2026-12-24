@@ -438,7 +438,7 @@
     <string name="this_head_unit_could_not_open_a_save_location_please_try_s">This head unit could not open a save location. Please try saving to Downloads again.</string>
     <string name="this_head_unit_does_not_support_wi_fi_direct">This head unit does not support Wi-Fi Direct.</string>
     <string name="this_head_unit_has_no_available_file_picker_to_save_the_re">This head unit has no available file picker to save the report.</string>
-    <string name="this_head_unit_may_not_support_wireless_carplay_try_a_usb">This head unit may not support wireless CarPlay. Try a USB connection.</string>
+    <string name="this_head_unit_may_not_support_wireless_carplay_try_a_usb">CarPlay could not start on this scooter. Restart CarPlay on your iPhone, then try again.</string>
     <string name="token_optional">Token (optional)</string>
     <string name="transport_error_reconnecting">Transport error; reconnecting</string>
     <string name="turn_on_bluetooth">Turn on Bluetooth</string>
@@ -1040,9 +1040,9 @@
     <string name="settings_wheel_long_press_seek_description">On head units whose steering wheel sends its own long-press keys for next and previous (BYD DiLink 3), a long press fast-forwards or rewinds for about 2.5 seconds instead of doing nothing. Not yet tested with an iPhone. Takes effect at the next connection.</string>
     <string name="settings_declare_automatic_appearance">Tell the iPhone that CarPlay appearance is automatic (experimental)</string>
     <string name="settings_declare_automatic_appearance_description">When the iPhone connects, tell it that CarPlay and its map choose light or dark automatically, as DiPlay has done since 0.2.16. If CarPlay does not follow the CarPlay day/night mode setting, turn this off. Applies at the next connection.</string>
-    <string name="bluetooth_connections_not_real">This head unit’s Android Bluetooth reports a connection, but nothing reaches the iPhone: even a connection to a service that does not exist succeeds. Bluetooth here is handled by the maker’s own module, which apps cannot use, so wireless CarPlay cannot work on this head unit. Try a USB connection.</string>
-    <string name="bluetooth_cannot_open_connections">This head unit’s Android Bluetooth cannot open connections for apps: its firmware leaves out the part that apps connect through. Calls and music over the car’s own Bluetooth are not affected, but wireless CarPlay cannot work on this head unit. Try a USB connection.</string>
-    <string name="bluetooth_will_not_stay_on_hint">If Bluetooth will not stay on there, this head unit keeps Bluetooth for its own calls and music, and apps cannot use it. Wireless CarPlay cannot work in that case: use a USB cable.</string>
+    <string name="bluetooth_connections_not_real">This scooter’s Bluetooth reports a connection, but nothing reaches the iPhone, so wireless CarPlay cannot work here.</string>
+    <string name="bluetooth_cannot_open_connections">This scooter’s Bluetooth cannot open connections for apps, so wireless CarPlay cannot work here. Calls and music over Bluetooth are not affected.</string>
+    <string name="bluetooth_will_not_stay_on_hint">If Bluetooth will not stay on there, apps cannot use this scooter’s Bluetooth and wireless CarPlay cannot work.</string>
     <string name="settings_fce_cluster_guidance">Guidance in the FCE cluster (experimental)</string>
     <string name="settings_fce_cluster_guidance_description">Shows CarPlay arrows and the next-turn distance in the instrument cluster’s navigation view on FCE head units, by writing to the head unit’s vehicle service. Tested on one car only; turn it off if the cluster behaves unexpectedly.</string>
     <string name="settings_direct_hud">Direct HUD guidance (experimental)</string>
@@ -1057,7 +1057,7 @@
     <string name="settings_cluster_music_size">Music card · size</string>
     <string name="settings_cluster_music_unknown">Unknown artist</string>
     <string name="connection_help_reset_wifi">An old Wi-Fi Direct group may block this connection. Select Reset CarPlay Wi-Fi below, then connect again.</string>
-    <string name="connection_help_bluetooth_unusable">This head unit cannot send Bluetooth data to the iPhone. Wireless CarPlay cannot work here. Use a USB data cable.</string>
+    <string name="connection_help_bluetooth_unusable">This scooter cannot send Bluetooth data to the iPhone, so wireless CarPlay cannot work here.</string>
     <string name="connection_help_wifi_direct_beside_hotspot">Turn the car hotspot off and retry, or choose Built-in car hotspot in Connection setup and save its name and password.</string>
     <string name="wifi_direct_refused_beside_hotspot">The car hotspot is on, and Wi-Fi Direct cannot start beside it</string>
     <string name="chosen_iphone_not_paired">The iPhone chosen in OpenPlay is no longer paired with the car</string>
