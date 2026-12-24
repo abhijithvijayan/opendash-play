@@ -58,7 +58,9 @@ android {
         }
         release {
             optimization {
-                enable = false
+                // Upstream ships unminified. -PopendashMinify=true turns R8 on, to be tried on the scooter
+                // before it becomes the default.
+                enable = providers.gradleProperty("opendashMinify").orNull == "true"
             }
             if (keyPropertiesFile != null) signingConfig = signingConfigs.getByName("release")
         }
