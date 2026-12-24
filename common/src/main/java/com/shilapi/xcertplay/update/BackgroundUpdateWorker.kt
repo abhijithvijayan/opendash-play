@@ -93,4 +93,11 @@ internal object BackgroundUpdateScheduler {
             .build()
         manager.enqueueUniqueWork(OPEN_WORK, ExistingWorkPolicy.KEEP, afterOpen)
     }
+
+    /** OpenPlay no longer checks GitHub itself; an install that scheduled the checks drops them. */
+    fun cancel(context: Context) {
+        val manager = WorkManager.getInstance(context.applicationContext)
+        manager.cancelUniqueWork(PERIODIC_WORK)
+        manager.cancelUniqueWork(OPEN_WORK)
+    }
 }

@@ -58,10 +58,6 @@ import com.shilapi.xcertplay.airplay.CarPlayDisplayScale
 import com.shilapi.xcertplay.airplay.CarPlayMediaButton
 import com.shilapi.xcertplay.airplay.ClusterSpeedometerOverlay
 import com.shilapi.xcertplay.airplay.ClusterTurnCardOverlay
-import com.shilapi.xcertplay.backup.SettingsBackupCodec
-import com.shilapi.xcertplay.backup.SettingsBackupEndpoint
-import com.shilapi.xcertplay.backup.SettingsBackupServer
-import com.shilapi.xcertplay.backup.SettingsQrCode
 import com.shilapi.xcertplay.compat.closeCompat
 import com.shilapi.xcertplay.hud.BydAdbAccess
 import com.shilapi.xcertplay.hud.BydNavigationOutputs
@@ -265,17 +261,11 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
      * Posted, so it runs after every start the same pass posted before it (Connect when DiPlay opens, a
      * Bluetooth start, a question asked again). Each of those goes through connect(), which holds the offer.
      */
-    private val updateOffer = Runnable { if (homeInFront()) maybeShowUpdateDialog() }
     private var updateSavedPath: String? = null
     private var updateSavedUri: Uri? = null
     /** Runs the check of the public update copy; tests run it inline. */
     internal var updateInstallWorker: (Runnable) -> Unit = { Thread(it, "diplay-update-install").start() }
     @Volatile private var updateStage = UpdateStage.IDLE
-    @Volatile private var backupServer: SettingsBackupServer? = null
-    @Volatile private var backupEndpoint: SettingsBackupEndpoint? = null
-    /** The Settings category that opened the phone page, and the one to go back to. */
-    private var backupOpenedFrom = SettingsCategory.ABOUT
-    @Volatile private var backupSummary: String? = null
     @Volatile private var updateGeneration = 0
     @Volatile private var updateProgress: Int? = null
     private var updateRelease: UpdateRelease? = null
@@ -403,8 +393,7 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
         if (savedInstanceState == null && isLauncherIntent(intent) && CarPlayBackgroundSession.hasSession()) {
             openProjection(); finish(); return
         }
-        scheduleBackgroundUpdateChecks()
-        availableUpdate = UpdateAvailability.available(this, version())
+        stopUpdateChecks()
         enforceInterfaceSize()
         refreshAppearance()
         rememberLaunchAppearance()
@@ -583,9 +572,6 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
             startupHotspotCancelled = false
             startCarHotspotOnLaunch()
         }
-        // The background check runs two minutes after opening, usually while CarPlay is in front: what it
-        // found shows when DiPlay comes back, not only after the activity is created again.
-        availableUpdate = UpdateAvailability.available(this, version())
         // Back from the car settings: refresh the car hotspot reminder on the home page.
         if (!initialLaunch && !adbSwitchChangePending && !pausedForAdbSwitchChange &&
             (page == "home" || page == "settings" || page == "connection" || page == "setup")) render()
@@ -601,9 +587,6 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
             else updateOfferHeld = true
         }
         askCoveredQuestionAgain()
-        // After the starts posted above: when one of them connects, the offer waits for the next time.
-        handler.removeCallbacks(updateOffer)
-        handler.post(updateOffer)
     }
     /**
      * Settings → Connection → "Turn on Bluetooth automatically" (#918). A connection start does this too, but the
@@ -633,7 +616,6 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
         }
     }
     override fun onPause() {
-        handler.removeCallbacks(updateOffer)
         appearanceUpdatesResumed = false
         appearanceObserverRemoval?.invoke()
         appearanceObserverRemoval = null
@@ -648,7 +630,6 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
         if (isFinishing) StartupPhonePicker.coveredAutomaticQuestion = false
         // Dismissing also stops its countdown, so it cannot connect for a destroyed screen.
         startupPickerDialog?.dismiss()
-        handler.removeCallbacks(updateOffer)
         withdrawUpdateOffer()
         homeDialog?.dismiss()
         settingsSearchPopup?.dismiss()
@@ -658,7 +639,6 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
         hotspotJoinControls?.close()
         cancelUsbPermissionSetup()
         cancelKeyLearning()
-        stopBackupServer()
         handler.removeCallbacks(automaticVehicleValidation)
         adbCheckGeneration++
         synchronized(vehicleOperationLock) {
@@ -744,8 +724,6 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
         if (page != "home") withdrawUpdateOffer()
         // A pending assignment belongs to the widgets being replaced, never to another page.
         if (!appearanceOnly) cancelKeyLearning()
-        // The backup server lives only while its page is shown, however the driver left it.
-        if (page != "backup" && backupServer != null) stopBackupServer()
         val focusSnapshot = if (appearanceOnly) {
             currentFocus?.let { focused ->
                 FocusSnapshot(
@@ -813,7 +791,6 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
                 "connection" -> connectionSetup(content)
                 "setup" -> setupGuide(content)
                 "settings" -> settingsCategoryContent(content)
-                "backup" -> backup(content)
                 else -> home(content)
             }
             scroll
@@ -906,11 +883,6 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
         }
         val returnCategory = connectionSettingsReturnCategory
         when {
-            page == "backup" -> {
-                stopBackupServer()
-                page = "settings"
-                settingsCategory = backupOpenedFrom
-            }
             page == "setup" && setupStep > SetupGuide.STEP_CAR -> setupStep--
             page == "setup" -> {
                 closeSetupGuide()
@@ -930,8 +902,6 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
             }
         }
         render()
-        // Back from Settings shows Home without resuming the activity, so the offer runs here too.
-        if (page == "home") maybeShowUpdateDialog()
     }
 
     private fun openConnectionSetupFromSettings() {
@@ -1082,30 +1052,6 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
         right.addView(homeButton(getString(R.string.settings), false) { page = "settings"; render() }, matchButton(height = if (compact) 54 else 68))
         right.addView(space(12))
         right.addView(label("${getString(R.string.app_name)} ${version()}", 12, MUTED))
-        availableUpdate?.let { release ->
-            val message = getString(R.string.update_available_home)
-            val tint = { alpha: Int -> (WARNING and 0x00FFFFFF) or (alpha shl 24) }
-            val chip = GradientDrawable().apply {
-                setColor(tint(0x26))
-                cornerRadius = dp(16).toFloat()
-                setStroke(dp(1), tint(0x80))
-            }
-            right.addView(label(message, 14, WARNING, true).apply {
-                gravity = Gravity.CENTER
-                minHeight = dp(60)
-                setPadding(dp(12), dp(8), dp(12), dp(8))
-                isClickable = true
-                isFocusable = true
-                contentDescription = message
-                background = RippleDrawable(
-                    ColorStateList.valueOf(RIPPLE),
-                    chip,
-                    GradientDrawable().apply { setColor(Color.WHITE); cornerRadius = dp(16).toFloat() },
-                )
-                foreground = focusRing(radiusDp = 16)
-                setOnClickListener { openAvailableUpdate(release) }
-            }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
-        }
         if (compact && resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE) {
             val compactRight = column().apply {
                 addView(space(8))
@@ -1986,34 +1932,11 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
         languageSettings(content)
     }
 
+    // Updates come through OpenDash and its Companion; About only says what this is and whose work it builds on.
     private fun about(content: LinearLayout) {
-        // The offer tells the driver to install later from here, so a release the check already
-        // cached is offered directly instead of asking for another check. The Settings search builds
-        // this page detached to index it; that must not look like a visit to About.
-        if (searchIndexSink == null && updateStage == UpdateStage.IDLE && updateRelease == null) {
-            UpdateAvailability.available(this, version())?.let { release ->
-                updateRelease = release
-                // "Up to date" from an earlier check here must not stand above the Download button.
-                updateMessage = null
-                updateStage = UpdateStage.AVAILABLE
-                availableUpdate = release
-            }
-        }
         settingsPageTitle(content, getString(R.string.about_diplay), getString(R.string.carplay_at_home_in_your_car))
         section(content, "${getString(R.string.app_name)} ${version()}") { card ->
             card.addView(label(getString(R.string.an_independent_carplay_receiver_for_android_head_units_wir), 17, TEXT))
-            card.addView(updateRow())
-            toggle(card, getString(R.string.settings_background_update_checks),
-                getString(R.string.settings_background_update_checks_description),
-                UpdateAvailability.backgroundChecksEnabled(this)) { UpdateAvailability.saveBackgroundChecksEnabled(this, it) }
-            // Off by default: a dialog on a car screen is the driver's choice (#945).
-            toggle(card, getString(R.string.settings_update_offer_dialog),
-                getString(R.string.settings_update_offer_dialog_description),
-                UpdateAvailability.offerDialogEnabled(this)) { UpdateAvailability.saveOfferDialogEnabled(this, it) }
-        }
-        section(content, getString(R.string.backup_title)) { card ->
-            card.addView(button(getString(R.string.backup_open), false) { openBackup() }, settingsButtonLayout())
-            card.addView(label(getString(R.string.backup_open_description), 14, MUTED).apply { setPadding(0, dp(10), 0, 0) })
         }
         section(content, getString(R.string.app_name)) { card ->
             card.addView(label(com.shilapi.xcertplay.opendash.OpenDashPlay.ABOUT, 16, MUTED))
@@ -2024,117 +1947,6 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
     }
 
     private enum class UpdateStage { IDLE, CHECKING, UP_TO_DATE, AVAILABLE, DOWNLOADING, VERIFYING, READY, FAILED }
-
-    private fun openBackup(from: SettingsCategory = SettingsCategory.ABOUT) {
-        backupOpenedFrom = from
-        page = "backup"
-        render()
-    }
-
-    private fun backup(content: LinearLayout) {
-        val preferredPrefix = when (AirPlayPersistence.loadWirelessHotspotMode(this)) {
-            WirelessHotspotMode.WIFI_P2P -> "p2p"
-            WirelessHotspotMode.LOCAL_ONLY_HOTSPOT -> "ap"
-            WirelessHotspotMode.MANUAL, WirelessHotspotMode.EXISTING_WIFI -> "wlan"
-        }
-        val addresses = SettingsBackupServer.addressCandidates(preferredPrefix)
-        // The same page serves both; opened from Diagnostics, it says what the driver came for.
-        val forReport = backupOpenedFrom == SettingsCategory.ADVANCED
-        content.addView(label(getString(if (forReport) R.string.settings_report_on_phone else R.string.backup_title), 40, TEXT, true))
-        var endpoint = backupEndpoint
-        if ((backupServer == null || endpoint == null) && addresses.isEmpty()) {
-            content.addView(space(SETTINGS_BLOCK_GAP_DP))
-            content.addView(label(getString(R.string.backup_no_network), 16, MUTED))
-            return
-        }
-        if (backupServer == null || endpoint == null) {
-            val created = SettingsBackupServer(
-                page = backupPageHtml(),
-                export = { SettingsBackupCodec.export(this, version()) },
-                import = { SettingsBackupCodec.import(this, it) },
-                report = { diagnosticReportText(applicationContext).toByteArray(Charsets.UTF_8) },
-                codePage = assets.open("settings-code.html").use { it.readBytes() },
-            )
-            created.onCodeEntryClosed = {
-                runOnUiThread {
-                    if (!isFinishing && !isDestroyed && backupServer === created) render()
-                }
-            }
-            created.onIdle = {
-                runOnUiThread {
-                    if (isFinishing || isDestroyed || backupServer !== created) return@runOnUiThread
-                    stopBackupServer()
-                    page = "settings"
-                    settingsCategory = backupOpenedFrom
-                    render()
-                }
-            }
-            created.onImported = { outcome ->
-                runOnUiThread {
-                    if (isFinishing || isDestroyed) return@runOnUiThread
-                    backupSummary = if (outcome.invalid) getString(R.string.backup_import_invalid)
-                    else getString(R.string.backup_summary, outcome.applied, outcome.skipped)
-                    if (!outcome.invalid && outcome.applied > 0) {
-                        markReconnectNeeded()
-                        turnOnBluetooth() // the backup may have turned its switch on
-                    }
-                    render()
-                }
-            }
-            endpoint = created.start()
-            if (endpoint == null) {
-                created.stop()
-                content.addView(space(SETTINGS_BLOCK_GAP_DP))
-                content.addView(label(getString(R.string.backup_no_network), 16, MUTED))
-                return
-            }
-            backupServer = created
-            backupEndpoint = endpoint
-            backupSummary = null
-        }
-        val active = endpoint
-        backupServer?.landing = if (forReport) "#report" else ""
-        val qr = ImageView(this).apply {
-            val side = dp(240)
-            setImageBitmap(SettingsQrCode.encode(active.url(addresses.first()) + if (forReport) "#report" else "", side))
-            scaleType = ImageView.ScaleType.FIT_CENTER
-        }
-        content.addView(space(SETTINGS_BLOCK_GAP_DP))
-        content.addView(card().apply {
-            addView(label(getString(if (forReport) R.string.settings_report_on_phone_hint else R.string.backup_page_hint), 16, MUTED))
-            addView(qr, LinearLayout.LayoutParams(dp(240) + dp(24), dp(240) + dp(24)).apply {
-                topMargin = dp(SETTINGS_BLOCK_GAP_DP); gravity = Gravity.CENTER_HORIZONTAL
-            })
-            backupSummary?.let {
-                addView(label(it, 15, TEXT).apply { setPadding(0, dp(16), 0, 0) })
-            }
-            // For a computer, or a phone whose camera will not read the code.
-            addView(label(
-                if (backupServer?.codeEntryOpen == true) {
-                    getString(R.string.backup_type_address, active.typedAddress(addresses.first()),
-                        active.code.chunked(3).joinToString(" "))
-                } else getString(R.string.backup_code_entry_closed),
-                16,
-                TEXT,
-            ).apply { setPadding(0, dp(16), 0, 0) })
-            if (addresses.size > 1) {
-                addView(label(
-                    addresses.drop(1).joinToString("\n") { getString(R.string.backup_other_addresses, it) },
-                    14,
-                    MUTED,
-                ).apply { setPadding(0, dp(16), 0, 0) })
-            }
-        })
-    }
-
-    private fun stopBackupServer() {
-        backupServer?.stop()
-        backupServer = null
-        backupEndpoint = null
-        backupSummary = null
-    }
-
-    private fun backupPageHtml(): ByteArray = assets.open("settings-backup.html").use { it.readBytes() }
 
     private fun updateRow(): View {
         // Building the row changes no state: the Settings search builds every page as well, detached.
@@ -2259,63 +2071,16 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
      * It is off unless the driver turned it on in About, and it is never made while CarPlay runs, while its
      * screen is open, or while DiPlay is starting it: a driver on CarPlay is not to be interrupted.
      */
-    private fun maybeShowUpdateDialog() {
-        if (isFinishing || isDestroyed || page != "home") return
-        if (!UpdateAvailability.offerDialogEnabled(this)) return
-        if (updateOfferHeld || carPlayAlreadyOpen()) return
-        if (updateDialog?.isShowing == true || usbPermissionDialog?.isShowing == true ||
-            homeDialog?.isShowing == true || startupPickerDialog?.isShowing == true) return
-        // The driver turned the check off; a release cached before that stays on the home notice.
-        if (!UpdateAvailability.backgroundChecksEnabled(this)) return
-        // About is checking, downloading or has an update ready to install.
-        if (updateStage == UpdateStage.CHECKING || updateStage == UpdateStage.DOWNLOADING ||
-            updateStage == UpdateStage.VERIFYING || updateStage == UpdateStage.READY) return
-        val release = UpdateAvailability.available(this, version()) ?: return
-        // About already showed this one. A release found after that visit is still news.
-        if (updateRelease?.tagName == release.tagName) return
-        if (!UpdateAvailability.shouldPrompt(this, release)) return
-        // The check may have found the release after this page was drawn. Home must show the same
-        // notice the offer names, also after **Later** dismisses it.
-        if (availableUpdate?.tagName != release.tagName) {
-            availableUpdate = release
-            render()
-        }
-        // The offer has been made once the driver answers it: **Download**, **Later** and Back stop the
-        // interruption and keep the notice on Home. A process death, a failed show, and an offer that was
-        // covered or withdrawn before an answer leave it news.
-        val answered = { UpdateAvailability.recordPrompt(this, release) }
-        val dialog = appDialogBuilder()
-            .setTitle(getString(R.string.update_available_home))
-            .setMessage(getString(R.string.update_available_dialog_message, release.tagName))
-            .setPositiveButton(getString(R.string.update_download)) { _, _ ->
-                answered()
-                availableUpdate = release
-                openAvailableUpdate(release)
-                downloadUpdate()
-            }
-            .setNegativeButton(getString(R.string.later)) { _, _ -> answered() }
-            .setOnCancelListener { answered() }
-            .create()
-        // A stray touch beside the dialog is not an answer; it would use up the one offer for this release.
-        dialog.setCanceledOnTouchOutside(false)
-        dialog.setOnDismissListener { if (updateDialog === dialog) updateDialog = null }
-        updateDialog = dialog
-        runCatching { dialog.show() }.onFailure {
-            Log.w("DiPlay-Update", "update offer could not be shown", it)
-            if (updateDialog === dialog) updateDialog = null
-        }
-    }
-
-    /** Closes the offer unanswered: it stays news and is made again when Home is next shown without CarPlay. */
     private fun withdrawUpdateOffer() {
         val offer = updateDialog ?: return
         updateDialog = null
         if (offer.isShowing) offer.dismiss()
     }
 
-    private fun scheduleBackgroundUpdateChecks() {
-        runCatching { BackgroundUpdateScheduler.schedule(applicationContext) }
-            .onFailure { Log.i("DiPlay-Update", "background update scheduling unavailable", it) }
+    /** OpenDash and its Companion bring updates: the upstream GitHub check no longer runs, also for an upgrade. */
+    private fun stopUpdateChecks() {
+        runCatching { BackgroundUpdateScheduler.cancel(applicationContext) }
+        UpdateAvailability.clear(this)
     }
 
     private fun downloadUpdate() {
@@ -3036,9 +2801,7 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
         setupFromSettings = false
         setupStep = SetupGuide.STEP_CAR
         render()
-        // Connecting takes the screen next, so the offer waits for the next return to Home.
         if (connectNow) connect(AirPlayPersistence.loadWirelessEnabled(this))
-        else if (page == "home") maybeShowUpdateDialog()
     }
 
     private fun dilinkLabel(generation: DiLinkGeneration) = getString(when (generation) {
