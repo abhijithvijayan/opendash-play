@@ -574,7 +574,7 @@
     <string name="cluster_song_gate">Автоактивація музичної картки</string>
     <string name="cluster_song_gate_description">Картка не з’являється, доки медіастек авто не буде відкрито. Відкриття шлюзу робить це: на мить з’являється екран медіа, потім повернення в OpenPlay. Залиште вимкненим, щоб уникнути миготіння. Застосовується одразу.</string>
     <string name="launcher_map_sharing">Ділитися живою картою з іншими лаунчерами</string>
-    <string name="launcher_map_sharing_description">Лаунчери з підтримкою DiPlay можуть показувати живу карту панелі приладів на своєму головному екрані. Типово вимкнено, бо тоді карту зможе запитати будь-який застосунок на головному пристрої. Див. docs/LAUNCHER_INTEGRATION.md.</string>
+    <string name="launcher_map_sharing_description">Лаунчери з підтримкою OpenPlay можуть показувати живу карту панелі приладів на своєму головному екрані. Типово вимкнено, бо тоді карту зможе запитати будь-який застосунок на головному пристрої. Див. docs/LAUNCHER_INTEGRATION.md.</string>
     <string name="location_reporting_reconnects">Зміна цього налаштування перепідключає активний сеанс CarPlay.</string>
     <string name="navigation_widget_description">Наступний поворот, відстань, прибуття й пісня з CarPlay</string>
     <string name="navigation_widget_label">Навігація CarPlay</string>
@@ -949,7 +949,7 @@
     <string name="settings_wheel_long_press_seek">Довге натискання «далі/назад» для перемотування (експериментально)</string>
     <string name="settings_wheel_long_press_seek_description">На головних пристроях, де кермо надсилає окремі клавіші довгого натискання «далі» й «назад» (BYD DiLink 3), довге натискання перемотує вперед або назад приблизно 2,5 секунди замість того, щоб нічого не робити. З iPhone ще не перевірено. Застосовується під час наступного підключення.</string>
     <string name="settings_declare_automatic_appearance">Повідомляти iPhone, що оформлення CarPlay автоматичне (експериментально)</string>
-    <string name="settings_declare_automatic_appearance_description">Під час підключення iPhone DiPlay повідомляє йому, що CarPlay і його карта вибирають світле чи темне оформлення автоматично, як це робиться починаючи з DiPlay 0.2.16. Якщо CarPlay не дотримується налаштування «Денний/нічний режим CarPlay», вимкніть цей параметр. Застосовується з наступного підключення.</string>
+    <string name="settings_declare_automatic_appearance_description">Під час підключення iPhone OpenPlay повідомляє йому, що CarPlay і його карта вибирають світле чи темне оформлення автоматично, як це робиться починаючи з OpenPlay 0.2.16. Якщо CarPlay не дотримується налаштування «Денний/нічний режим CarPlay», вимкніть цей параметр. Застосовується з наступного підключення.</string>
     <string name="settings_fce_cluster_guidance">Підказки на панелі приладів FCE (експериментально)</string>
     <string name="settings_fce_cluster_guidance_description">Показує стрілки CarPlay і відстань до наступного маневру в навігаційному поданні панелі приладів на головних пристроях FCE, записуючи дані в сервіс автомобіля. Перевірено лише на одному автомобілі; вимкніть, якщо панель поводиться незвично.</string>
     <string name="settings_direct_hud">Прямі підказки на HUD (експериментально)</string>

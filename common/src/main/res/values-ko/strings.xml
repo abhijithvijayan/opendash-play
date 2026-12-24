@@ -641,7 +641,7 @@
     <string name="center_map_usage_missing">사용 정보 접근: 허용되지 않아 모든 앱 위에 카드가 표시됩니다. ADB 명령: adb shell appops set %1$s GET_USAGE_STATS allow</string>
     <string name="center_map_no_permission_screen">이 헤드 유닛에는 이 권한을 위한 설정 화면이 없습니다. ADB로 허용하세요.</string>
     <string name="launcher_map_sharing">다른 런처와 실시간 지도 공유</string>
-    <string name="launcher_map_sharing_description">DiPlay를 지원하는 런처는 자체 홈 화면 안에 실시간 계기판 지도를 표시할 수 있습니다. 헤드 유닛의 모든 앱이 지도를 요청할 수 있으므로 기본적으로 꺼져 있습니다. docs/LAUNCHER_INTEGRATION.md를 참조하세요.</string>
+    <string name="launcher_map_sharing_description">OpenPlay를 지원하는 런처는 자체 홈 화면 안에 실시간 계기판 지도를 표시할 수 있습니다. 헤드 유닛의 모든 앱이 지도를 요청할 수 있으므로 기본적으로 꺼져 있습니다. docs/LAUNCHER_INTEGRATION.md를 참조하세요.</string>
     <string name="usb_auto_confirm_status_on">USB 대화상자 자동 확인: 활성화됨</string>
     <string name="usb_auto_confirm_dialog_msg">자동 확인에는 접근성 서비스가 필요합니다. 많은 차량 헤드 유닛은 시스템 접근성 설정을 제공하지 않습니다.\n\n이 설정은 홈 화면 지도에 필요한 사용 정보 접근 권한과 다른 앱 위에 표시 권한도 요청합니다. 기존 접근성 서비스는 유지됩니다.\n\n로컬 ADB를 통해 이 세 가지 권한을 적용할까요?</string>
     <string name="usb_auto_confirm_active_hint">✓ 접근성 서비스 활성화됨(USB 확인 창이 자동으로 확인됩니다)</string>
@@ -1104,7 +1104,7 @@
     <string name="settings_wheel_long_press_seek">다음/이전 길게 눌러 빨리 감기·되감기 (실험 기능)</string>
     <string name="settings_wheel_long_press_seek_description">스티어링 휠이 다음·이전 길게 누르기에 별도의 키를 보내는 헤드 유닛(BYD DiLink 3)에서 길게 누르면 아무 동작도 하지 않는 대신 약 2.5초 동안 빨리 감거나 되감습니다. 아직 iPhone에서 테스트되지 않았습니다. 다음 연결부터 적용됩니다.</string>
     <string name="settings_declare_automatic_appearance">CarPlay 모양이 자동임을 iPhone에 알리기 (실험 기능)</string>
-    <string name="settings_declare_automatic_appearance_description">iPhone이 연결될 때 CarPlay와 CarPlay 지도가 라이트 또는 다크를 자동으로 선택한다고 알립니다. DiPlay 0.2.16부터의 동작과 같습니다. CarPlay가 CarPlay 주간/야간 모드 설정을 따르지 않으면 이 설정을 끄세요. 다음 연결부터 적용됩니다.</string>
+    <string name="settings_declare_automatic_appearance_description">iPhone이 연결될 때 CarPlay와 CarPlay 지도가 라이트 또는 다크를 자동으로 선택한다고 알립니다. OpenPlay 0.2.16부터의 동작과 같습니다. CarPlay가 CarPlay 주간/야간 모드 설정을 따르지 않으면 이 설정을 끄세요. 다음 연결부터 적용됩니다.</string>
     <string name="chosen_iphone_not_paired">OpenPlay에서 선택한 iPhone이 더 이상 차량과 페어링되어 있지 않습니다</string>
     <string name="connection_help_chosen_iphone_not_paired">iPhone을 차량의 Bluetooth와 다시 페어링하거나, OpenPlay로 돌아가 iPhone 선택을 눌러 다른 기기를 선택하세요. 그런 다음 다시 시도하세요.</string>
     <string name="connection_help_choose_iphone">여러 기기가 차량과 페어링되어 있습니다. OpenPlay로 돌아가 iPhone 선택을 누르고 사용할 iPhone을 선택한 뒤 다시 시도하세요.</string>

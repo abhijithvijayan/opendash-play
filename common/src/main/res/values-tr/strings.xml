@@ -624,7 +624,7 @@
     <string name="center_map_usage_missing">Kullanım Erişimi: izin verilmedi, bu nedenle kart her uygulamanın üzerinde görünür. ADB üzerinden: adb shell appops set %1$s GET_USAGE_STATS allow</string>
     <string name="center_map_no_permission_screen">Bu ana ünitede bu izin için bir ayar ekranı yok. ADB üzerinden izin verin.</string>
     <string name="launcher_map_sharing">Canlı haritayı diğer başlatıcılarla paylaş</string>
-    <string name="launcher_map_sharing_description">DiPlay\'i destekleyen başlatıcılar, canlı gösterge haritasını kendi ana ekranlarında gösterebilir. Varsayılan olarak kapalıdır, çünkü o zaman ana ünitedeki herhangi bir uygulama haritayı isteyebilir. Bkz. docs/LAUNCHER_INTEGRATION.md.</string>
+    <string name="launcher_map_sharing_description">OpenPlay\'i destekleyen başlatıcılar, canlı gösterge haritasını kendi ana ekranlarında gösterebilir. Varsayılan olarak kapalıdır, çünkü o zaman ana ünitedeki herhangi bir uygulama haritayı isteyebilir. Bkz. docs/LAUNCHER_INTEGRATION.md.</string>
     <string name="usb_auto_confirm_status_on">USB İletişim Kutusu Otomatik Onayı: Etkin</string>
     <string name="usb_auto_confirm_dialog_msg">Otomatik onay, Erişilebilirlik Hizmeti gerektirir. Birçok araç ana ünitesi sistem erişilebilirlik ayarlarını göstermez.\n\nBu kurulum ayrıca ana ekran haritası için Kullanım Erişimi ve diğer uygulamaların üzerine çizim izni ister. Mevcut erişilebilirlik hizmetleri korunur.\n\nBu üç izin yerel ADB aracılığıyla uygulansın mı?</string>
     <string name="usb_auto_confirm_active_hint">✓ Erişilebilirlik Hizmeti etkin (USB istemi otomatik onaylanacak)</string>
@@ -1101,7 +1101,7 @@
     <string name="settings_wheel_long_press_seek">Sonraki/önceki uzun basışla ileri-geri sar (deneysel)</string>
     <string name="settings_wheel_long_press_seek_description">Direksiyonu sonraki ve önceki için kendi uzun basış tuşlarını gönderen ana ünitelerde (BYD DiLink 3), uzun basış hiçbir şey yapmamak yerine yaklaşık 2,5 saniye ileri veya geri sarar. Henüz bir iPhone ile denenmedi. Bir sonraki bağlantıda geçerli olur.</string>
     <string name="settings_declare_automatic_appearance">iPhone\'a CarPlay görünümünün otomatik olduğunu bildir (deneysel)</string>
-    <string name="settings_declare_automatic_appearance_description">iPhone bağlandığında ona CarPlay\'in ve haritasının açık veya koyu görünümü otomatik seçtiğini bildirir; DiPlay 0.2.16\'dan beri böyle yapıyor. CarPlay, CarPlay gündüz/gece modu ayarını takip etmiyorsa bu ayarı kapatın. Sonraki bağlantıda geçerli olur.</string>
+    <string name="settings_declare_automatic_appearance_description">iPhone bağlandığında ona CarPlay\'in ve haritasının açık veya koyu görünümü otomatik seçtiğini bildirir; OpenPlay 0.2.16\'dan beri böyle yapıyor. CarPlay, CarPlay gündüz/gece modu ayarını takip etmiyorsa bu ayarı kapatın. Sonraki bağlantıda geçerli olur.</string>
     <string name="settings_carplay_same_task">CarPlay\'i başlatıcı kartında tut (deneysel)</string>
     <string name="settings_carplay_same_task_description">BYD\'nin DiYou masaüstü gibi OpenPlay\'i bir kartta veya pencere içinde pencere görünümünde gösteren başlatıcılar içindir. CarPlay, ayrı bir tam ekran pencere yerine 0.2.11 ve önceki sürümlerdeki gibi OpenPlay\'in kendi penceresinde açılır. Bağlantıyı kesmeden, CarPlay\'in bir sonraki açılışında geçerli olur.</string>
     <string name="settings_cluster_speedometer_album_color">Hız göstergesi arka planı için albüm rengini kullan</string>

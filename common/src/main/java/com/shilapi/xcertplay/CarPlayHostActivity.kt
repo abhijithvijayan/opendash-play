@@ -228,7 +228,7 @@ open class CarPlayHostActivity : ComponentActivity() {
                 (openDashLinked || com.shilapi.xcertplay.hud.BydOutputSettings.wheelSpeedToIphoneActive(this) ||
                     EcarxWheelSpeed.present()),
         ),
-        label = "DiPlay",
+        label = ScooterConnection.ACCESSORY_NAME,
         hostName = "diplay-" + DiPlayBootstrap.deviceId(airPlayIdentity).replace(":", "").lowercase(),
         hostMac = DiPlayBootstrap.deviceId(airPlayIdentity).split(":").map { it.toInt(16).toByte() }.toByteArray(),
         wirelessBluetoothDeviceAddress = DiPlayPreferences.phoneAddress(this),

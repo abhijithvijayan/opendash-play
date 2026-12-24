@@ -572,7 +572,7 @@
     <string name="center_map_usage_missing">Acceso a datos de uso: no permitido, así que la tarjeta aparece sobre todas las aplicaciones. Por ADB: adb shell appops set %1$s GET_USAGE_STATS allow</string>
     <string name="center_map_no_permission_screen">Esta unidad principal no tiene pantalla de ajustes para este permiso. Permítelo por ADB.</string>
     <string name="launcher_map_sharing">Compartir el mapa en vivo con otros launchers</string>
-    <string name="launcher_map_sharing_description">Los launchers compatibles con DiPlay pueden mostrar el mapa en vivo del panel de instrumentos en su propia pantalla de inicio. Desactivado por defecto, porque entonces cualquier aplicación de la unidad principal podría pedir el mapa. Consulta docs/LAUNCHER_INTEGRATION.md.</string>
+    <string name="launcher_map_sharing_description">Los launchers compatibles con OpenPlay pueden mostrar el mapa en vivo del panel de instrumentos en su propia pantalla de inicio. Desactivado por defecto, porque entonces cualquier aplicación de la unidad principal podría pedir el mapa. Consulta docs/LAUNCHER_INTEGRATION.md.</string>
     <string name="turn_card_overlay_size">Tamaño de la tarjeta personalizada</string>
     <string name="turn_card_overlay_opacity">Opacidad de la tarjeta personalizada</string>
     <string name="turn_card_overlay_opacity_option">%1$d %%</string>
@@ -937,7 +937,7 @@
     <string name="settings_wheel_long_press_seek">Mantener siguiente/anterior para avanzar o retroceder (experimental)</string>
     <string name="settings_wheel_long_press_seek_description">En unidades principales cuyo volante envía teclas propias de pulsación larga para siguiente y anterior (BYD DiLink 3), una pulsación larga avanza o retrocede rápido durante unos 2,5 segundos en lugar de no hacer nada. Aún no se ha probado con un iPhone. Se aplica en la próxima conexión.</string>
     <string name="settings_declare_automatic_appearance">Indicar al iPhone que la apariencia de CarPlay es automática (experimental)</string>
-    <string name="settings_declare_automatic_appearance_description">Al conectarse el iPhone, le indica que CarPlay y su mapa eligen claro u oscuro automáticamente, como hace DiPlay desde la 0.2.16. Si CarPlay no sigue el ajuste Modo día/noche de CarPlay, desactiva esta opción. Se aplica en la próxima conexión.</string>
+    <string name="settings_declare_automatic_appearance_description">Al conectarse el iPhone, le indica que CarPlay y su mapa eligen claro u oscuro automáticamente, como hace OpenPlay desde la 0.2.16. Si CarPlay no sigue el ajuste Modo día/noche de CarPlay, desactiva esta opción. Se aplica en la próxima conexión.</string>
     <string name="settings_fce_cluster_guidance">Indicaciones en el cuadro FCE (experimental)</string>
     <string name="settings_fce_cluster_guidance_description">Muestra las flechas de CarPlay y la distancia al próximo giro en la vista de navegación del cuadro de instrumentos en unidades FCE, escribiendo en el servicio del vehículo de la unidad. Probado solo en un coche; desactívalo si el cuadro se comporta de forma inesperada.</string>
     <string name="settings_direct_hud">Indicaciones directas en el HUD (experimental)</string>

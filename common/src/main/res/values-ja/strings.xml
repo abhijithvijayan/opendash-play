@@ -644,7 +644,7 @@
     <string name="center_map_usage_missing">使用状況へのアクセス：未許可。カードがすべてのアプリの上に表示されます。ADBで実行：adb shell appops set %1$s GET_USAGE_STATS allow</string>
     <string name="center_map_no_permission_screen">この車載端末には該当する権限設定画面がありません。ADBで許可してください。</string>
     <string name="launcher_map_sharing">他のランチャーと地図を共有</string>
-    <string name="launcher_map_sharing_description">DiPlayに対応するランチャーは、メーター地図を自身のホーム画面内にリアルタイム表示できます。車載端末上のほかのアプリも地図へのアクセスを要求できるようになるため、初期状態ではオフです。詳細はdocs/LAUNCHER_INTEGRATION.mdを参照してください。</string>
+    <string name="launcher_map_sharing_description">OpenPlayに対応するランチャーは、メーター地図を自身のホーム画面内にリアルタイム表示できます。車載端末上のほかのアプリも地図へのアクセスを要求できるようになるため、初期状態ではオフです。詳細はdocs/LAUNCHER_INTEGRATION.mdを参照してください。</string>
     <string name="usb_auto_confirm_status_on">USBダイアログの自動承認：有効</string>
     <string name="usb_auto_confirm_dialog_msg">USB権限の自動承認にはユーザー補助サービスが必要です。車載端末によってはシステムのユーザー補助設定画面を開けません。\n\nこの設定では、ホーム画面への地図表示に必要な「使用状況へのアクセス」と「他のアプリの上に表示する権限」も要求します。既存のユーザー補助サービスは維持されます。\n\nこれら3つの権限をローカルADB経由で適用しますか？</string>
     <string name="usb_auto_confirm_active_hint">✓ ユーザー補助サービスが有効です（USB確認を自動承認）</string>
@@ -1035,7 +1035,7 @@
     <string name="settings_wheel_long_press_seek">次へ／前へを長押しで早送り・巻き戻し（実験的機能）</string>
     <string name="settings_wheel_long_press_seek_description">ハンドルが次へ・前への長押しに専用のキーを送るヘッドユニット（BYD DiLink 3）では、長押しすると何も起きない代わりに約2.5秒間早送りまたは巻き戻しします。iPhoneではまだテストされていません。次回の接続から有効になります。</string>
     <string name="settings_declare_automatic_appearance">CarPlayの外観モードを「自動」とiPhoneに通知（実験的機能）</string>
-    <string name="settings_declare_automatic_appearance_description">iPhoneの接続時に、CarPlayとその地図がライト／ダークを自動で選ぶことを通知します。DiPlay 0.2.16以降と同じ動作です。CarPlayが「CarPlayの昼／夜モード」の設定に従わない場合は、オフにしてください。次回の接続から反映されます。</string>
+    <string name="settings_declare_automatic_appearance_description">iPhoneの接続時に、CarPlayとその地図がライト／ダークを自動で選ぶことを通知します。OpenPlay 0.2.16以降と同じ動作です。CarPlayが「CarPlayの昼／夜モード」の設定に従わない場合は、オフにしてください。次回の接続から反映されます。</string>
     <string name="settings_fce_cluster_guidance">FCEメーターへの案内表示（実験的機能）</string>
     <string name="settings_fce_cluster_guidance_description">FCE車載端末の車両サービスに情報を書き込み、CarPlayの案内矢印と次の曲がり角までの距離をメーターのナビ画面に表示します。実車検証は1台のみです。メーターに異常が起きたらオフにしてください。</string>
     <string name="settings_direct_hud">HUDへの直接案内（実験的機能）</string>

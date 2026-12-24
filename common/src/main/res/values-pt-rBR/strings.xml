@@ -642,7 +642,7 @@
     <string name="center_map_usage_missing">Acesso de uso: não permitido, então o cartão aparece sobre todos os apps. Pelo ADB: adb shell appops set %1$s GET_USAGE_STATS allow</string>
     <string name="center_map_no_permission_screen">Esta central não tem tela de configurações para esta permissão. Permita pelo ADB.</string>
     <string name="launcher_map_sharing">Compartilhar o mapa ao vivo com outros launchers</string>
-    <string name="launcher_map_sharing_description">Launchers compatíveis com o DiPlay podem mostrar o mapa ao vivo do painel dentro da própria tela inicial. Desligado por padrão, porque qualquer app na central poderia então pedir o mapa. Veja docs/LAUNCHER_INTEGRATION.md.</string>
+    <string name="launcher_map_sharing_description">Launchers compatíveis com o OpenPlay podem mostrar o mapa ao vivo do painel dentro da própria tela inicial. Desligado por padrão, porque qualquer app na central poderia então pedir o mapa. Veja docs/LAUNCHER_INTEGRATION.md.</string>
     <string name="usb_auto_confirm_status_on">Confirmação automática do diálogo USB: Ativada</string>
     <string name="usb_auto_confirm_dialog_msg">A confirmação automática exige o Serviço de Acessibilidade. Muitas centrais de carro não expõem as configurações de acessibilidade do sistema.\n\nEsta configuração também solicita Acesso de uso e permissão para desenhar sobre outros apps para o mapa da tela inicial. Os serviços de acessibilidade existentes são preservados.\n\nAplicar estas três permissões via ADB local?</string>
     <string name="usb_auto_confirm_active_hint">✓ O Serviço de Acessibilidade está ativo (o aviso de USB será confirmado automaticamente)</string>
@@ -1120,7 +1120,7 @@
     <string name="settings_wheel_long_press_seek">Pressão longa em próxima/anterior para avançar ou retroceder (experimental)</string>
     <string name="settings_wheel_long_press_seek_description">Em centrais cujo volante envia teclas próprias de pressão longa para próxima e anterior (BYD DiLink 3), uma pressão longa avança ou retrocede rápido por cerca de 2,5 segundos em vez de não fazer nada. Ainda não testado com um iPhone. Tem efeito na próxima conexão.</string>
     <string name="settings_declare_automatic_appearance">Informar ao iPhone que a aparência do CarPlay é automática (experimental)</string>
-    <string name="settings_declare_automatic_appearance_description">Quando o iPhone conecta, informa a ele que o CarPlay e o mapa dele escolhem claro ou escuro automaticamente, como o DiPlay faz desde a 0.2.16. Se o CarPlay não seguir o ajuste Modo dia/noite do CarPlay, desligue isto. Vale na próxima conexão.</string>
+    <string name="settings_declare_automatic_appearance_description">Quando o iPhone conecta, informa a ele que o CarPlay e o mapa dele escolhem claro ou escuro automaticamente, como o OpenPlay faz desde a 0.2.16. Se o CarPlay não seguir o ajuste Modo dia/noite do CarPlay, desligue isto. Vale na próxima conexão.</string>
     <string name="existing_wifi_needs_password">O Wi-Fi compartilhado precisa de senha</string>
     <string name="connection_help_existing_wifi_needs_password">O iPhone só inicia o CarPlay sem fio em uma rede Wi-Fi com senha. Digite a senha WPA2 do roteador em Configuração de conexão. Se o roteador não tiver senha, defina uma e conecte o carro e o iPhone a ele de novo. Depois tente de novo.</string>
     <string name="last_carplay_connection_problem">Última conexão do CarPlay (%1$s): %2$s</string>

@@ -649,7 +649,7 @@
     <string name="center_map_usage_missing">Usage Access: not allowed, so the card shows over every app. Over ADB: adb shell appops set %1$s GET_USAGE_STATS allow</string>
     <string name="center_map_no_permission_screen">This head unit has no settings screen for this permission. Allow it over ADB.</string>
     <string name="launcher_map_sharing">Share the live map with other launchers</string>
-    <string name="launcher_map_sharing_description">Launchers that support DiPlay can show the live dashboard map inside their own home screen. Off by default, because any app on the head unit could then ask for the map. See docs/LAUNCHER_INTEGRATION.md.</string>
+    <string name="launcher_map_sharing_description">Launchers that support OpenPlay can show the live dashboard map inside their own home screen. Off by default, because any app on the head unit could then ask for the map. See docs/LAUNCHER_INTEGRATION.md.</string>
     <string name="usb_auto_confirm_status_on">USB Dialog Auto-Confirm: Enabled</string>
     <string name="usb_auto_confirm_dialog_msg">Auto-confirm requires the Accessibility Service. Many car head units do not expose the system accessibility settings.\n\nThis setup also requests Usage Access and permission to draw over other apps for the home-screen map. Existing accessibility services are preserved.\n\nApply these three permissions via local ADB?</string>
     <string name="usb_auto_confirm_active_hint">✓ Accessibility Service is active (USB prompt will be auto-confirmed)</string>
@@ -1039,7 +1039,7 @@
     <string name="settings_wheel_long_press_seek">Long-press next/previous to seek (experimental)</string>
     <string name="settings_wheel_long_press_seek_description">On head units whose steering wheel sends its own long-press keys for next and previous (BYD DiLink 3), a long press fast-forwards or rewinds for about 2.5 seconds instead of doing nothing. Not yet tested with an iPhone. Takes effect at the next connection.</string>
     <string name="settings_declare_automatic_appearance">Tell the iPhone that CarPlay appearance is automatic (experimental)</string>
-    <string name="settings_declare_automatic_appearance_description">When the iPhone connects, tell it that CarPlay and its map choose light or dark automatically, as DiPlay has done since 0.2.16. If CarPlay does not follow the CarPlay day/night mode setting, turn this off. Applies at the next connection.</string>
+    <string name="settings_declare_automatic_appearance_description">When the iPhone connects, tell it that CarPlay and its map choose light or dark automatically, as OpenPlay has done since 0.2.16. If CarPlay does not follow the CarPlay day/night mode setting, turn this off. Applies at the next connection.</string>
     <string name="bluetooth_connections_not_real">This scooter’s Bluetooth reports a connection, but nothing reaches the iPhone, so wireless CarPlay cannot work here.</string>
     <string name="bluetooth_cannot_open_connections">This scooter’s Bluetooth cannot open connections for apps, so wireless CarPlay cannot work here. Calls and music over Bluetooth are not affected.</string>
     <string name="bluetooth_will_not_stay_on_hint">If Bluetooth will not stay on there, apps cannot use this scooter’s Bluetooth and wireless CarPlay cannot work.</string>
