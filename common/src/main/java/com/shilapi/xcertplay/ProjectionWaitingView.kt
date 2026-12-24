@@ -80,7 +80,7 @@ internal class ProjectionWaitingView(context: Context, dark: Boolean = true) : V
         paint.typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
         paint.textSize = minOf(36f * density, width * .16f, height * .24f)
         paint.color = waitingForegroundColor
-        canvas.drawText("DiPlay", width * .5f, height * .46f, paint)
+        canvas.drawText(context.getString(R.string.app_name), width * .5f, height * .46f, paint)
         paint.typeface = android.graphics.Typeface.DEFAULT
         val label = context.getString(R.string.cluster_waiting_for_map)
         paint.textSize = minOf(18f * density, height * .10f)

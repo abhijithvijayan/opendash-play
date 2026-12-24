@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- OpenPlay's mark: OpenDash's gauge with a phone in the lower right, inside the 66dp safe zone.
+     OpenAuto's phone is OpenDash green, OpenPlay's blue. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group>
+        <clip-path
+            android:pathData="M0,0 H108 V108 H0 Z M67.5,61 A5,5 0 0,0 62.5,66 V78.5 A5,5 0 0,0 67.5,83.5 H73.5 A5,5 0 0,0 78.5,78.5 V66 A5,5 0 0,0 73.5,61 Z" />
+        <group
+            android:pivotX="54"
+            android:pivotY="50.25"
+            android:scaleX="1.05"
+            android:scaleY="1.05"
+            android:translateY="5.75">
+            <path
+                android:pathData="M37.03,70.5 A24,24 0 1,1 70.97,70.5"
+                android:strokeColor="#232932"
+                android:strokeWidth="5"
+                android:strokeLineCap="round" />
+            <path
+                android:pathData="M37.03,70.5 A24,24 0 0,1 54,30"
+                android:strokeColor="#35D39E"
+                android:strokeWidth="5"
+                android:strokeLineCap="round" />
+            <path
+                android:pathData="M54,54 L66,42"
+                android:strokeColor="#ECEEF1"
+                android:strokeWidth="3.5"
+                android:strokeLineCap="round" />
+            <path
+                android:fillColor="#ECEEF1"
+                android:pathData="M54,54m-4,0a4,4 0,1 1,8 0a4,4 0,1 1,-8 0" />
+        </group>
+    </group>
+    <path
+        android:pathData="M68,64 H73 A2.5,2.5 0 0,1 75.5,66.5 V78 A2.5,2.5 0 0,1 73,80.5 H68 A2.5,2.5 0 0,1 65.5,78 V66.5 A2.5,2.5 0 0,1 68,64 Z"
+        android:strokeColor="#5AA9FF"
+        android:strokeWidth="2.5" />
+    <path
+        android:pathData="M69.25,76.75 L71.75,76.75"
+        android:strokeColor="#5AA9FF"
+        android:strokeWidth="2"
+        android:strokeLineCap="round" />
+</vector>
