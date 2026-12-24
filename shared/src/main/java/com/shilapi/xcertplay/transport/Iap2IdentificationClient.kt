@@ -54,8 +54,8 @@ data class Iap2IdentificationConfig(
     val locationInformationEnabled: Boolean = false,
     /** Declares an electric vehicle and answers the phone's vehicle-status subscription. */
     val vehicleStatusEnabled: Boolean = false,
-    /** The charging inlets declared with [vehicleStatusEnabled]. */
-    val chargingConnectors: EvChargingConnectors = EvChargingConnectors.CCS2_TYPE2,
+    /** The charging inlets declared with [vehicleStatusEnabled]; null declares none (a vehicle with no standard inlet). */
+    val chargingConnectors: EvChargingConnectors? = EvChargingConnectors.CCS2_TYPE2,
     /** Also offer wheel speed ($PASCD) in the location component; needs [locationInformationEnabled]. */
     val vehicleSpeedEnabled: Boolean = false,
 ) {

@@ -102,6 +102,7 @@ import com.shilapi.xcertplay.airplay.ScreenShapeSafeArea
 import com.shilapi.xcertplay.airplay.forTransport
 import com.shilapi.xcertplay.host.R
 import com.shilapi.xcertplay.location.AndroidCarPlayLocationProvider
+import com.shilapi.xcertplay.opendash.OpenDashPlay
 import com.shilapi.xcertplay.media.AndroidMediaSink
 import com.shilapi.xcertplay.media.CarPlayTouchMapper
 import com.shilapi.xcertplay.media.CarPlayVideoLayout
@@ -225,7 +226,9 @@ open class CarPlayHostActivity : ComponentActivity() {
             // OpenDash's EV is declared only once its snapshot has the charge (withVehicleStatusFrom).
             vehicleStatusEnabled = openDashLinked ||
                 com.shilapi.xcertplay.hud.BydOutputSettings.batteryToIphoneActive(this),
-            chargingConnectors = com.shilapi.xcertplay.hud.BydOutputSettings.chargingConnectors(this),
+            chargingConnectors = OpenDashPlay.chargingConnectors(openDashLinked) {
+                com.shilapi.xcertplay.hud.BydOutputSettings.chargingConnectors(this)
+            },
             vehicleSpeedEnabled = locationReportingEnabled &&
                 (openDashLinked || com.shilapi.xcertplay.hud.BydOutputSettings.wheelSpeedToIphoneActive(this) ||
                     EcarxWheelSpeed.present()),

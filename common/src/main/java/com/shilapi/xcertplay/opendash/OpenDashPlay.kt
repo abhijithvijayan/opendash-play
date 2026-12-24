@@ -1,5 +1,7 @@
 package com.shilapi.xcertplay.opendash
 
+import com.shilapi.xcertplay.transport.EvChargingConnectors
+
 /** OpenDash Play's own credit and source line; English only, as names and addresses are. */
 internal object OpenDashPlay {
     const val SOURCE_URL = "https://github.com/abhijithvijayan/opendash-play"
@@ -8,4 +10,12 @@ internal object OpenDashPlay {
     const val ABOUT = "OpenDash Play is the CarPlay receiver for OpenDash, the dashboard for Ola S1 scooters. " +
         "It is based on DiPlay 0.2.23 by shihabal3amri ($UPSTREAM_URL) and, like DiPlay, " +
         "licensed under GPL-3.0.\n\nSource: $SOURCE_URL"
+
+    /**
+     * The charging inlets CarPlay is told about. An Ola scooter charges from its own portable
+     * charger or an Ola Hypercharger, neither a standard inlet, so with OpenDash linked none is
+     * declared rather than BYD's; otherwise the BYD setting, as upstream.
+     */
+    fun chargingConnectors(openDashLinked: Boolean, byd: () -> EvChargingConnectors): EvChargingConnectors? =
+        if (openDashLinked) null else byd()
 }
