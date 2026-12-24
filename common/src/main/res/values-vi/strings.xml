@@ -96,7 +96,7 @@
     <string name="safe_area_mapping_summary">Vùng an toàn: %1$d x %2$d tại (%3$d, %4$d) trong %5$d x %6$d</string>
     <string name="settings_android9_compat">Các cài đặt sau không khả dụng và bị ẩn trên Android 9 (API 28):\n• Bộ giải mã phần mềm HEVC — giải mã phần cứng được dùng thay thế.</string>
     <string name="settings_mfi_address_hint">Địa chỉ phải bắt đầu bằng http:// hoặc https://. Token là tùy chọn và được gửi dưới dạng bearer token trong Authorization.</string>
-    <string name="app_name">DiPlay</string>
+    <string name="app_name">OpenDash Play</string>
     <string name="language_section_title">Ngôn ngữ</string>
     <string name="language_app_language">Ngôn ngữ ứng dụng</string>
     <string name="language_system_default">Mặc định hệ thống</string>

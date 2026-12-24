@@ -1,6 +1,20 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
+}
+
+// Release signing: a key.properties (storeFile, storePassword, keyAlias, keyPassword; storeFile relative to
+// the properties file) named by -PopendashKeyProperties=<path> or OPENDASH_KEY_PROPERTIES. It must be
+// OpenDash's own key, or OpenDash's link permission is not granted. Never committed. Without it the
+// release APK is built unsigned.
+val keyPropertiesFile = (providers.gradleProperty("opendashKeyProperties").orNull
+    ?: providers.environmentVariable("OPENDASH_KEY_PROPERTIES").orNull)?.let { file(it) }
+val keyProperties = Properties().apply { keyPropertiesFile?.inputStream()?.use(::load) }
+val releaseKeyFields = listOf("storeFile", "storePassword", "keyAlias", "keyPassword")
+if (keyPropertiesFile != null && !releaseKeyFields.all { !keyProperties.getProperty(it).isNullOrBlank() }) {
+    throw GradleException("$keyPropertiesFile must set ${releaseKeyFields.joinToString()}")
 }
 
 // Optional local-only input. CI and ordinary source builds contain no accessory identity.
@@ -14,39 +28,39 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.shihab.diplay"
+        applicationId = "in.abhijithvijayan.opendash.play"
         minSdk = 24
         targetSdk = 37
-        versionCode = 42
-        versionName = "0.2.23"
-
+        // OpenDash Play's own numbering; it is based on DiPlay 0.2.23 (About says so).
+        versionCode = 1
+        versionName = "0.1.0"
+        // The scooter's head units are ARM; x86 only served emulators.
+        ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
     }
 
 
     localAuthenticationAssets?.let { sourceSets.getByName("main").assets.srcDir(it) }
 
     signingConfigs {
-        create("release") {
-            storeFile = file(
-                providers.environmentVariable("ANDROID_KEYSTORE_PATH")
-                    .getOrElse("missing-release-keystore.jks"),
-            )
-            storePassword = providers.environmentVariable("ANDROID_KEYSTORE_PASSWORD").getOrElse("")
-            keyAlias = providers.environmentVariable("ANDROID_KEY_ALIAS").getOrElse("")
-            keyPassword = providers.environmentVariable("ANDROID_KEY_PASSWORD").getOrElse("")
+        if (keyPropertiesFile != null) create("release") {
+            storeFile = keyPropertiesFile.parentFile.resolve(keyProperties.getProperty("storeFile"))
+            storePassword = keyProperties.getProperty("storePassword")
+            keyAlias = keyProperties.getProperty("keyAlias")
+            keyPassword = keyProperties.getProperty("keyPassword")
         }
     }
 
     buildTypes {
         debug {
-            applicationIdSuffix = ".hudtest"
-            versionNameSuffix = "-hud-test"
+            // No package suffix: OpenDash knows its projection apps by package name. Debug builds are
+            // signed with the shared debug key, as OpenDash's debug build is, so the link still works.
+            versionNameSuffix = "-debug"
         }
         release {
             optimization {
                 enable = false
             }
-            signingConfig = signingConfigs.getByName("release")
+            if (keyPropertiesFile != null) signingConfig = signingConfigs.getByName("release")
         }
     }
     compileOptions {

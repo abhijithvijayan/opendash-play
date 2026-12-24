@@ -2936,6 +2936,9 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
             card.addView(button(getString(R.string.backup_open), false) { openBackup() }, settingsButtonLayout())
             card.addView(label(getString(R.string.backup_open_description), 14, MUTED).apply { setPadding(0, dp(10), 0, 0) })
         }
+        section(content, getString(R.string.app_name)) { card ->
+            card.addView(label(com.shilapi.xcertplay.opendash.OpenDashPlay.ABOUT, 16, MUTED))
+        }
         section(content, getString(R.string.made_possible_by_open_source)) { card ->
             card.addView(label(getString(R.string.receiver_based_on_xcertplay_licensed_under_gpl_3_0_diplay), 16, MUTED))
         }
@@ -3386,7 +3389,7 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
         else failure.message?.takeIf { it.isNotBlank() } ?: getString(R.string.update_failed)
     }
 
-    private fun userAgent() = "DiPlay/${version()}"
+    private fun userAgent() = "OpenDash-Play/${version()}"
 
     // An opted-in connection prepares the hotspot in the controller instead of stopping at this reminder.
     private fun carHotspotOff(): Boolean =

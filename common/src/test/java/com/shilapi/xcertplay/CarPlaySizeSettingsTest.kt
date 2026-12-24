@@ -48,12 +48,13 @@ class CarPlaySizeSettingsTest {
         assertEquals("CarPlay size · Custom · 275 mm", sizeControl().text.toString())
     }
 
+    // OpenDash Play: the default is the scooter panel's 150 mm, which is no preset.
     @Test fun everyPresetShowsItsLengthAndPickingOneSavesIt() {
-        assertEquals("CarPlay size · Medium · 300 mm", sizeControl().text.toString())
+        assertEquals("CarPlay size · Custom · 150 mm", sizeControl().text.toString())
         sizeControl().performClick()
         val dialog = ShadowAlertDialog.getLatestAlertDialog()
-        assertEquals(listOf("Large · 250 mm", "Medium · 300 mm", "Small · 350 mm", "Custom…"), items(dialog))
-        assertEquals(1, dialog.listView.checkedItemPosition)
+        assertEquals(listOf("Large · 250 mm", "Medium · 300 mm", "Small · 350 mm", "Custom · 150 mm"), items(dialog))
+        assertEquals(3, dialog.listView.checkedItemPosition)
         dialog.listView.performItemClick(null, 0, 0L)
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick()
         shadowOf(Looper.getMainLooper()).idle()
@@ -90,8 +91,8 @@ class CarPlaySizeSettingsTest {
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick()
         val slider = lengthSlider()
         assertEquals(60, slider.max)
-        assertEquals((300 - 100) / 5, slider.progress)
-        assertTrue(texts(ShadowAlertDialog.getLatestAlertDialog()).contains("300 mm"))
+        assertEquals((150 - 100) / 5, slider.progress)
+        assertTrue(texts(ShadowAlertDialog.getLatestAlertDialog()).contains("150 mm"))
         drag(slider, (285 - 100) / 5)
         assertTrue(texts(ShadowAlertDialog.getLatestAlertDialog()).contains("285 mm"))
         ShadowAlertDialog.getLatestAlertDialog().getButton(AlertDialog.BUTTON_POSITIVE).performClick()
@@ -111,8 +112,8 @@ class CarPlaySizeSettingsTest {
         drag(lengthSlider(), 0)
         ShadowAlertDialog.getLatestAlertDialog().getButton(AlertDialog.BUTTON_NEGATIVE).performClick()
         shadowOf(Looper.getMainLooper()).idle()
-        assertEquals(300, AirPlayPersistence.loadWidthPhysicalMm(activity))
-        assertEquals("CarPlay size · Medium · 300 mm", control.text.toString())
+        assertEquals(150, AirPlayPersistence.loadWidthPhysicalMm(activity))
+        assertEquals("CarPlay size · Custom · 150 mm", control.text.toString())
     }
 
     @Test fun theLengthSliderStartsAtASavedCustomLengthAndReachesBothEnds() {
