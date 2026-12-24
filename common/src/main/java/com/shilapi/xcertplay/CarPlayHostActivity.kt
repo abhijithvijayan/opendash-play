@@ -128,6 +128,7 @@ import com.shilapi.xcertplay.transport.BluetoothLinkCheck
 import com.shilapi.xcertplay.transport.BluetoothRadioCheck
 import com.shilapi.xcertplay.transport.VehicleSpeedLocationProvider
 import com.shilapi.xcertplay.opendash.OpenDashLink
+import `in`.abhijithvijayan.opendash.applog.AppEventLog
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.ArrayDeque
@@ -978,6 +979,7 @@ open class CarPlayHostActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        AppEventLog.install(this, "openplay")
         if (CarPlayScreen.forwarded(this)) {
             forwarded = true
             return
@@ -5648,6 +5650,7 @@ open class CarPlayHostActivity : ComponentActivity() {
                     }
                     activeAirPlaySession = session
                     OpenDashLink.projecting()
+                    AppEventLog.event("session/active", forward = false)
                     if (!session.hasRenderedMainFrame) clusterSurface?.let { sink?.clearSurface(SCREEN_TYPE_ALT, it) }
                     val pending = pendingIphoneCornerMask
                     if (pending?.first === session) {
@@ -5677,7 +5680,10 @@ open class CarPlayHostActivity : ComponentActivity() {
                 runOnUiThread {
                     if (controllerGeneration != restartGeneration || activeAirPlaySession !== session || shuttingDown.get()) return@runOnUiThread
                     val firstFrame = startupRetryBudget.firstFrame(session, android.os.SystemClock.elapsedRealtime())
-                    if (firstFrame) appendLog("Main video first frame rendered; cluster output may start")
+                    if (firstFrame) {
+                        appendLog("Main video first frame rendered; cluster output may start")
+                        AppEventLog.event("session/first_frame", forward = false)
+                    }
                     ensureClusterPresentation()
                     if (!firstFrame) return@runOnUiThread
                     mainHandler.postDelayed({
@@ -5701,6 +5707,7 @@ open class CarPlayHostActivity : ComponentActivity() {
                     if (controllerGeneration != restartGeneration || startupRetryStopped) return@runOnUiThread
                     startupRetryBudget.disconnected()
                     activeAirPlaySession = null
+                    AppEventLog.event("session/ended", "reconnecting")
                     OpenDashLink.reconnecting()
                     clusterSurface?.let { sink?.clearSurface(SCREEN_TYPE_ALT, it) }
                     clearIphoneCornerMask()
@@ -5722,6 +5729,7 @@ open class CarPlayHostActivity : ComponentActivity() {
             override fun onTransportError(message: String) {
                 runOnUiThread {
                     if (controllerGeneration != restartGeneration || startupRetryStopped) return@runOnUiThread
+                    AppEventLog.event("session/transport_error", message)
                     OpenDashLink.reconnecting()
                     callPopupSessionReady = false
                     updateCallPopupGuard()
@@ -5939,6 +5947,15 @@ open class CarPlayHostActivity : ComponentActivity() {
         }
         val requestedConfig = createAirPlayConfig(effectiveSize)
         val airPlayConfig = requestedConfig.forTransport(config.transport == CarPlayTransport.WIRELESS)
+        AppEventLog.event(
+            "start",
+            "transport=${config.transport.name.lowercase()} hotspot=${wirelessHotspotMode.name.lowercase()} " +
+                "mfi=${mfiTarget.name.lowercase()} opendash=${if (openDashLinked) "linked" else "absent"} " +
+                "video=${airPlayConfig.main.widthPixels}x${airPlayConfig.main.heightPixels} " +
+                "mm=${airPlayConfig.main.widthPhysicalMm}x${airPlayConfig.main.heightPhysicalMm} fps=${airPlayConfig.main.fps} " +
+                "ui=$uiScalePercent scale=$displayScalePercent hevc=${airPlayConfig.hevc}",
+            forward = false,
+        )
         if (airPlayConfig.callAtCallRate != requestedConfig.callAtCallRate) {
             appendLog("Calls at the call's own rate: wired only, not offered over Wi-Fi")
         }
@@ -6856,6 +6873,7 @@ open class CarPlayHostActivity : ComponentActivity() {
 
     private fun shutdown(terminateProcess: Boolean, reason: String, completion: () -> Unit = {}) {
         if (!shuttingDown.compareAndSet(false, true)) { completion(); return }
+        AppEventLog.event("stop", "reason=$reason exit=$terminateProcess", forward = false)
         callPopupSessionReady = false
         updateCallPopupGuard()
         resetSidePanel()
@@ -7300,8 +7318,17 @@ open class CarPlayHostActivity : ComponentActivity() {
         }
     }
 
-    private fun setConnectionStage(stringId: Int) =
+    private fun setConnectionStage(stringId: Int) {
+        // The string's resource name says the step in this app's own words, with nothing of the phone's.
+        val stage = runCatching { resources.getResourceEntryName(stringId) }.getOrDefault("$stringId")
+        if (stage != lastLoggedStage) {
+            lastLoggedStage = stage
+            AppEventLog.event("stage", stage, forward = false)
+        }
         setConnectionStage(getString(stringId), englishResources.getString(stringId))
+    }
+
+    private var lastLoggedStage: String? = null
 
     private fun connectionInstructions(status: CarPlayStatus?): String = getString(when {
         status is CarPlayStatus.IphoneNotListed ->
