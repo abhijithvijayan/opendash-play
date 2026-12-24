@@ -113,7 +113,6 @@
     <string name="allow_nearby_devices_so_diplay_can_connect_to_your_paired">Permite «Dispositivos cercanos» para que OpenPlay pueda conectarse a tu iPhone emparejado.</string>
     <string name="allow_precise_location_for_diplay_in_the_head_unit_s_app_p">Permite «Ubicación precisa» para OpenPlay en los permisos de la aplicación de la unidad principal.</string>
     <string name="allow_the_connection_permission_to_continue">Permite el permiso de conexión para continuar</string>
-    <string name="an_independent_carplay_receiver_for_android_head_units_wir">Un receptor de CarPlay independiente para unidades principales Android. Las conexiones con cable e inalámbricas se ejecutan en la unidad principal, con autenticación local. Un iPhone estándar puede conectarse sin jailbreak, Mac, dongle ni inicio de sesión.\n\nEsta versión preliminar usa una identidad de accesorio experimental. La compatibilidad con cada iPhone y cada unidad principal sigue en pruebas. No es un producto certificado por Apple.</string>
     <string name="android_9_compatibility">Compatibilidad con Android 9</string>
     <string name="app_permissions">Permisos de la aplicación</string>
     <string name="settings_permissions">Permisos</string>
@@ -150,7 +149,6 @@
     <string name="car_hotspot_is_off">El punto de acceso del coche está apagado</string>
     <string name="car_marker_horizontal">Marcador del coche · horizontal</string>
     <string name="car_marker_vertical">Marcador del coche · vertical</string>
-    <string name="carplay_at_home_in_your_car">CarPlay, como en casa en tu coche.</string>
     <string name="carplay_connected">CarPlay conectado</string>
     <string name="carplay_control_running">Control de CarPlay en ejecución</string>
     <string name="carplay_control_window_ended">Ventana de control de CarPlay finalizada</string>

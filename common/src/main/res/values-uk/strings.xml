@@ -116,7 +116,6 @@
     <string name="allow_nearby_devices_so_diplay_can_connect_to_your_paired">Надайте дозвіл «Пристрої поблизу», щоб OpenPlay міг підключитися до спареного iPhone.</string>
     <string name="allow_precise_location_for_diplay_in_the_head_unit_s_app_p">Дозвольте OpenPlay доступ до точного місцезнаходження в налаштуваннях дозволів застосунку на головному пристрої.</string>
     <string name="allow_the_connection_permission_to_continue">Надайте дозвіл на підключення, щоб продовжити</string>
-    <string name="an_independent_carplay_receiver_for_android_head_units_wir">Незалежний приймач CarPlay для головних пристроїв Android. Дротове й бездротове підключення працюють на головному пристрої з локальною автентифікацією. Звичайний iPhone може підключитися без джейлбрейка, Mac, адаптера чи входу в обліковий запис.\n\nУ цій попередній версії використовується експериментальна ідентичність аксесуара. Сумісність з усіма iPhone та головними пристроями ще перевіряється. Цей продукт не сертифіковано Apple.</string>
     <string name="android_9_compatibility">Сумісність з Android 9</string>
     <string name="app_permissions">Дозволи застосунку</string>
     <string name="settings_permissions">Дозволи</string>
@@ -154,7 +153,6 @@
     <string name="car_marker_horizontal">Маркер автомобіля · горизонтально</string>
     <string name="car_marker_vertical">Маркер автомобіля · вертикально</string>
     <string name="carplay">CarPlay</string>
-    <string name="carplay_at_home_in_your_car">CarPlay у вашому автомобілі.</string>
     <string name="carplay_connected">CarPlay підключено</string>
     <string name="carplay_control_running">Керування CarPlay працює</string>
     <string name="carplay_control_window_ended">Вікно керування CarPlay завершилося</string>

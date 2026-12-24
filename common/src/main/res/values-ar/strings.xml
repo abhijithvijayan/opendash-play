@@ -113,7 +113,6 @@
     <string name="allow_nearby_devices_so_diplay_can_connect_to_your_paired">اسمح بـ «الأجهزة القريبة» ليتمكن OpenPlay من الاتصال بـ iPhone المقترن.</string>
     <string name="allow_precise_location_for_diplay_in_the_head_unit_s_app_p">اسمح بـ«الموقع الدقيق» لـ OpenPlay في أذونات تطبيق وحدة القيادة.</string>
     <string name="allow_the_connection_permission_to_continue">اسمح بإذن الاتصال للمتابعة</string>
-    <string name="an_independent_carplay_receiver_for_android_head_units_wir">مستقبل CarPlay مستقل لوحدات قيادة Android. تعمل الاتصالات السلكية واللاسلكية على وحدة القيادة مع مصادقة محلية. يمكن لأي iPhone عادي الاتصال دون جيلبريك أو Mac أو جهاز إضافي أو تسجيل دخول.\n\nتستخدم هذه المعاينة هوية ملحق تجريبية. لا تزال التوافقية مع كل iPhone وكل وحدة قيادة قيد الاختبار. هذا المنتج غير معتمد من Apple.</string>
     <string name="android_9_compatibility">توافق Android 9</string>
     <string name="app_permissions">أذونات التطبيق</string>
     <string name="settings_permissions">الأذونات</string>
@@ -146,7 +145,6 @@
     <string name="car_hotspot_is_off">نقطة اتصال السيارة مُغلقة</string>
     <string name="car_marker_horizontal">علامة السيارة · أفقية</string>
     <string name="car_marker_vertical">علامة السيارة · رأسية</string>
-    <string name="carplay_at_home_in_your_car">CarPlay، في مكانه داخل سيارتك.</string>
     <string name="carplay_connected">تم الاتصال بـ CarPlay</string>
     <string name="carplay_control_running">التحكم في CarPlay قيد التشغيل</string>
     <string name="carplay_control_window_ended">انتهت نافذة التحكم في CarPlay</string>
