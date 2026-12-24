@@ -1,86 +1,82 @@
-# AGENTS.md
+# Notes for AI coding agents
 
-Instructions for coding agents that work on DiPlay.
+OpenPlay is OpenDash's CarPlay receiver. It runs on the head unit of an Ola S1 electric scooter (Android 10 or 13, a 7-inch 5:3 landscape panel of 1280x768 or 800x480, no Google Play Services), next to OpenDash, the scooter's dashboard. It is a scooter, not a car, and it is ridden on public roads: treat every change as one a rider will meet while riding.
 
-## Checks
+It is a fork of DiPlay, which is based on xcertplay. The Kotlin packages (`com.shilapi.xcertplay`), class names, log tags and preference keys keep the upstream names so upstream fixes still merge; the app is `in.abhijithvijayan.opendash.play` (`mobile/build.gradle.kts`).
 
-Run the CI command from `.github/workflows/android.yml` before you report a change as done:
+If you are working in this repository or in a copy of it, read this before you change anything, and tell the person you are working for what it asks of them.
+
+## Safety
+
+- Nothing OpenPlay draws or makes tappable may distract a rider beyond what the CarPlay picture itself shows. The CarPlay menu does not open while OpenDash says the scooter is moving (`OpenDashPlay.menuAllowed`, fed by `OpenDashLink.vehicle`); keep that gate, and gate anything new a rider could open on the move the same way.
+- Never take HOME from OpenDash, never become a device admin, never block an uninstall, and never start by itself at boot or when a phone connects (the Bluetooth start stays off). OpenDash decides when CarPlay opens.
+- No USB. The scooter's USB port cannot be reached without taking the scooter apart. Every read of the transport, the default connection and the authentication target returns wireless with the built-in identity (`ScooterConnection`, `AirPlayPersistence.loadWirelessEnabled`, `loadMfiTarget`, `DiPlayPreferences.defaultConnectionMode`). Do not add a USB option, a cable hint or a USB attach filter; the upstream wired code stays only so merges stay small.
+- No server, socket or broadcast that accepts commands without the projection link's signature permission. The settings backup and report-on-a-phone LAN pages were removed for that reason.
+
+## The projection link
+
+`common/src/main/java/in/abhijithvijayan/opendash/projection/ProjectionContract.kt` is a verbatim copy of OpenDash's `android/projection-contract`. Never edit it here alone: a change lands in OpenDash, OpenAuto and OpenPlay together. The link is a `Messenger` on OpenDash's service, guarded by the signature permission `in.abhijithvijayan.opendash.permission.PROJECTION`; only an app signed with OpenDash's key can bind. `common/src/main/java/com/shilapi/xcertplay/opendash/` holds OpenPlay's side (`OpenDashLink`, `OpenDashVehicle`, `OpenDashPlay`).
+
+## Deliberate defaults
+
+Do not change these without the owner:
+
+- CarPlay's size: 150 mm screen width (`AirPlayPersistence.SCOOTER_WIDTH_PHYSICAL_MM`), and the size presets and controls as they are.
+- Wi-Fi only: Wi-Fi Direct first, the scooter's hotspot as the fallback under Settings → Advanced → Connection. A rider's saved working hotspot details are kept.
+- The name the iPhone sees is "OpenDash": the CarPlay tile and its icon, the accessory name and maker, model "OpenPlay" (`ScooterConnection.ACCESSORY_NAME`, `AirPlayPersistence.DEFAULT_*`). The Bonjour host and serial (`diplay-<id>`, `DIPLAY-<id>`) stay: changing them can make the iPhone pair again.
+
+## Settings
+
+Settings has three categories (`SettingsCategory`, `SettingsSection`, `SettingsInformationArchitecture` at the top of `common/src/main/java/com/shilapi/xcertplay/DiPlayActivity.kt`):
+
+- **Overview**, the rider's one page: CarPlay size, the iPhone, Reset CarPlay Wi-Fi, Save diagnostic report, then links to Advanced and About. Do not add to it without the owner.
+- **Advanced**: everything else a rider may need (connection fallback, display, sound, video and audio, the menu gesture, diagnostics, app permissions, language).
+- **About**: what OpenPlay is, its version and the credits.
+
+Car-only features (wheel keys, dashboard map, ambient lighting, car button, vehicle data, BYD tools, right-hand drive) are not offered on a scooter. Their code stays for merges; do not bring their cards back.
+
+For a new setting:
+
+1. Build it with `filteredSection(content, SettingsSection.X, …)` inside `allSettingsSections()`, and map a new `SettingsSection` to exactly one category. A plain `section(...)` there renders on every page. `SettingsLayoutPolicyTest` checks the mapping, and `AdaptiveSettingsUiTest.settingsLiveWhereRidersLookForThem` checks what is where.
+2. A control that opens a choice uses `button()` with the text `"Title · Value"`.
+3. A setting that applies at the next connection says so and calls `markReconnectNeeded()`. Reconnect at once only after a dialog button that says "Apply and reconnect".
+4. Gaps come from the named dp constants (`SETTINGS_BLOCK_GAP_DP` and others); sizes are dp clamped to the window, never `*_PX`.
+5. An experimental title ends in ` (experimental)`, in each locale's own form; `SettingsTranslationsTest` holds the list.
+
+## Words and translations
+
+- Speak of the scooter and the rider: never car, vehicle, driver, driving or head unit in text a rider can reach. "CarPlay" is a product name and stays.
+- Every new or changed string goes into `common/src/main/res/values/` and every `values-xx` folder. `SettingsTranslationsTest` fails on a `settings_*` string without a translation; the French, Japanese and Traditional Chinese tests fail on any missing key.
+
+## Logging
+
+Logs and reports are bounded (`BoundedDiagnosticWriter`) and are never synced to storage line by line: the head unit's eMMC wears out from what is written to it. Never log a phone's name or address, a Wi-Fi name or password, contacts, notification or media text, or key material. The diagnostic report is written to `Download/OpenPlay` only when the rider asks.
+
+## Updates and releases
+
+- Updates come through OpenDash and its Companion. OpenPlay has no update checker of its own; do not add one.
+- A release is a `vX.Y.Z` tag on `main`, after bumping `versionCode` and `versionName` in `mobile/build.gradle.kts`. `.github/workflows/release.yml` builds and signs it in the `release` environment and drafts `opendash-play-<version>.apk` with `SHA256SUMS.txt`; OpenDash's catalogue finds it by that name. See `RELEASING.md`.
+- The CarPlay accessory identity (`identity.pk8`, `certificate.p7b`) is a CI secret of the `release` environment. Never commit it or copy it into the repository, not even into a scratch folder. Unit tests run without it (`TestIdentity` in the tests).
+
+## Forks
+
+The license is the GNU GPL, version 3 (`LICENSE`); the home and settings UI adapts DiAuto under the AGPL-3.0 (`docs/licenses`). A copy that is shared must:
+
+- **Use its own package and key.** `in.abhijithvijayan.opendash.*` belongs to OpenDash. The projection permission is signature-guarded, so a copy signed with another key cannot link to OpenDash.
+- **Keep the notices and credits**: DiPlay by shihabal3amri, xcertplay and DiAuto (`docs/THIRD_PARTY_NOTICES.md`, About), and say plainly what changed.
+- **Use its own name and services.** Do not call it OpenPlay or OpenDash, and do not show OpenDash as the CarPlay tile.
+- **Publish its source** under the same licenses.
+
+## Working here
+
+CI (`.github/workflows/android.yml`) runs:
 
 ```sh
-./gradlew :shared:testDebugUnitTest :common:testDebugUnitTest :home:testDebugUnitTest \
-  :mobile:lintDebug :home:lintDebug :maphost:lintDebug \
-  :mobile:assembleDebug :home:assembleDebug :maphost:assembleDebug
+./gradlew :shared:testDebugUnitTest :common:testDebugUnitTest :mobile:lintDebug :mobile:assembleDebug
 ```
 
-Set `ANDROID_HOME` or `local.properties` if Gradle cannot find the SDK.
+Run it before you report a change as done. Set `ANDROID_HOME` or `local.properties` if Gradle cannot find the SDK. Mockito's inline mock maker attaches an agent to the test JVM; a sandbox that blocks that makes hundreds of tests fail with "Could not initialize plugin: MockMaker", which comes from the environment, not from the change.
 
-## Adding or moving a setting
-
-The Settings screen is grouped by driver goal, not by implementation.
-`SettingsCategory`, `SettingsSection` and `SettingsInformationArchitecture` at the top of
-`common/src/main/java/com/shilapi/xcertplay/DiPlayActivity.kt` define the groups.
-`SettingsLayoutPolicyTest` fails when a section has no category or has more than one.
-
-### Choose the category
-
-Ask which goal the driver has when they look for the setting. Use the first row that fits.
-
-| Category | Put a setting here when it controls… | Examples |
-| --- | --- | --- |
-| Connection | how the iPhone connects and how DiPlay starts | connection setup, connect on open, start with the car, USB permissions, car hotspot automation, iPhone choice |
-| Permissions | which grants DiPlay holds and how to fix a missing one | modify system settings, draw over other apps, accessibility, app permissions, local ADB approval |
-| Display | how CarPlay looks on the head-unit screen | day/night mode, picture, size, resolution, frame rate, dock, system bars, multi-window resolution |
-| Audio | what the driver hears | media and navigation streams, music buffer |
-| Navigation | location and turn-by-turn guidance | location to iPhone, BYD HUD and cluster guidance |
-| Vehicle | how CarPlay fits this car and its driver | driving side, wheel keys (Siri, BYD joystick and map zoom), car button, gestures that conflict with the head unit |
-| Diagnostics | troubleshooting evidence | diagnostic reports |
-| Advanced | experimental, firmware-specific or risky behavior | dashboard map, split screen, screen rotation, side panel, HEVC video, audio focus, audio channel mapping, buffered music, vehicle data |
-| Overview | nothing new | see "Overview" below |
-
-A setting goes to Advanced when it is experimental, depends on specific firmware, or is an opt-in that can break sound, video or the connection on some head units.
-A control that fixes a common problem and is safe at its default (for example the audio stream choice) stays in its category.
-Exception: a gated control that only its own audience sees, and that completes an everyday goal, stays in that goal's category.
-Example: auto car hotspot needs ADB but appears only for car-hotspot users, so it is in Connection.
-
-Mark an experimental setting or card with the title suffix ` (experimental)`, never `· experimental`, a dash, or an `Experimental …` prefix.
-Each locale MUST use its existing form: `(تجريبي)`, `(experimental)`, `(sperimentale)`, `(экспериментально)`, `(експериментально)`, `(deneysel)`, `(thử nghiệm)`, `(expérimental)`, `（实验性）`, `（實驗性）`, `（実験的機能）`, `(실험 기능)`.
-`SettingsTranslationsTest` enforces this list; keep its suffix table in sync with these twelve forms so the two lists do not drift.
-
-### Add the code
-
-1. To extend an existing card, add the control inside the `filteredSection(...)` block of a card in the correct category.
-2. For a new card, add a `SettingsSection` entry and map it to exactly one category in `SettingsInformationArchitecture.sectionsByCategory`.
-3. Build the new card with `filteredSection(content, SettingsSection.X, …)` inside `allSettingsSections()`.
-   A plain `section(...)` call there MUST NOT be used: it renders on every category page.
-4. A setting MUST NOT appear in two categories.
-   Overview quick settings are the only duplicates. They MUST use the same persistence as the full control. Overview SHOULD NOT have more than four quick settings.
-   A header shortcut MAY duplicate a Display setting when it uses the same persistence.
-5. If the change reconnects CarPlay or applies at the next connection, the description MUST say so.
-   A setting that only takes effect at the next connection MUST call `markReconnectNeeded()` after it saves.
-   This shows the "Reconnect now" bar. It MUST NOT drop a running session without the driver's consent.
-   Reconnect at once (`reconnectIfRunning()`) only after a dialog button that says "Apply and reconnect", or when the description says that the change reconnects CarPlay.
-6. Add each new string to `common/src/main/res/values/` and to every `values-xx` locale folder.
-   New Settings copy SHOULD use the `settings_` prefix. `SettingsTranslationsTest` fails when a `settings_*` string has no translation.
-7. A control that opens a choice uses `button()` with the text `"Title · Value"`.
-   That form renders as a setting row with the value and a chevron, and Search indexes the title.
-8. When you move a control between categories, update `AdaptiveSettingsUiTest.settingsLiveWhereDriversLookForThem`.
-
-### Overview
-
-Overview holds the connection status, links to the categories, quick settings, About and Language.
-Do not add a new setting to Overview. Add it to its category. Then promote it to quick settings only if drivers change it often.
-
-## Settings layout
-
-Spacing, size and shape in the Settings screen MUST come from one place.
-
-1. A gap between blocks MUST use a named dp constant, such as `SETTINGS_BLOCK_GAP_DP`.
-   A new literal gap value MUST NOT be added.
-2. A size MUST NOT be a pixel constant (`*_PX`). Use dp, and clamp to the available window width.
-   Test a menu or panel on a narrow window and on a high-density screen.
-3. Controls in one row MUST have the same height.
-   Corner radius MUST follow the control height. A new button MUST NOT set its own radius.
-4. Every `SettingsCategory` except Overview MUST have a link on Overview.
-   `AdaptiveSettingsUiTest.overviewLinksToEveryOtherCategory` checks this.
-5. A layout change MUST include compact and full screenshots with a large font scale.
-   Add an Arabic (right-to-left) screenshot when the change touches row alignment.
+- Commit messages are plain and conventional (`fix: …`, `feat: …`), with no AI attribution line.
+- Do not copy images, sounds, fonts or animations from the scooter's own software (Ola's) or from car makers into this repository.
+- Do not run anything on a scooter unless the owner asks.
