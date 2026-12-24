@@ -112,21 +112,22 @@ class SettingsButtonSizingTest {
                 View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
             content.layout(0, 0, width, content.measuredHeight)
             val buttons = descendants(content).filterIsInstance<Button>().toList()
-            val actionTitle = screen.getString(if (setupError == null)
-                R.string.settings_choose_iphone_action else R.string.open_connection_setup)
-            val action = buttons.single { it.text.toString() == actionTitle }
-            val guide = buttons.single { it.text.toString() == screen.getString(R.string.setup_guide) }
-            for (button in listOf(action, guide)) {
+            // The readiness card asks for an action only when setup needs it; the iPhone has its own row below.
+            val action = buttons.singleOrNull { it.text.toString() == screen.getString(R.string.open_connection_setup) }
+            assertEquals(setupError != null, action != null)
+            val reset = buttons.single { it.text.toString() == screen.getString(R.string.reset_carplay_wi_fi) }
+            for (button in listOfNotNull(action, reset)) {
                 assertTrue(button.text.toString(), button.height >= (60 * metrics.density).roundToInt())
                 assertTrue(button.text.toString(), button.layout.height <=
                     button.height - button.compoundPaddingTop - button.compoundPaddingBottom)
             }
-            assertEquals(palette.onAccent, action.currentTextColor)
-            assertEquals(palette.primaryText, guide.currentTextColor)
-            assertEquals(palette.accent, buttonFill(action))
-            assertEquals(palette.button, buttonFill(guide))
-            assertEquals((12 * metrics.density).roundToInt(), (action.layoutParams as LinearLayout.LayoutParams).topMargin)
-            assertEquals((6 * metrics.density).roundToInt(), (guide.layoutParams as LinearLayout.LayoutParams).bottomMargin)
+            assertEquals(palette.primaryText, reset.currentTextColor)
+            assertEquals(palette.button, buttonFill(reset))
+            if (action != null) {
+                assertEquals(palette.onAccent, action.currentTextColor)
+                assertEquals(palette.accent, buttonFill(action))
+                assertEquals((12 * metrics.density).roundToInt(), (action.layoutParams as LinearLayout.LayoutParams).topMargin)
+            }
         }
     }
 

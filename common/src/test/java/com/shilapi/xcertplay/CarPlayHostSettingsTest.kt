@@ -192,48 +192,15 @@ class CarPlayHostSettingsTest {
             // Exit ends CarPlay: it stays at the end of the More page, never pinned next to Save.
             val exit = action(R.string.exit_application)
             val pageHost = scroll.getChildAt(0) as ViewGroup
-            val morePage = pageHost.getChildAt(pageHost.childCount - 1) as ViewGroup
-            assertTrue(morePage.getChildAt(morePage.childCount - 1) === exit)
+            val scooterPage = pageHost.getChildAt(0) as ViewGroup
+            assertTrue(scooterPage.getChildAt(scooterPage.childCount - 1) === exit)
             assertTrue(views(scroll).any { it === exit })
         }
-    }
-
-    @Test fun categoryNavigationShowsOnePageAndKeepsSavePinned() {
-        invoke("openSettingsMenu")
-        val panel = (menu() as ViewGroup).getChildAt(0)
-        val scroll = views(panel).filterIsInstance<ScrollView>().first {
-            it.getChildAt(0) is android.widget.FrameLayout
-        }
-        val pages = scroll.getChildAt(0) as ViewGroup
-        assertEquals(1, (0 until pages.childCount).count { pages.getChildAt(it).visibility == View.VISIBLE })
-        val save = views(panel).filterIsInstance<Button>().first {
-            it.text == activity.getString(R.string.save_and_reconnect)
-        }
-        assertFalse(views(scroll).contains(save))
-
-        views(panel).filterIsInstance<Button>().first {
-            it.text == activity.getString(R.string.settings_display)
-        }.performClick()
-        assertEquals("display", field("settingsMenuCategoryKey"))
-        assertEquals(1, (0 until pages.childCount).count { pages.getChildAt(it).visibility == View.VISIBLE })
-        fun page(key: String) = (0 until pages.childCount).map(pages::getChildAt).single { it.tag == key }
-        assertTrue(views(page("display")).filterIsInstance<TextView>().any {
-            it.text == activity.getString(R.string.frame_rate)
-        })
-        assertTrue(views(page("display")).filterIsInstance<TextView>().any {
-            it.text == activity.getString(R.string.carplay_dock)
-        })
-        assertFalse(views(page("display")).filterIsInstance<TextView>().any { it.text == "HEVC (H.265)" })
-        assertTrue(views(page("advanced")).filterIsInstance<TextView>().any { it.text == "HEVC (H.265)" })
-        assertTrue(views(page("vehicle")).filterIsInstance<Button>().any {
-            it.text == activity.getString(R.string.settings_gesture_fingers, 3)
-        })
     }
 
     @Test
     @Config(qualifiers = "en-w320dp-h480dp-xhdpi")
     fun narrowHighDensityMenuKeepsCategoryAndActionsInThePanel() {
-        setField("settingsMenuCategoryKey", "more")
         invoke("openSettingsMenu")
         val overlay = menu() as ViewGroup
         repeat(2) {
@@ -254,30 +221,7 @@ class CarPlayHostSettingsTest {
         }
         assertFalse(views(contentScroll).contains(save))
         assertTrue(exit.width <= contentScroll.width)
-        assertEquals("more", field("settingsMenuCategoryKey"))
-    }
-
-    @Test
-    @Config(qualifiers = "en-w1920dp-h1080dp-mdpi")
-    fun appearanceChangeRestoresContentScrollRatherThanCategoryRail() {
-        setField("settingsMenuCategoryKey", "display")
-        invoke("openSettingsMenu")
-        fun layoutMenu() {
-            repeat(2) {
-                menu().measure(View.MeasureSpec.makeMeasureSpec(1920, View.MeasureSpec.EXACTLY),
-                    View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY))
-                menu().layout(0, 0, 1920, 1080)
-            }
-        }
-        layoutMenu()
-        (field("settingsMenuContentScroll") as ScrollView).scrollTo(0, 180)
-        assertEquals(180, (field("settingsMenuContentScroll") as ScrollView).scrollY)
-        AirPlayPersistence.saveAppAppearance(activity, AppAppearance.LIGHT)
-        invoke("refreshAppAppearance")
-        layoutMenu()
-        shadowOf(Looper.getMainLooper()).idle()
-        assertEquals("display", field("settingsMenuCategoryKey"))
-        assertEquals(180, (field("settingsMenuContentScroll") as ScrollView).scrollY)
+        assertEquals("scooter", field("settingsMenuCategoryKey"))
     }
 
     @Test
@@ -1059,29 +1003,6 @@ class CarPlayHostSettingsTest {
     }
 
 
-    @Test fun aRejectedHotspotEditOpensTheConnectionPageWithItsMessage() {
-        AirPlayPersistence.saveWirelessHotspotMode(activity, WirelessHotspotMode.MANUAL)
-        AirPlayPersistence.saveManualHotspotSsid(activity, "Car hotspot")
-        AirPlayPersistence.saveManualHotspotPassphrase(activity, "password1")
-        AirPlayPersistence.saveManualHotspotSecurity(activity, ManualHotspotSecurity.WPA2)
-        invoke("loadPersistedSettings")
-        attachController()
-        invoke("openSettingsMenu")
-        views(menu()).filterIsInstance<Button>().first { it.text == activity.getString(R.string.settings_more) }
-            .performClick()
-        setField("manualHotspotSsid", "")
-        saveButton().performClick()
-        assertTrue(field("menuOpen") as Boolean)
-        assertEquals("connection", field("settingsMenuCategoryKey"))
-        assertEquals(View.VISIBLE, views(menu()).first { it.tag == "connection" }.visibility)
-        assertEquals(View.GONE, views(menu()).first { it.tag == "more" }.visibility)
-        val message = field("manualHotspotErrorView") as TextView
-        assertEquals(View.VISIBLE, message.visibility)
-        assertEquals(activity.getString(R.string.hotspot_ssid_is_required), message.text.toString())
-        assertEquals("Car hotspot", AirPlayPersistence.loadManualHotspotSsid(activity))
-        assertEquals(0, field("restartGeneration"))
-    }
-
     // Galaxy Note20 in portrait: the menu said "1080 x 2249 -> 1080 x 2250" while DiPlay asked for 1080x2248.
     @Test fun theDisplaySummaryNamesTheSizeThatIsRequested() {
         setField("activeDisplaySize", displaySize(1080, 2249))
@@ -1211,6 +1132,42 @@ class CarPlayHostSettingsTest {
 
 
 
+
+    @Test fun theScooterMenuIsOnePageWithSizeWifiResetSettingsAndExit() {
+        invoke("openSettingsMenu")
+        val panel = (menu() as ViewGroup).getChildAt(0)
+        val scroll = views(panel).filterIsInstance<ScrollView>().first {
+            it.getChildAt(0) is android.widget.FrameLayout
+        }
+        val pages = scroll.getChildAt(0) as ViewGroup
+        val shown = (0 until pages.childCount).map(pages::getChildAt).filter { it.visibility == View.VISIBLE }
+        assertEquals(listOf("scooter"), shown.map { it.tag })
+        val texts = views(shown.single()).filterIsInstance<TextView>().map { it.text.toString() }.toList()
+        assertTrue(texts.contains(activity.getString(R.string.physical_length)))
+        assertTrue(texts.contains(activity.getString(R.string.reset_carplay_wi_fi)))
+        assertTrue(texts.contains(activity.getString(R.string.app_name) + " " + activity.getString(R.string.settings)))
+        assertTrue(texts.contains(activity.getString(R.string.exit_application)))
+        // No category buttons lead to the upstream pages.
+        assertFalse(views(panel).filterIsInstance<Button>().any {
+            it.isShown && it.text == activity.getString(R.string.settings_display)
+        })
+        val save = views(panel).filterIsInstance<Button>().first { it.text == activity.getString(R.string.save_and_reconnect) }
+        assertFalse(views(scroll).contains(save))
+    }
+
+    @Test fun theMenuDoesNotOpenWhileTheScooterIsMoving() {
+        fun vehicle(value: com.shilapi.xcertplay.opendash.OpenDashVehicle?) = org.robolectric.util.ReflectionHelpers.setStaticField(
+            com.shilapi.xcertplay.opendash.OpenDashLink::class.java, "vehicle", value)
+        vehicle(com.shilapi.xcertplay.opendash.OpenDashVehicle(riding = true))
+        try {
+            invoke("openSettingsMenu")
+            assertFalse(field("menuOpen") as Boolean)
+        } finally {
+            vehicle(null)
+        }
+        invoke("openSettingsMenu")
+        assertTrue(field("menuOpen") as Boolean)
+    }
 
     @Test fun runtimeIsAlwaysWirelessWithTheBuiltInIdentity() {
         AirPlayPersistence.saveMfiTarget(activity, MfiTarget.USB_CH341)

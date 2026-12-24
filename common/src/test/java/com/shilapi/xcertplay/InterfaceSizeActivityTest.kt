@@ -41,7 +41,7 @@ class InterfaceSizeActivityTest {
         controller.setup()
         try {
             ReflectionHelpers.setField(activity, "page", "settings")
-            ReflectionHelpers.setField(activity, "settingsCategory", SettingsCategory.DISPLAY)
+            ReflectionHelpers.setField(activity, "settingsCategory", SettingsCategory.ADVANCED)
             ReflectionHelpers.callInstanceMethod<Unit>(activity, "render")
             assertEquals(240, activity.resources.configuration.densityDpi)
             assertEquals(853, activity.resources.configuration.screenWidthDp)
@@ -73,7 +73,7 @@ class InterfaceSizeActivityTest {
             assertEquals(240, activity.resources.configuration.densityDpi)
             assertEquals(320, activity.resources.configuration.screenWidthDp)
             assertEquals(533, activity.resources.configuration.screenHeightDp)
-            assertEquals(SettingsCategory.DISPLAY,
+            assertEquals(SettingsCategory.ADVANCED,
                 ReflectionHelpers.getField<SettingsCategory>(activity, "settingsCategory"))
             assertEquals("settings", ReflectionHelpers.getField<String>(activity, "page"))
             assertEquals(1, texts(activity.findViewById(android.R.id.content)).count {
@@ -83,7 +83,7 @@ class InterfaceSizeActivityTest {
                 activity, "buildSettingsSearchIndex")
             assertTrue(index.any {
                 it.title == activity.getString(R.string.settings_interface_size) &&
-                    it.category == SettingsCategory.DISPLAY
+                    it.category == SettingsCategory.ADVANCED
             })
         } finally {
             controller.pause().stop().destroy()
@@ -104,7 +104,7 @@ class InterfaceSizeActivityTest {
         controller.setup()
         try {
             ReflectionHelpers.setField(activity, "page", "settings")
-            ReflectionHelpers.setField(activity, "settingsCategory", SettingsCategory.DISPLAY)
+            ReflectionHelpers.setField(activity, "settingsCategory", SettingsCategory.ADVANCED)
             ReflectionHelpers.callInstanceMethod<Unit>(activity, "render")
             val installed = ReflectionHelpers.getField<Configuration>(activity, "mOverrideConfiguration")
             assertEquals(240, activity.resources.configuration.densityDpi)
@@ -125,7 +125,7 @@ class InterfaceSizeActivityTest {
             assertEquals(267, resized.resources.configuration.screenHeightDp)
             assertEquals(320, app.resources.configuration.densityDpi)
             assertEquals("settings", ReflectionHelpers.getField<String>(resized, "page"))
-            assertEquals(SettingsCategory.DISPLAY,
+            assertEquals(SettingsCategory.ADVANCED,
                 ReflectionHelpers.getField<SettingsCategory>(resized, "settingsCategory"))
         } finally {
             controller.pause().stop().destroy()

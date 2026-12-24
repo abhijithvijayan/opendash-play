@@ -17,9 +17,9 @@
     <string name="wifi_direct_channel_description">Otomatik sizin için bir kanal seçer. Manuel kanallar aracınızın neyi desteklediğine bağlıdır. Değişiklikler bir sonraki Wi-Fi Direct bağlantısında uygulanır.</string>
     <string name="settings_wifi_direct_auto_band">Otomatik · %1$s</string>
     <string name="settings_wifi_direct_band_note">Otomatik · 5 GHz ve Otomatik · 2,4 GHz, Wi-Fi Direct\'i o bantta tutar ve kanal seçimini araca bırakır. Araç o bandı kullanamıyorsa bağlantı, bant değiştirmek yerine bir mesajla durur.</string>
-    <string name="hotspot_hint_manual">Aracın dahili erişim noktası · Araç erişim noktasını, Bluetooth\'u ve iPhone Wi-Fi\'ını açık tutun.</string>
+    <string name="hotspot_hint_manual">Skuter erişim noktası · Skuterin erişim noktasını, Bluetooth’u ve iPhone’un Wi-Fi’sini açık tutun.</string>
     <string name="hotspot_hint_local">Aracın dahili erişim noktası ayrıntılarını kaydetmek için Bağlantı kurulumunu açın.</string>
-    <string name="hotspot_hint_p2p">Wi-Fi Direct · Aracın Wi-Fi anahtarını, Bluetooth\'u ve iPhone Wi-Fi\'ını açık tutun.</string>
+    <string name="hotspot_hint_p2p">Wi-Fi Direct · Skuterin Wi-Fi’sini, Bluetooth’u ve iPhone’un Wi-Fi’sini açık tutun.</string>
     <string name="cluster_size_standard">Standart · en net</string>
     <string name="cluster_size_larger">Daha büyük · varsayılan</string>
     <string name="cluster_size_largest">En büyük</string>
@@ -29,8 +29,8 @@
     <string name="marker_up">Yukarı</string>
     <string name="marker_down">Aşağı</string>
     <string name="marker_centre_default">Orta · varsayılan</string>
-    <string name="hotspot_mode_manual_desc">En akıcı kablosuz CarPlay deneyimi için aracın erişim noktasını kullanın. iPhone\'unuzdan manuel olarak bağlanmanıza gerek yoktur; OpenPlay erişim noktası ayrıntılarını Bluetooth üzerinden gönderir. Varsa araç ayarlarında 5 GHz\'i seçin.</string>
-    <string name="hotspot_mode_p2p_desc">Erişim noktası olmayan araçlar içindir. Aracın Wi-Fi anahtarının açık olmasını gerektirir. Araç Wi-Fi ağlarını ararken ses ve görüntü birkaç saniyede bir takılabilir.</string>
+    <string name="hotspot_mode_manual_desc">Skuterin erişim noktasını açın, adını ve şifresini buraya kaydedin. iPhone’da katılmanız gerekmez: OpenPlay bilgileri Bluetooth ile gönderir.</string>
+    <string name="hotspot_mode_p2p_desc">Skuter, CarPlay için kendi Wi-Fi ağını kurar; hiçbir şey yazmanız gerekmez. Skuterin Wi-Fi’sini açık tutun.</string>
     <string name="hotspot_details_off">Erişim noktası kapalı · Araç ayarlarından açın.</string>
     <string name="hotspot_details_saved">Ayrıntılar kaydedildi · Bağlanmadan önce araç erişim noktasının açık olduğunu kontrol edin.</string>
     <string name="permission_enabled_ready">İzin etkinleştirildi · kullanıma hazır</string>
@@ -140,7 +140,7 @@
     <string name="bluetooth_settings">Bluetooth ayarları</string>
     <string name="byd_navigation">BYD navigasyonu</string>
     <string name="cancel">İptal</string>
-    <string name="car_home">Araç ana ekranı</string>
+    <string name="car_home">Gösterge paneli</string>
     <string name="car_hotspot_details">Araç erişim noktası ayrıntıları</string>
     <string name="car_hotspot_is_off">Araç erişim noktası kapalı</string>
     <string name="car_marker_horizontal">Araç imleci · yatay</string>
@@ -213,7 +213,7 @@
     <string name="safe_area_disabled_rect_fill_summary">Güvenli alan: kapalı (köşeli kenarlar, tam ekran)</string>
     <string name="driving_side">Sürüş tarafı</string>
     <string name="efficient_video">Verimli video</string>
-    <string name="enable_the_car_s_bluetooth_and_pair_your_iphone_first">Önce aracın Bluetooth\'unu etkinleştirin ve iPhone\'unuzu eşleştirin.</string>
+    <string name="enable_the_car_s_bluetooth_and_pair_your_iphone_first">Önce skuterin Bluetooth’unu açıp iPhone’unuzu eşleştirin.</string>
     <string name="error">Hata</string>
     <string name="exit_application">UYGULAMADAN ÇIK</string>
     <string name="finish_setup_save_your_hotspot_details_to_use_this_mode">Kurulumu tamamlayın · Bu modu kullanmak için erişim noktası ayrıntılarınızı kaydedin.</string>
@@ -275,7 +275,7 @@
     <string name="nearby_devices_connects_your_iphone_microphone_enables_sir">Yakındaki cihazlar iPhone\'unuzu bağlar. Mikrofon Siri\'yi ve aramaları etkinleştirir. Eski Android sürümleri kablosuz kurulum için Konum da gerektirir. USB modu yerel bir VPN bağlantısı isteyebilir.</string>
     <string name="nothing_is_sent_automatically_protocol_payloads_and_creden">Hiçbir şey otomatik olarak gönderilmez. Protokol yükleri ve kimlik bilgileri hariç tutulur.</string>
     <string name="oem_label">OEM etiketi</string>
-    <string name="on_your_iphone_open_settings_bluetooth_and_pair_with_the_c">iPhone\'unuzda Ayarlar → Bluetooth\'u açın ve araçla eşleştirin. Ardından OpenPlay\'e dönün ve Telefonu bağla\'yı seçin.</string>
+    <string name="on_your_iphone_open_settings_bluetooth_and_pair_with_the_c">iPhone’da Ayarlar → Bluetooth’u açıp skuterle eşleştirin. Sonra OpenPlay’e dönüp Telefonu bağla’yı seçin.</string>
     <string name="one_time_setup_on_this_car">Bu araçta tek seferlik kurulum</string>
     <string name="open">Aç</string>
     <string name="open_after_the_car_starts">Araç çalıştıktan sonra aç</string>
@@ -368,7 +368,7 @@
     <string name="set_up_once_your_details_stay_saved_for_the_next_drive_cha">Bir kez kurun. Ayrıntılarınız sonraki sürüş için kayıtlı kalır. Değişiklikler sonraki bağlantınızda geçerli olur.</string>
     <string name="settings">Ayarlar</string>
     <string name="settings_overview">Genel Bakış</string>
-    <string name="settings_overview_subtitle">Konforlu ve güvenilir bir sürüş için temel ayarlar.</string>
+    <string name="settings_overview_subtitle">Değiştirmek isteyebileceğiniz ayarlar. Geri kalan her şey Gelişmiş bölümünde.</string>
     <string name="settings_your_setup">Kurulumunuz</string>
     <string name="settings_quick_settings">Hızlı ayarlar</string>
     <string name="settings_display">Ekran</string>
@@ -377,9 +377,9 @@
     <string name="settings_advanced">Gelişmiş</string>
     <string name="settings_more">Daha Fazla</string>
     <string name="settings_swipe_advanced">Gelişmiş (deneysel)</string>
-    <string name="settings_advanced_subtitle">Deneyimli kullanıcılar için deneysel ve araca özel denetimler</string>
+    <string name="settings_advanced_subtitle">Yedek bağlantı, görüntü, ses ve çoğu sürücünün hiç ihtiyaç duymadığı diğer ayarlar</string>
     <string name="settings_advanced_caution_title">Dikkatle değiştirin</string>
-    <string name="settings_advanced_caution_description">Bu özellikler araç donanım yazılımına, ADB erişimine veya deneysel CarPlay davranışına bağlı olabilir. Günlük ayarlar yukarıdaki kategorilerde düzenlenmiştir.</string>
+    <string name="settings_advanced_caution_description">Buradaki bir değişiklik CarPlay’in bağlanmasını veya düzgün çalışmasını engelleyebilir. Böyle olursa geri alın.</string>
     <string name="settings_search">Ara</string>
     <string name="settings_search_hint">Ayarları ara</string>
     <string name="settings_search_empty">Eşleşen ayar bulunamadı. Başka bir sözcük deneyin.</string>
@@ -1137,4 +1137,10 @@
     <string name="connection_help_bluetooth_unusable">Bu skuter iPhone’a Bluetooth verisi gönderemiyor, bu yüzden kablosuz CarPlay burada çalışamaz.</string>
     <string name="carplay_at_home_in_your_car">Skuterinizde CarPlay.</string>
     <string name="an_independent_carplay_receiver_for_android_head_units_wir">OpenDash skuteriniz için CarPlay. iPhone’unuz skutere Wi-Fi ile bağlanır; jailbreak, Mac, adaptör veya oturum açma gerekmez.\n\nOpenPlay kendi aksesuar kimliğini kullanır ve Apple sertifikalı bir ürün değildir.</string>
+    <string name="settings_about_summary">Sürüm %1$s · Lisanslar</string>
+    <string name="settings_hotspot_fallback_description">CarPlay, Wi-Fi Direct üzerinden bağlanır. Skuterinizde bağlanmazsa bunun yerine skuterin kendi erişim noktasını kullanın.</string>
+    <string name="settings_scooter_hotspot">Skuter erişim noktası</string>
+    <string name="not_connected_pair_iphone">iPhone’unuzu skuterle Bluetooth üzerinden bir kez eşleştirin. Sonra CarPlay kendiliğinden açılır.</string>
+    <string name="not_connected_no_picture">iPhone bağlandı ancak görüntü göndermedi. iPhone’da CarPlay’i yeniden başlatıp tekrar deneyin.</string>
+    <string name="not_connected_keep_iphone_ready">iPhone’unuzu kilidi açık ve yakında tutun, Wi-Fi ve Bluetooth açık olsun, sonra tekrar deneyin.</string>
 </resources>

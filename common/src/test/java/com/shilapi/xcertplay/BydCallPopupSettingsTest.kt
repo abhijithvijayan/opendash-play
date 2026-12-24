@@ -36,28 +36,6 @@ class BydCallPopupSettingsTest {
     }
 
     @Test
-    @Config(sdk = [29, 32])
-    fun popupOptInDefaultsOffAndChangesOnlyItsPreferenceWithoutReconnect() {
-        val activity = Robolectric.buildActivity(DiPlayActivity::class.java).get()
-        activity.setTheme(android.R.style.Theme_Material_NoActionBar)
-        val prefs = activity.getSharedPreferences("xcertplay_airplay", 0)
-        prefs.edit().clear().commit()
-        ReflectionHelpers.setField(activity, "settingsSectionFilter", setOf(SettingsSection.ADVANCED_MEDIA))
-        val content = LinearLayout(activity)
-        ReflectionHelpers.callInstanceMethod<Unit>(activity, "allSettingsSections",
-            ReflectionHelpers.ClassParameter.from(LinearLayout::class.java, content))
-        val popup = switches(content).singleOrNull { it.contentDescription == "Hide BYD call popup (experimental)" }
-        assertNotNull("Android 10 and later must expose the opt-in popup control", popup)
-        assertFalse(popup!!.isChecked)
-        val before = prefs.all.toMap()
-        popup.isChecked = true
-        assertEquals(before + ("hide_byd_call_popup" to true), prefs.all)
-        popup.isChecked = false
-        assertEquals(before + ("hide_byd_call_popup" to false), prefs.all)
-        assertFalse(PendingReconnect.isPending(null))
-    }
-
-    @Test
     @Config(sdk = [28])
     fun popupControlIsHiddenBelowAndroid10() {
         val activity = Robolectric.buildActivity(DiPlayActivity::class.java).get()
@@ -86,16 +64,6 @@ class BydCallPopupSettingsTest {
             it.contentDescription == activity.getString(R.string.settings_hide_byd_call_popup)
         })
     }
-
-    @Test
-    @GraphicsMode(GraphicsMode.Mode.NATIVE)
-    @Config(qualifiers = "en-w320dp-h800dp-xhdpi")
-    fun compactLargeFontPopupRowRendersWithoutClipping() = renderPopupRow("compact", 320)
-
-    @Test
-    @GraphicsMode(GraphicsMode.Mode.NATIVE)
-    @Config(qualifiers = "ar-ldrtl-w600dp-h800dp-xhdpi")
-    fun fullWidthArabicLargeFontPopupRowRendersWithoutClipping() = renderPopupRow("full-ar", 600)
 
     private fun renderPopupRow(name: String, widthDp: Int) {
         val activity = Robolectric.buildActivity(DiPlayActivity::class.java).get()

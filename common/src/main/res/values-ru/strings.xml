@@ -17,9 +17,9 @@
     <string name="settings_wifi_direct_band_note">«Авто · 5 GHz» и «Авто · 2.4 GHz» оставляют Wi-Fi Direct в этом диапазоне, а канал выбирает автомобиль. Если автомобиль не может использовать этот диапазон, подключение останавливается с сообщением, а не переходит в другой диапазон.</string>
     <string name="built_in_car_hotspot">Встроенная точка доступа автомобиля</string>
     <string name="settings_built_in_car_hotspot_recommended">Встроенная точка доступа автомобиля (рекомендуется)</string>
-    <string name="hotspot_hint_manual">Встроенная точка доступа · Держите точку доступа, Bluetooth и Wi-Fi iPhone включёнными.</string>
+    <string name="hotspot_hint_manual">Точка доступа скутера · Не выключайте точку доступа скутера, Bluetooth и Wi-Fi на iPhone.</string>
     <string name="hotspot_hint_local">Откройте настройки подключения, чтобы сохранить данные встроенной точки доступа.</string>
-    <string name="hotspot_hint_p2p">Wi-Fi Direct · Держите переключатель Wi-Fi автомобиля, Bluetooth и Wi-Fi iPhone включёнными.</string>
+    <string name="hotspot_hint_p2p">Wi-Fi Direct · Не выключайте Wi-Fi скутера, Bluetooth и Wi-Fi на iPhone.</string>
     <string name="cluster_size_standard">Стандартный · максимальная чёткость</string>
     <string name="cluster_size_larger">Крупнее · по умолчанию</string>
     <string name="cluster_size_largest">Самый крупный</string>
@@ -29,8 +29,8 @@
     <string name="marker_up">Вверх</string>
     <string name="marker_down">Вниз</string>
     <string name="marker_centre_default">По центру · по умолчанию</string>
-    <string name="hotspot_mode_manual_desc">Используйте точку доступа автомобиля для самого плавного беспроводного CarPlay. Подключаться к ней вручную на iPhone не нужно: OpenPlay передаёт данные точки доступа по Bluetooth. Если доступно, выберите 5 ГГц в настройках автомобиля.</string>
-    <string name="hotspot_mode_p2p_desc">Для автомобилей без точки доступа. Требует включённого переключателя Wi-Fi автомобиля. Пока автомобиль ищет сети Wi-Fi, звук и изображение могут подтормаживать каждые несколько секунд.</string>
+    <string name="hotspot_mode_manual_desc">Включите точку доступа скутера и сохраните здесь её имя и пароль. Подключаться к ней на iPhone не нужно: OpenPlay передаст данные по Bluetooth.</string>
+    <string name="hotspot_mode_p2p_desc">Скутер сам создаёт сеть Wi-Fi для CarPlay, ничего вводить не нужно. Не выключайте Wi-Fi на скутере.</string>
     <string name="hotspot_details_off">Точка доступа выключена · Включите её в настройках автомобиля.</string>
     <string name="hotspot_details_saved">Данные сохранены · Перед подключением убедитесь, что точка доступа автомобиля включена.</string>
     <string name="permission_enabled_ready">Разрешение включено · готово к использованию</string>
@@ -144,7 +144,7 @@
     <string name="bluetooth_settings">Настройки Bluetooth</string>
     <string name="byd_navigation">Навигация BYD</string>
     <string name="cancel">Отмена</string>
-    <string name="car_home">Главная в автомобиле</string>
+    <string name="car_home">Приборная панель</string>
     <string name="car_hotspot_details">Данные точки доступа автомобиля</string>
     <string name="car_hotspot_is_off">Точка доступа автомобиля выключена</string>
     <string name="car_marker_horizontal">Маркер автомобиля · по горизонтали</string>
@@ -217,7 +217,7 @@
     <string name="safe_area_disabled_rect_fill_summary">Безопасная область: выкл. (прямые углы, весь экран)</string>
     <string name="driving_side">Сторона управления</string>
     <string name="efficient_video">Эффективное видео (HEVC)</string>
-    <string name="enable_the_car_s_bluetooth_and_pair_your_iphone_first">Сначала включите Bluetooth автомобиля и свяжите iPhone.</string>
+    <string name="enable_the_car_s_bluetooth_and_pair_your_iphone_first">Сначала включите Bluetooth на скутере и создайте пару с iPhone.</string>
     <string name="error">Ошибка</string>
     <string name="exit_application">ВЫЙТИ ИЗ ПРИЛОЖЕНИЯ</string>
     <string name="finish_setup_save_your_hotspot_details_to_use_this_mode">Завершить настройку · Сохраните данные точки доступа, чтобы использовать этот режим.</string>
@@ -279,7 +279,7 @@
     <string name="nearby_devices_connects_your_iphone_microphone_enables_sir">«Рядом находящиеся устройства» связывают iPhone. Микрофон нужен для Siri и звонков. Старые версии Android также требуют местоположение для беспроводной настройки. Режим USB может запросить локальное VPN-подключение.</string>
     <string name="nothing_is_sent_automatically_protocol_payloads_and_creden">Ничего не отправляется автоматически. Данные протокола и учётные данные исключены.</string>
     <string name="oem_label">Метка OEM</string>
-    <string name="on_your_iphone_open_settings_bluetooth_and_pair_with_the_c">На iPhone откройте Настройки → Bluetooth и свяжитесь с автомобилем. Затем вернитесь в OpenPlay и выберите «Подключить телефон».</string>
+    <string name="on_your_iphone_open_settings_bluetooth_and_pair_with_the_c">На iPhone откройте «Настройки» → Bluetooth и создайте пару со скутером. Затем вернитесь в OpenPlay и выберите «Подключить телефон».</string>
     <string name="one_time_setup_on_this_car">Разовая настройка для этого автомобиля</string>
     <string name="open">Открыть</string>
     <string name="open_after_the_car_starts">Открывать после запуска автомобиля</string>
@@ -1053,4 +1053,10 @@
     <string name="connection_help_bluetooth_unusable">Этот скутер не может передавать данные Bluetooth на iPhone, поэтому беспроводной CarPlay здесь работать не может.</string>
     <string name="carplay_at_home_in_your_car">CarPlay на вашем скутере.</string>
     <string name="an_independent_carplay_receiver_for_android_head_units_wir">CarPlay для скутера с OpenDash. iPhone подключается к скутеру по Wi-Fi без джейлбрейка, Mac, адаптера и входа в аккаунт.\n\nOpenPlay использует собственный идентификатор аксессуара и не является продуктом, сертифицированным Apple.</string>
+    <string name="settings_about_summary">Версия %1$s · Лицензии</string>
+    <string name="settings_hotspot_fallback_description">CarPlay подключается через Wi-Fi Direct. Если на вашем скутере подключиться не удаётся, используйте точку доступа самого скутера.</string>
+    <string name="settings_scooter_hotspot">Точка доступа скутера</string>
+    <string name="not_connected_pair_iphone">Один раз создайте пару iPhone со скутером по Bluetooth. После этого CarPlay будет открываться сам.</string>
+    <string name="not_connected_no_picture">iPhone подключился, но не передаёт изображение. Перезапустите CarPlay на iPhone и попробуйте снова.</string>
+    <string name="not_connected_keep_iphone_ready">Держите iPhone разблокированным и рядом, с включёнными Wi-Fi и Bluetooth, и попробуйте снова.</string>
 </resources>

@@ -18,9 +18,9 @@
     <string name="wifi_direct_channel_description">Tự động sẽ chọn kênh cho bạn. Các kênh thủ công tùy thuộc vào những gì xe của bạn hỗ trợ. Thay đổi áp dụng cho lần kết nối Wi-Fi Direct tiếp theo.</string>
     <string name="settings_wifi_direct_auto_band">Tự động · %1$s</string>
     <string name="settings_wifi_direct_band_note">Tự động · 5 GHz và Tự động · 2.4 GHz giữ Wi-Fi Direct ở băng tần đó và để xe chọn kênh. Nếu xe không dùng được băng tần đó, kết nối sẽ dừng kèm thông báo thay vì chuyển băng tần.</string>
-    <string name="hotspot_hint_manual">Điểm phát sóng tích hợp của xe · Giữ điểm phát sóng của xe, Bluetooth và Wi-Fi của iPhone luôn bật.</string>
+    <string name="hotspot_hint_manual">Điểm phát sóng của xe · Giữ điểm phát sóng của xe, Bluetooth và Wi-Fi của iPhone luôn bật.</string>
     <string name="hotspot_hint_local">Mở Thiết lập kết nối để lưu thông tin điểm phát sóng tích hợp của xe.</string>
-    <string name="hotspot_hint_p2p">Wi-Fi Direct · Giữ công tắc Wi-Fi của xe, Bluetooth và Wi-Fi của iPhone luôn bật.</string>
+    <string name="hotspot_hint_p2p">Wi-Fi Direct · Giữ Wi-Fi của xe, Bluetooth và Wi-Fi của iPhone luôn bật.</string>
     <string name="cluster_size_standard">Tiêu chuẩn · sắc nét nhất</string>
     <string name="cluster_size_larger">Lớn hơn · mặc định</string>
     <string name="cluster_size_largest">Lớn nhất</string>
@@ -30,8 +30,8 @@
     <string name="marker_up">Lên</string>
     <string name="marker_down">Xuống</string>
     <string name="marker_centre_default">Giữa · mặc định</string>
-    <string name="hotspot_mode_manual_desc">Dùng điểm phát sóng của xe để CarPlay không dây mượt nhất. Bạn không cần tự kết nối với nó trên iPhone; OpenPlay gửi thông tin điểm phát sóng qua Bluetooth. Chọn 5 GHz trong cài đặt xe nếu có.</string>
-    <string name="hotspot_mode_p2p_desc">Dành cho xe không có điểm phát sóng. Cần bật công tắc Wi-Fi của xe. Trong lúc xe dò tìm mạng Wi-Fi, âm thanh và hình ảnh có thể bị giật vài giây một lần.</string>
+    <string name="hotspot_mode_manual_desc">Bật điểm phát sóng của xe và lưu tên cùng mật khẩu tại đây. Bạn không cần kết nối trên iPhone: OpenPlay gửi thông tin qua Bluetooth.</string>
+    <string name="hotspot_mode_p2p_desc">Xe tay ga tự tạo mạng Wi-Fi cho CarPlay, không cần nhập gì. Hãy giữ Wi-Fi của xe luôn bật.</string>
     <string name="hotspot_details_off">Điểm phát sóng đang tắt · Hãy bật nó trong cài đặt xe.</string>
     <string name="hotspot_details_saved">Đã lưu thông tin · Kiểm tra điểm phát sóng của xe đã bật trước khi kết nối.</string>
     <string name="permission_enabled_ready">Đã cấp quyền · sẵn sàng sử dụng</string>
@@ -146,7 +146,7 @@
     <string name="bluetooth_settings">Cài đặt Bluetooth</string>
     <string name="byd_navigation">Dẫn đường BYD</string>
     <string name="cancel">Hủy</string>
-    <string name="car_home">Màn hình chính của xe</string>
+    <string name="car_home">Bảng đồng hồ</string>
     <string name="car_hotspot_details">Thông tin điểm phát sóng của xe</string>
     <string name="car_hotspot_is_off">Điểm phát sóng của xe đang tắt</string>
     <string name="car_marker_horizontal">Biểu tượng xe · ngang</string>
@@ -380,7 +380,7 @@
     <string name="set_up_once_your_details_stay_saved_for_the_next_drive_cha">Chỉ cần thiết lập một lần. Thông tin của bạn được lưu cho chuyến đi tiếp theo. Thay đổi áp dụng cho lần kết nối tiếp theo.</string>
     <string name="settings">Cài đặt</string>
     <string name="settings_overview">Tổng quan</string>
-    <string name="settings_overview_subtitle">Những thiết lập cần thiết cho chuyến đi thoải mái, ổn định.</string>
+    <string name="settings_overview_subtitle">Những gì bạn có thể muốn thay đổi. Mọi thứ khác nằm trong Nâng cao.</string>
     <string name="settings_your_setup">Thiết lập của bạn</string>
     <string name="settings_quick_settings">Cài đặt nhanh</string>
     <string name="settings_display">Hiển thị</string>
@@ -389,9 +389,9 @@
     <string name="settings_advanced">Nâng cao</string>
     <string name="settings_more">Thêm</string>
     <string name="settings_swipe_advanced">Nâng cao (thử nghiệm)</string>
-    <string name="settings_advanced_subtitle">Các điều khiển thử nghiệm và dành riêng cho từng xe, cho người dùng có kinh nghiệm</string>
+    <string name="settings_advanced_subtitle">Kết nối dự phòng, hình ảnh, âm thanh và các cài đặt khác mà hầu hết người lái không cần</string>
     <string name="settings_advanced_caution_title">Thay đổi cẩn thận</string>
-    <string name="settings_advanced_caution_description">Các tính năng này có thể phụ thuộc vào firmware của xe, quyền truy cập ADB hoặc hành vi thử nghiệm của CarPlay. Các cài đặt hằng ngày được sắp xếp trong các danh mục ở trên.</string>
+    <string name="settings_advanced_caution_description">Thay đổi ở đây có thể khiến CarPlay không kết nối hoặc không chạy tốt. Nếu vậy, hãy đổi lại.</string>
     <string name="settings_search">Tìm kiếm</string>
     <string name="settings_search_hint">Tìm kiếm cài đặt</string>
     <string name="settings_search_empty">Không có cài đặt nào khớp. Hãy thử từ khác.</string>
@@ -1152,4 +1152,10 @@
     <string name="connection_help_bluetooth_unusable">Xe tay ga này không thể gửi dữ liệu Bluetooth đến iPhone, nên CarPlay không dây không thể hoạt động ở đây.</string>
     <string name="carplay_at_home_in_your_car">CarPlay trên xe tay ga của bạn.</string>
     <string name="an_independent_carplay_receiver_for_android_head_units_wir">CarPlay cho xe tay ga OpenDash của bạn. iPhone kết nối với xe qua Wi-Fi, không cần jailbreak, máy Mac, bộ chuyển đổi hay đăng nhập.\n\nOpenPlay dùng danh tính phụ kiện riêng và không phải sản phẩm được Apple chứng nhận.</string>
+    <string name="settings_about_summary">Phiên bản %1$s · Giấy phép</string>
+    <string name="settings_hotspot_fallback_description">CarPlay kết nối qua Wi-Fi Direct. Nếu không kết nối được trên xe tay ga của bạn, hãy dùng điểm phát sóng của chính xe.</string>
+    <string name="settings_scooter_hotspot">Điểm phát sóng của xe</string>
+    <string name="not_connected_pair_iphone">Ghép nối iPhone với xe tay ga qua Bluetooth một lần. Sau đó CarPlay sẽ tự mở.</string>
+    <string name="not_connected_no_picture">iPhone đã kết nối nhưng không gửi hình ảnh. Hãy khởi động lại CarPlay trên iPhone rồi thử lại.</string>
+    <string name="not_connected_keep_iphone_ready">Giữ iPhone ở gần và đã mở khóa, bật Wi-Fi và Bluetooth, rồi thử lại.</string>
 </resources>

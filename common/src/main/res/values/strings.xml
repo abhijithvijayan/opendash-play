@@ -17,9 +17,9 @@
     <string name="wifi_direct_channel_description">Auto chooses a channel for you. Manual channels depend on what your car supports. Changes apply to the next Wi-Fi Direct connection.</string>
     <string name="settings_wifi_direct_auto_band">Auto · %1$s</string>
     <string name="settings_wifi_direct_band_note">Auto · 5 GHz and Auto · 2.4 GHz keep Wi-Fi Direct in that band and let the car choose the channel. If the car cannot use that band, the connection stops with a message instead of switching band.</string>
-    <string name="hotspot_hint_manual">Built-in car hotspot · Keep the car hotspot, Bluetooth and your iPhone’s Wi-Fi on.</string>
+    <string name="hotspot_hint_manual">Scooter hotspot · Keep the scooter’s hotspot, Bluetooth and your iPhone’s Wi-Fi on.</string>
     <string name="hotspot_hint_local">Open Connection setup to save your built-in car hotspot details.</string>
-    <string name="hotspot_hint_p2p">Wi-Fi Direct · Keep the car’s Wi-Fi switch, Bluetooth and your iPhone’s Wi-Fi on.</string>
+    <string name="hotspot_hint_p2p">Wi-Fi Direct · Keep the scooter’s Wi-Fi switch, Bluetooth and your iPhone’s Wi-Fi on.</string>
     <string name="cluster_size_standard">Standard · sharpest</string>
     <string name="cluster_size_larger">Larger · default</string>
     <string name="cluster_size_largest">Largest</string>
@@ -29,8 +29,8 @@
     <string name="marker_up">Up</string>
     <string name="marker_down">Down</string>
     <string name="marker_centre_default">Centre · default</string>
-    <string name="hotspot_mode_manual_desc">Use the car’s hotspot for the smoothest wireless CarPlay. You do not need to join it manually on your iPhone; OpenPlay sends the hotspot details over Bluetooth. Select 5 GHz in car settings if available.</string>
-    <string name="hotspot_mode_p2p_desc">For cars without a hotspot. Requires the car’s Wi-Fi switch on. While the car searches for Wi-Fi networks, sound and picture may stutter every few seconds.</string>
+    <string name="hotspot_mode_manual_desc">Turn on the scooter’s hotspot and save its name and password here. You do not join it on your iPhone: OpenPlay sends the details over Bluetooth.</string>
+    <string name="hotspot_mode_p2p_desc">The scooter makes its own Wi-Fi network for CarPlay, with nothing to type. Keep the scooter’s Wi-Fi switch on.</string>
     <string name="hotspot_details_off">Hotspot is off · Turn it on in car settings.</string>
     <string name="hotspot_details_saved">Details saved · Check that the car hotspot is on before connecting.</string>
     <string name="permission_enabled_ready">Permission enabled · ready to use</string>
@@ -146,7 +146,7 @@
     <string name="bluetooth_settings">Bluetooth settings</string>
     <string name="byd_navigation">BYD navigation</string>
     <string name="cancel">Cancel</string>
-    <string name="car_home">Car home</string>
+    <string name="car_home">Dashboard</string>
     <string name="car_hotspot_details">Car hotspot details</string>
     <string name="car_hotspot_is_off">Car hotspot is off</string>
     <string name="car_marker_horizontal">Car marker · horizontal</string>
@@ -222,7 +222,7 @@
     <string name="safe_area_disabled_rect_fill_summary">Safe area: off (square corners, full screen)</string>
     <string name="driving_side">Driving side</string>
     <string name="efficient_video">Efficient video (HEVC)</string>
-    <string name="enable_the_car_s_bluetooth_and_pair_your_iphone_first">Enable the car’s Bluetooth and pair your iPhone first.</string>
+    <string name="enable_the_car_s_bluetooth_and_pair_your_iphone_first">Turn on the scooter’s Bluetooth and pair your iPhone first.</string>
     <string name="error">Error</string>
     <string name="exit_application">EXIT APPLICATION</string>
     <string name="finish_setup_save_your_hotspot_details_to_use_this_mode">Finish setup · Save your hotspot details to use this mode.</string>
@@ -286,7 +286,7 @@
     <string name="nearby_devices_connects_your_iphone_microphone_enables_sir">Nearby devices connects your iPhone. Microphone enables Siri and calls. Older Android versions also require Location for wireless setup. USB mode may ask for a local VPN connection.</string>
     <string name="nothing_is_sent_automatically_protocol_payloads_and_creden">Nothing is sent automatically. Protocol payloads and credentials are excluded.</string>
     <string name="oem_label">OEM label</string>
-    <string name="on_your_iphone_open_settings_bluetooth_and_pair_with_the_c">On your iPhone, open Settings → Bluetooth and pair with the car. Then return to OpenPlay and choose Connect phone.</string>
+    <string name="on_your_iphone_open_settings_bluetooth_and_pair_with_the_c">On your iPhone, open Settings → Bluetooth and pair with the scooter. Then come back to OpenPlay and choose Connect phone.</string>
     <string name="one_time_setup_on_this_car">One-time setup on this car</string>
     <string name="open">Open</string>
     <string name="open_after_the_car_starts">Open after the car starts</string>
@@ -381,7 +381,7 @@
     <string name="set_up_once_your_details_stay_saved_for_the_next_drive_cha">Set up once. Your details stay saved for the next drive. Changes apply to your next connection.</string>
     <string name="settings">Settings</string>
     <string name="settings_overview">Overview</string>
-    <string name="settings_overview_subtitle">The essentials for a comfortable, reliable drive.</string>
+    <string name="settings_overview_subtitle">What you may want to change. Everything else is under Advanced.</string>
     <string name="settings_your_setup">Your setup</string>
     <string name="settings_quick_settings">Quick settings</string>
     <string name="settings_display">Display</string>
@@ -390,9 +390,9 @@
     <string name="settings_advanced">Advanced</string>
     <string name="settings_more">More</string>
     <string name="settings_swipe_advanced">Advanced (experimental)</string>
-    <string name="settings_advanced_subtitle">Experimental and vehicle-specific controls for experienced users</string>
+    <string name="settings_advanced_subtitle">Connection fallback, picture, sound and other settings most riders never need</string>
     <string name="settings_advanced_caution_title">Change with care</string>
-    <string name="settings_advanced_caution_description">These features can depend on vehicle firmware, ADB access, or experimental CarPlay behavior. Everyday settings are organized in the categories above.</string>
+    <string name="settings_advanced_caution_description">A change here can stop CarPlay from connecting or playing well. If that happens, change it back.</string>
     <string name="settings_search">Search</string>
     <string name="settings_search_hint">Search settings</string>
     <string name="settings_search_empty">No setting matches. Try another word.</string>
@@ -1152,4 +1152,10 @@
     <string name="settings_cluster_song_worker_hint">Keeps one writer running over ADB instead of starting one for each update, and takes the music source ID from the car’s own software. Try it if the music card does not update; leave it off if it already works. Applies at once.</string>
     <string name="settings_ambient_short_beats">Keep short beats</string>
     <string name="settings_ambient_short_beats_description">A beat that falls between two lamp updates still reaches the lamps. The lamps may pulse more often. Changes apply after saving.</string>
+    <string name="settings_about_summary">Version %1$s · Licences</string>
+    <string name="settings_hotspot_fallback_description">CarPlay connects over Wi-Fi Direct. If it does not connect on your scooter, use the scooter’s own hotspot instead.</string>
+    <string name="settings_scooter_hotspot">Scooter hotspot</string>
+    <string name="not_connected_pair_iphone">Pair your iPhone with the scooter in Bluetooth once. CarPlay then opens by itself.</string>
+    <string name="not_connected_no_picture">Your iPhone connected but sent no picture. Restart CarPlay on your iPhone, then try again.</string>
+    <string name="not_connected_keep_iphone_ready">Keep your iPhone unlocked and nearby, with Wi-Fi and Bluetooth on, then try again.</string>
 </resources>

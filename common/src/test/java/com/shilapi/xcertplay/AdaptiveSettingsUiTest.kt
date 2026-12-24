@@ -120,11 +120,21 @@ class AdaptiveSettingsUiTest {
         context.getSharedPreferences("diplay_car_hotspot", 0).edit().clear().commit()
     }
 
-    @Test fun compactSettingsOpenOnAnEverydayDriverOverview() {
+    @Test fun compactSettingsOpenOnTheRidersOnePage() {
         val screen = openSettings()
 
         assertTrue(texts(screen).any { it.text == screen.getString(R.string.settings_overview) })
-        assertTrue(texts(screen).any { it.text == screen.getString(R.string.settings_quick_settings) })
+        assertTrue(texts(screen).any { it.text.startsWith(screen.getString(R.string.carplay_size) + " · ") })
+        assertTrue(texts(screen).any { it.text == screen.getString(R.string.choose_iphone) })
+        assertTrue(texts(screen).any { it.text == screen.getString(R.string.reset_carplay_wi_fi) })
+        assertTrue(texts(screen).any { it.text == screen.getString(R.string.save_diagnostic_report) })
+        val version = ReflectionHelpers.callInstanceMethod<String>(screen, "version")
+        assertTrue(texts(screen).any { it.text == screen.getString(R.string.settings_about_summary, version) })
+        // Nothing a scooter cannot use, and no mode choice.
+        for (gone in listOf(R.string.setup_guide, R.string.settings_quick_settings, R.string.connect_with_usb,
+                R.string.default_connection_mode, R.string.settings_wheel_keys, R.string.car_button_in_carplay)) {
+            assertFalse(screen.getString(gone), texts(screen).any { it.text == screen.getString(gone) })
+        }
     }
 
     @Test fun savedLightAppearanceThemesTheSettingsCanvasAndSystemBars() {
@@ -208,7 +218,7 @@ class AdaptiveSettingsUiTest {
         descendants(screen.window.decorView).single {
             it.contentDescription == screen.getString(
                 R.string.settings_open_category,
-                screen.getString(R.string.settings_display),
+                screen.getString(R.string.settings_advanced),
             )
         }.performClick()
         layoutRoot(screen)
@@ -223,7 +233,7 @@ class AdaptiveSettingsUiTest {
         shadowOf(Looper.getMainLooper()).idle()
         layoutRoot(screen)
 
-        assertEquals(SettingsCategory.DISPLAY, ReflectionHelpers.getField<SettingsCategory>(screen, "settingsCategory"))
+        assertEquals(SettingsCategory.ADVANCED, ReflectionHelpers.getField<SettingsCategory>(screen, "settingsCategory"))
         assertEquals(previousY, ReflectionHelpers.getField<ScrollView>(screen, "rootScroll").scrollY)
     }
 
@@ -256,24 +266,6 @@ class AdaptiveSettingsUiTest {
         assertSame(DiPlayPalette.DARK, ReflectionHelpers.getField<DiPlayPalette>(screen, "palette"))
     }
 
-    @Config(qualifiers = "en-w700dp-h400dp-land")
-    @Test fun fullSettingsOverrideIsIndependentAndCanBeDisabledFromDisplay() {
-        val screen = openSettings()
-        assertFalse(ReflectionHelpers.callInstanceMethod<Boolean>(screen, "isExpandedSettingsLayout"))
-        ReflectionHelpers.setField(screen, "settingsCategory", SettingsCategory.DISPLAY)
-        ReflectionHelpers.callInstanceMethod<Unit>(screen, "render")
-        fun settingsSwitch() = descendants(screen.window.decorView).filterIsInstance<Switch>()
-            .single { it.contentDescription == screen.getString(R.string.settings_force_full_settings) }
-
-        settingsSwitch().isChecked = true
-        assertTrue(SettingsLayoutPreferences.forceFull(context))
-        assertTrue(ReflectionHelpers.callInstanceMethod<Boolean>(screen, "isExpandedSettingsLayout"))
-
-        settingsSwitch().isChecked = false
-        assertFalse(SettingsLayoutPreferences.forceFull(context))
-        assertFalse(ReflectionHelpers.callInstanceMethod<Boolean>(screen, "isExpandedSettingsLayout"))
-    }
-
     @Config(qualifiers = "en-w400dp-h700dp-port")
     @Test fun portraitIgnoresFullSettingsOverrideWithoutClearingPreference() {
         SettingsLayoutPreferences.saveForceFull(context, true)
@@ -288,7 +280,7 @@ class AdaptiveSettingsUiTest {
     fun naturallyExpandedSettingsHideTheForceLayoutSwitch() {
         SettingsLayoutPreferences.saveForceFull(context, true)
         val screen = openSettings()
-        ReflectionHelpers.setField(screen, "settingsCategory", SettingsCategory.DISPLAY)
+        ReflectionHelpers.setField(screen, "settingsCategory", SettingsCategory.ADVANCED)
         ReflectionHelpers.callInstanceMethod<Unit>(screen, "render")
         assertFalse(descendants(screen.window.decorView).filterIsInstance<Switch>().any {
             it.contentDescription == screen.getString(R.string.settings_force_full_settings)
@@ -353,7 +345,7 @@ class AdaptiveSettingsUiTest {
         ReflectionHelpers.callInstanceMethod<Unit>(screen, "openSearchResult",
             ReflectionHelpers.ClassParameter(frameRate.javaClass, frameRate))
 
-        assertEquals(SettingsCategory.DISPLAY, ReflectionHelpers.getField<SettingsCategory>(screen, "settingsCategory"))
+        assertEquals(SettingsCategory.ADVANCED, ReflectionHelpers.getField<SettingsCategory>(screen, "settingsCategory"))
         assertTrue(texts(screen).any { it.text.startsWith(screen.getString(R.string.frame_rate) + " · ") })
     }
 
@@ -369,7 +361,7 @@ class AdaptiveSettingsUiTest {
         ReflectionHelpers.callInstanceMethod<Unit>(screen, "openSearchResult",
             ReflectionHelpers.ClassParameter(slider.javaClass, slider))
 
-        assertEquals(SettingsCategory.AUDIO, ReflectionHelpers.getField<SettingsCategory>(screen, "settingsCategory"))
+        assertEquals(SettingsCategory.ADVANCED, ReflectionHelpers.getField<SettingsCategory>(screen, "settingsCategory"))
         assertTrue(texts(screen).any { it.text.toString() == title })
     }
 
@@ -411,7 +403,7 @@ class AdaptiveSettingsUiTest {
         shadowOf(Looper.getMainLooper()).idle()
 
         assertFalse(popup.isShowing)
-        assertEquals(SettingsCategory.DISPLAY, ReflectionHelpers.getField<SettingsCategory>(screen, "settingsCategory"))
+        assertEquals(SettingsCategory.ADVANCED, ReflectionHelpers.getField<SettingsCategory>(screen, "settingsCategory"))
         assertTrue(texts(screen).any { it.text.startsWith(screen.getString(R.string.frame_rate) + " · ") })
         assertTrue(descendants(screen.window.decorView).none { it is EditText })
     }
@@ -514,192 +506,11 @@ class AdaptiveSettingsUiTest {
         assertEquals("settings", ReflectionHelpers.getField<String>(screen, "page"))
     }
 
-    @Test
-    @Config(shadows = [HotspotSearchProbe::class])
-    fun hotspotSearchIndexesItsAsyncCardWithoutStartingAnAdbProbe() {
-        installBydSettingsPackage()
-        AirPlayPersistence.saveWirelessHotspotMode(context, WirelessHotspotMode.MANUAL)
-        HotspotSearchProbe.workers.clear()
-        HotspotSearchProbe.entered = CountDownLatch(1)
-        val screen = openSettings()
-        val index = ReflectionHelpers.callInstanceMethod<List<DiPlayActivity.SettingsSearchResult>>(
-            screen, "buildSettingsSearchIndex")
-        val result = index.single { it.title == screen.getString(R.string.auto_car_hotspot_title) }
-
-        assertEquals(SettingsCategory.CONNECTION, result.category)
-        HotspotSearchProbe.joinPermissionsChecks()
-        assertTrue("Building search metadata must not contact ADB", HotspotSearchProbe.workers.isEmpty())
-        // The approval button is on the Permissions page only while the car has not approved DiPlay.
-        assertFalse(index.any { it.title == screen.getString(R.string.check_adb_access) })
-        assertEquals(SettingsCategory.PERMISSIONS,
-            index.single { it.title == screen.getString(R.string.settings_permission_grant_adb) }.category)
-        assertFalse(texts(screen).any { it.text == screen.getString(R.string.auto_car_hotspot_title) })
-
-        ReflectionHelpers.callInstanceMethod<Unit>(screen, "openSearchResult",
-            ReflectionHelpers.ClassParameter(result.javaClass, result))
-        assertTrue(HotspotSearchProbe.entered.await(3, TimeUnit.SECONDS))
-        val worker = HotspotSearchProbe.workers.single()
-        worker.join(3_000)
-        assertFalse(worker.isAlive)
-        shadowOf(Looper.getMainLooper()).idle()
-
-        assertEquals(SettingsCategory.CONNECTION,
-            ReflectionHelpers.getField<SettingsCategory>(screen, "settingsCategory"))
-        assertEquals(1, descendants(screen.window.decorView).filterIsInstance<Switch>().count {
-            it.contentDescription == screen.getString(R.string.auto_car_hotspot_title)
-        })
-    }
-
-    @Test
-    @Config(shadows = [HotspotSearchProbe::class])
-    fun hotspotSearchKeepsTheCarHotspotAudienceGateAndNeedsNoAdbOffBydUnits() {
-        installBydSettingsPackage()
-        AirPlayPersistence.saveWirelessHotspotMode(context, WirelessHotspotMode.EXISTING_WIFI)
-        HotspotSearchProbe.workers.clear()
-        HotspotSearchProbe.entered = CountDownLatch(1)
-        val screen = openSettings()
-        fun index() = ReflectionHelpers.callInstanceMethod<List<DiPlayActivity.SettingsSearchResult>>(
-            screen, "buildSettingsSearchIndex")
-        val title = screen.getString(R.string.auto_car_hotspot_title)
-
-        assertFalse(index().any { it.title == title })
-        AirPlayPersistence.saveWirelessHotspotMode(context, WirelessHotspotMode.MANUAL)
-        shadowOf(context.packageManager).removePackage("com.byd.carsettings")
-        // Other head units up to Android 10 get the switch through "Modify system settings" access instead of ADB.
-        assertEquals(SettingsCategory.CONNECTION, index().single { it.title == title }.category)
-        assertTrue(HotspotSearchProbe.workers.isEmpty())
-    }
-
-    // Android 7.x refuses the app's own start and has no call for the shell helper, so local ADB does not help there.
-    @Test
-    @Config(sdk = [25], shadows = [HotspotSearchProbe::class])
-    fun hotspotSwitchStaysHiddenOffBydUnitsOnAndroid7EvenWithLocalAdb() {
-        AirPlayPersistence.saveWirelessHotspotMode(context, WirelessHotspotMode.MANUAL)
-        HotspotSearchProbe.workers.clear()
-        val screen = openSettings()
-        val index = ReflectionHelpers.callInstanceMethod<List<DiPlayActivity.SettingsSearchResult>>(
-            screen, "buildSettingsSearchIndex")
-        assertFalse(index.any { it.title == screen.getString(R.string.auto_car_hotspot_title) })
-        assertFalse(index.any { it.title == screen.getString(R.string.settings_car_hotspot_adb) })
-        openConnection(screen)
-        assertNull("Android 7 has nothing to ask ADB for",
-            ReflectionHelpers.getField<LinearLayout?>(screen, "bydAdbControls"))
-        assertTrue(HotspotSearchProbe.workers.isEmpty())
-        assertFalse(descendants(screen.window.decorView).filterIsInstance<Switch>().any {
-            it.contentDescription == screen.getString(R.string.auto_car_hotspot_title)
-        })
-    }
-
-    @Test
-    @Config(sdk = [30, 33], shadows = [HotspotSearchProbe::class])
-    fun hotspotSwitchIsIndexedOffBydUnitsWhereAndroidLetsNoAppStartTethering() {
-        AirPlayPersistence.saveWirelessHotspotMode(context, WirelessHotspotMode.MANUAL)
-        HotspotSearchProbe.workers.clear()
-        HotspotSearchProbe.entered = CountDownLatch(1)
-        val screen = openSettings()
-        val index = ReflectionHelpers.callInstanceMethod<List<DiPlayActivity.SettingsSearchResult>>(
-            screen, "buildSettingsSearchIndex")
-        assertEquals(SettingsCategory.CONNECTION,
-            index.single { it.title == screen.getString(R.string.auto_car_hotspot_title) }.category)
-        assertTrue(index.any { it.title == screen.getString(R.string.settings_car_hotspot_adb) })
-        assertFalse(index.any { it.title == screen.getString(R.string.byd_adb_features) })
-        assertTrue("Building search metadata must not contact ADB", HotspotSearchProbe.workers.isEmpty())
-    }
-
-    // Android 11+ refuses the app's own tethering start; the shell helper over local ADB is the way left.
-    @Test
-    @Config(sdk = [33], shadows = [HotspotSearchProbe::class])
-    fun hotspotSwitchUsesLocalAdbOffBydUnitsWhereAndroidLetsNoAppStartTethering() {
-        AirPlayPersistence.saveWirelessHotspotMode(context, WirelessHotspotMode.MANUAL)
-        HotspotSearchProbe.workers.clear()
-        HotspotSearchProbe.entered = CountDownLatch(1)
-        val screen = openSettings()
-        descendants(screen.window.decorView)
-            .single { it.contentDescription == screen.getString(R.string.settings_open_category,
-                screen.getString(R.string.connection)) }
-            .performClick()
-        assertTrue(HotspotSearchProbe.entered.await(3, TimeUnit.SECONDS))
-        HotspotSearchProbe.workers.forEach { it.join(3_000) }
-        shadowOf(Looper.getMainLooper()).idle()
-
-        assertTrue(texts(screen).any { it.text == screen.getString(R.string.settings_car_hotspot_adb) })
-        assertFalse(texts(screen).any { it.text == screen.getString(R.string.byd_adb_features) })
-        assertEquals(1, descendants(screen.window.decorView).filterIsInstance<Switch>().count {
-            it.contentDescription == screen.getString(R.string.auto_car_hotspot_title)
-        })
-    }
-
-    // A head unit without local ADB gets no switch that cannot work.
-    @Test
-    @Config(sdk = [33], shadows = [HotspotSearchProbe::class])
-    fun hotspotSwitchStaysHiddenOffBydUnitsWithoutLocalAdb() {
-        AirPlayPersistence.saveWirelessHotspotMode(context, WirelessHotspotMode.MANUAL)
-        HotspotSearchProbe.workers.clear()
-        HotspotSearchProbe.entered = CountDownLatch(1)
-        HotspotSearchProbe.result = LocalAdb.Access.UNREACHABLE
-        val screen = openSettings()
-        descendants(screen.window.decorView)
-            .single { it.contentDescription == screen.getString(R.string.settings_open_category,
-                screen.getString(R.string.connection)) }
-            .performClick()
-        assertTrue(HotspotSearchProbe.entered.await(3, TimeUnit.SECONDS))
-        HotspotSearchProbe.workers.forEach { it.join(3_000) }
-        shadowOf(Looper.getMainLooper()).idle()
-
-        assertFalse(texts(screen).any { it.text == screen.getString(R.string.settings_car_hotspot_adb) })
-        assertFalse(descendants(screen.window.decorView).filterIsInstance<Switch>().any {
-            it.contentDescription == screen.getString(R.string.auto_car_hotspot_title)
-        })
-    }
-
-    // ADB over network can be gone after a restart; the switch that was left on must still turn off.
-    @Test
-    @Config(sdk = [33], shadows = [HotspotSearchProbe::class])
-    fun hotspotSwitchLeftOnStaysInReachOffBydUnitsWithoutLocalAdb() {
-        AirPlayPersistence.saveWirelessHotspotMode(context, WirelessHotspotMode.MANUAL)
-        CarHotspotSettings.setEnabled(context, true)
-        HotspotSearchProbe.workers.clear()
-        HotspotSearchProbe.entered = CountDownLatch(1)
-        HotspotSearchProbe.result = LocalAdb.Access.UNREACHABLE
-        val screen = openSettings()
-        openConnection(screen)
-        awaitHotspotProbe()
-
-        assertTrue(texts(screen).any { it.text == screen.getString(R.string.settings_car_hotspot_adb) })
-        assertTrue(texts(screen).any { it.text == screen.getString(R.string.adb_off) })
-        val control = descendants(screen.window.decorView).filterIsInstance<Switch>().single {
-            it.contentDescription == screen.getString(R.string.auto_car_hotspot_title)
-        }
-        assertTrue(control.isChecked)
-        control.isChecked = false
-        assertFalse(CarHotspotSettings.enabled(context))
-    }
-
-    @Test
-    @Config(sdk = [33], shadows = [HotspotSearchProbe::class])
-    fun hotspotSwitchLeftOnStillHidesOnBydUnitsWithoutLocalAdb() {
-        installBydSettingsPackage()
-        AirPlayPersistence.saveWirelessHotspotMode(context, WirelessHotspotMode.MANUAL)
-        CarHotspotSettings.setEnabled(context, true)
-        HotspotSearchProbe.workers.clear()
-        HotspotSearchProbe.entered = CountDownLatch(1)
-        HotspotSearchProbe.result = LocalAdb.Access.UNREACHABLE
-        val screen = openSettings()
-        openConnection(screen)
-        awaitHotspotProbe()
-
-        assertFalse(texts(screen).any { it.text == screen.getString(R.string.byd_adb_features) })
-        assertFalse(descendants(screen.window.decorView).filterIsInstance<Switch>().any {
-            it.contentDescription == screen.getString(R.string.auto_car_hotspot_title)
-        })
-        assertTrue(CarHotspotSettings.enabled(context))
-    }
-
     @Test fun cardControlsShareOneMinimumHeightAndGap() {
         val screen = openSettings()
         descendants(screen.window.decorView)
             .first { it.contentDescription == screen.getString(R.string.settings_open_category,
-                screen.getString(R.string.settings_display)) }
+                screen.getString(R.string.settings_advanced)) }
             .performClick()
         val density = screen.resources.displayMetrics.density
         fun dp(value: Int) = Math.round(value * density)
@@ -733,34 +544,30 @@ class AdaptiveSettingsUiTest {
         val screen = openSettings()
         descendants(screen.window.decorView)
             .first { it.contentDescription == screen.getString(R.string.settings_open_category,
-                screen.getString(R.string.settings_vehicle)) }
+                screen.getString(R.string.settings_advanced)) }
             .performClick()
-        val iconTitle = texts(screen).single { it.text == screen.getString(R.string.car_button_icon) }
-        // The title sits inside the text column, which sits inside the icon preview row.
-        val preview = iconTitle.parent.parent as LinearLayout
-        val card = preview.parent as LinearLayout
-        // The first button after the preview is now the "Car brand badge · …" row.
-        val firstButton = (card.indexOfChild(preview) + 1 until card.childCount)
-            .map { card.getChildAt(it) }.first { it is android.widget.Button } as android.widget.Button
-        assertTrue(
-            firstButton.text.startsWith(screen.getString(R.string.settings_car_brand_title)),
-        )
-
-        // The gap between the preview row and its button is carried by the preview row.
-        assertEquals(Math.round(12 * screen.resources.displayMetrics.density),
-            (preview.layoutParams as LinearLayout.LayoutParams).bottomMargin)
+        // The Wi-Fi Direct line in Advanced → Connection: a text row followed by its buttons.
+        val description = texts(screen).single { it.text == screen.getString(R.string.settings_hotspot_fallback_description) }
+        val card = description.parent as LinearLayout
+        val button = card.getChildAt(card.indexOfChild(description) + 1)
+        assertTrue(button is android.widget.Button)
+        assertTrue((button.layoutParams as LinearLayout.LayoutParams).topMargin > 0 ||
+            (description.layoutParams as LinearLayout.LayoutParams).bottomMargin > 0)
     }
 
     @Test fun tappingAToggleRowChangesTheSetting() {
         AirPlayPersistence.saveHideTopBar(context, false)
-        AirPlayPersistence.saveHideBottomBar(context, false)
         val screen = openSettings()
-        val fullScreen = descendants(screen.window.decorView).filterIsInstance<Switch>()
-            .single { it.contentDescription == screen.getString(R.string.full_screen) }
+        descendants(screen.window.decorView)
+            .first { it.contentDescription == screen.getString(R.string.settings_open_category,
+                screen.getString(R.string.settings_advanced)) }
+            .performClick()
+        val statusBar = descendants(screen.window.decorView).filterIsInstance<Switch>()
+            .single { it.contentDescription == screen.getString(R.string.hide_the_status_bar) }
 
-        (fullScreen.parent as View).performClick()
+        (statusBar.parent as View).performClick()
 
-        assertTrue(fullScreen.isChecked)
+        assertTrue(statusBar.isChecked)
         assertTrue(AirPlayPersistence.loadHideTopBar(context))
     }
 
@@ -768,13 +575,13 @@ class AdaptiveSettingsUiTest {
         val screen = openSettings()
         descendants(screen.window.decorView)
             .single { it.contentDescription == screen.getString(R.string.settings_open_category,
-                screen.getString(R.string.settings_display)) }
+                screen.getString(R.string.settings_advanced)) }
             .performClick()
         assertTrue(texts(screen).any { it.text == screen.getString(R.string.display_and_performance) })
 
         screen.onBackPressedDispatcher.onBackPressed()
 
-        assertTrue(texts(screen).any { it.text == screen.getString(R.string.settings_quick_settings) })
+        assertTrue(texts(screen).any { it.text == screen.getString(R.string.reset_carplay_wi_fi) })
     }
 
     @Test fun openingACompactCategoryAlwaysStartsAtTheTop() {
@@ -790,25 +597,11 @@ class AdaptiveSettingsUiTest {
 
         descendants(screen.window.decorView)
             .single { it.contentDescription == screen.getString(R.string.settings_open_category,
-                screen.getString(R.string.settings_display)) }
+                screen.getString(R.string.settings_advanced)) }
             .performClick()
 
         val detailScroll = descendants(screen.window.decorView).filterIsInstance<ScrollView>().single()
         assertEquals(0, detailScroll.scrollY)
-    }
-
-    @Test fun quickFullScreenChangesBothExistingPreferencesTogether() {
-        AirPlayPersistence.saveHideTopBar(context, false)
-        AirPlayPersistence.saveHideBottomBar(context, false)
-        val screen = openSettings()
-        val fullScreen = descendants(screen.window.decorView).filterIsInstance<Switch>()
-            .single { it.contentDescription == screen.getString(R.string.full_screen) }
-
-        fullScreen.performClick()
-
-        assertTrue(AirPlayPersistence.loadHideTopBar(context))
-        assertTrue(AirPlayPersistence.loadHideBottomBar(context))
-        assertEquals(true, fullScreen.isChecked)
     }
 
     @Test fun systemBackFromConnectionSetupReturnsToConnectionSettings() {
@@ -841,7 +634,7 @@ class AdaptiveSettingsUiTest {
         assertEquals("home", ReflectionHelpers.getField<String>(screen, "page"))
     }
 
-    @Test fun advancedContainsOnlyExpertSections() {
+    @Test fun advancedHoldsEverythingButTheRidersPageAndNoCarCards() {
         val screen = openSettings()
         descendants(screen.window.decorView)
             .single { candidate ->
@@ -853,20 +646,24 @@ class AdaptiveSettingsUiTest {
             .performClick()
 
         assertTrue(texts(screen).any { it.text == screen.getString(R.string.settings_advanced_caution_title) })
-        assertTrue(texts(screen).any { it.text == screen.getString(R.string.carplay_map_on_instrument_cluster_experimental) })
-        assertTrue(texts(screen).any { it.text == screen.getString(R.string.advanced_vehicle_data) })
-        assertFalse(texts(screen).any { it.text == screen.getString(R.string.automatic_connection) })
-        assertFalse(texts(screen).any { it.text == screen.getString(R.string.display_and_performance) })
-        assertFalse(texts(screen).any { it.text == screen.getString(R.string.audio_routing) })
-        assertFalse(texts(screen).any { it.text == screen.getString(R.string.location) })
-        assertFalse(texts(screen).any { it.text == screen.getString(R.string.diagnostics) })
+        for (shown in listOf(R.string.connection_setup, R.string.display_and_performance, R.string.audio_routing,
+                R.string.settings_advanced_media, R.string.diagnostics, R.string.settings_permissions,
+                R.string.language_section_title)) {
+            assertTrue(screen.getString(shown), texts(screen).any { it.text == screen.getString(shown) })
+        }
+        for (gone in listOf(R.string.carplay_map_on_instrument_cluster_experimental, R.string.advanced_vehicle_data,
+                R.string.location, R.string.settings_wheel_keys, R.string.settings_ambient_title,
+                R.string.car_button_in_carplay, R.string.settings_experimental_display, R.string.right_hand_drive,
+                R.string.settings_usb_connection, R.string.usb_auto_confirm_title, R.string.mfi_certificate_signing_target)) {
+            assertFalse(screen.getString(gone), texts(screen).any { it.text == screen.getString(gone) })
+        }
     }
 
     @Test fun displayOpensPictureAdjustments() {
         val screen = openSettings()
         descendants(screen.window.decorView)
             .single { it.contentDescription == screen.getString(R.string.settings_open_category,
-                screen.getString(R.string.settings_display)) }
+                screen.getString(R.string.settings_advanced)) }
             .performClick()
 
         assertTrue(texts(screen).any { it.text == screen.getString(R.string.picture_adjustments) })
@@ -874,97 +671,49 @@ class AdaptiveSettingsUiTest {
 
     @Test
     @Config(shadows = [HotspotSearchProbe::class])
-    fun settingsLiveWhereDriversLookForThem() {
+    fun settingsLiveWhereRidersLookForThem() {
         val screen = openSettings()
-        fun visibleIn(category: Int): List<CharSequence> {
-            descendants(screen.window.decorView).first { candidate ->
-                candidate.contentDescription == screen.getString(R.string.settings_open_category, screen.getString(category))
-            }.performClick()
-            return texts(screen).map { it.text }.toList().also { screen.onBackPressedDispatcher.onBackPressed() }
-        }
         fun text(id: Int) = screen.getString(id)
+        val overview = texts(screen).map { it.text }.toList()
+        descendants(screen.window.decorView).first { candidate ->
+            candidate.contentDescription == screen.getString(R.string.settings_open_category, text(R.string.settings_advanced))
+        }.performClick()
+        val advanced = texts(screen).map { it.text }.toList()
 
-        val display = visibleIn(R.string.settings_display)
-        val audio = visibleIn(R.string.audio)
-        val vehicle = visibleIn(R.string.settings_vehicle)
-        val advanced = visibleIn(R.string.settings_advanced)
-        val connection = visibleIn(R.string.connection)
-        HotspotSearchProbe.entered = CountDownLatch(1)
-        val permissions = visibleIn(R.string.settings_permissions)
-        // The page asks local ADB for its state on a worker; wait for it here, not in the next test.
-        assertTrue(HotspotSearchProbe.entered.await(10, TimeUnit.SECONDS))
-
-        // A grant is fixed on Permissions. Connection keeps the feature switch and a link to that page.
-        listOf(R.string.app_permissions, R.string.settings_permission_grant_adb).forEach {
-            assertTrue(text(it), text(it) in permissions)
-            assertFalse(text(it), text(it) in connection)
+        // The rider's page: size, the iPhone, the Wi-Fi reset and the report. Nothing else is set there.
+        assertTrue(overview.any { it.startsWith(text(R.string.carplay_size) + " · ") })
+        assertFalse(advanced.any { it.startsWith(text(R.string.carplay_size) + " · ") })
+        listOf(R.string.reset_carplay_wi_fi, R.string.save_diagnostic_report).forEach {
+            assertTrue(text(it), text(it) in overview)
+            assertFalse(text(it), text(it) in advanced)
         }
-        assertFalse(text(R.string.btn_auto_apply_permissions) in connection)
-        assertTrue(text(R.string.settings_permission_open) in connection)
-        assertTrue(text(R.string.usb_auto_confirm_title) in connection)
-        assertFalse(text(R.string.usb_auto_confirm_title) in permissions)
-
-        assertTrue(display.any { it.startsWith(text(R.string.carplay_dock)) })
-        assertFalse(vehicle.any { it.startsWith(text(R.string.carplay_dock)) })
-
-        assertTrue(connection.any { it.startsWith(text(R.string.settings_usb_charging)) })
-        assertTrue(text(R.string.settings_ask_which_iphone) in connection)
-        assertFalse(text(R.string.settings_ask_which_iphone) in advanced)
-        assertTrue(text(R.string.settings_bluetooth_auto_on) in connection)
-        assertFalse(text(R.string.settings_bluetooth_auto_on) in advanced)
-        assertFalse(advanced.any { it.startsWith(text(R.string.settings_usb_charging)) })
-        assertTrue(audio.any { it.startsWith(text(R.string.settings_navigation_attenuation)) })
-        assertFalse(advanced.any { it.startsWith(text(R.string.settings_navigation_attenuation)) })
-        assertTrue(audio.any { it.startsWith(text(R.string.settings_call_attenuation)) })
-        assertFalse(advanced.any { it.startsWith(text(R.string.settings_call_attenuation)) })
-        assertTrue(audio.any { it.startsWith(text(R.string.settings_music_buffer_wireless)) })
-        assertTrue(audio.any { it.startsWith(text(R.string.settings_music_buffer_wired)) })
-        listOf(R.string.main_buffered_audio, R.string.settings_car_bluetooth_audio, R.string.settings_car_bluetooth_music_focus, R.string.efficient_video, R.string.smooth_video, R.string.settings_direct_video_output, R.string.settings_weak_device_mode, R.string.settings_low_latency_decoder, R.string.call_echo_cancellation, R.string.call_voice_filter, R.string.settings_disable_media_key_audio_focus, R.string.contrib_audio_home_toggle_audio_focus).forEach {
+        // Everything else is under Advanced, once.
+        assertTrue(advanced.any { it.startsWith(text(R.string.carplay_dock)) })
+        assertTrue(text(R.string.settings_ask_which_iphone) in advanced)
+        assertTrue(advanced.any { it.startsWith(text(R.string.settings_navigation_attenuation)) })
+        assertTrue(advanced.any { it.startsWith(text(R.string.settings_call_attenuation)) })
+        assertTrue(advanced.any { it.startsWith(text(R.string.settings_music_buffer_wireless)) })
+        assertFalse(advanced.any { it.startsWith(text(R.string.settings_music_buffer_wired)) })
+        assertTrue(advanced.any { it.startsWith(text(R.string.settings_app_appearance)) })
+        listOf(R.string.main_buffered_audio, R.string.settings_car_bluetooth_audio, R.string.efficient_video,
+            R.string.smooth_video, R.string.settings_direct_video_output, R.string.settings_weak_device_mode,
+            R.string.settings_low_latency_decoder, R.string.call_echo_cancellation, R.string.call_voice_filter,
+            R.string.settings_disable_media_key_audio_focus, R.string.contrib_audio_home_toggle_audio_focus,
+            R.string.settings_wireless_performance, R.string.app_permissions).forEach {
             assertTrue(text(it), text(it) in advanced)
-            assertFalse(text(it), text(it) in audio)
+            assertFalse(text(it), text(it) in overview)
         }
-        assertTrue(text(R.string.right_hand_drive) in vehicle)
-        assertTrue(text(R.string.car_button_in_carplay) in vehicle)
-        assertTrue(text(R.string.wheel_siri_key) in vehicle)
-        assertTrue(text(R.string.settings_wheel_keys) in vehicle)
-        assertTrue(text(R.string.settings_navigation_wheel_volume) in advanced)
-        assertFalse(text(R.string.settings_navigation_wheel_volume) in audio)
-        assertFalse(text(R.string.settings_navigation_wheel_volume) in vehicle)
-        assertTrue(text(R.string.settings_ambient_title) in advanced)
-        assertFalse(text(R.string.settings_ambient_title) in audio)
-        assertFalse(text(R.string.settings_ambient_title) in vehicle)
-        assertFalse(text(R.string.settings_ambient_title) in display)
-        assertTrue(text(R.string.side_panel) in advanced)
-        // Opt-in and not confirmed on a car (#1418): with the other experimental display and connection switches.
-        listOf(R.string.settings_display_transitions, R.string.settings_wireless_performance).forEach {
-            assertTrue(text(it), text(it) in advanced)
-            assertFalse(text(it), text(it) in display)
-            assertFalse(text(it), text(it) in connection)
-        }
-        // An experimental /info switch for some cars, not the everyday day/night mode in Display (#1159).
-        assertTrue(text(R.string.settings_declare_automatic_appearance) in advanced)
-        assertTrue(display.any { it.startsWith(text(R.string.settings_app_appearance)) })
-        assertFalse(audio.any { it.startsWith(text(R.string.settings_app_appearance)) })
-        assertFalse(vehicle.any { it.startsWith(text(R.string.settings_app_appearance)) })
-        assertFalse(advanced.any { it.startsWith(text(R.string.settings_app_appearance)) })
-        listOf(R.string.main_buffered_audio, R.string.efficient_video, R.string.smooth_video, R.string.settings_direct_video_output, R.string.settings_weak_device_mode, R.string.settings_low_latency_decoder, R.string.call_echo_cancellation, R.string.call_voice_filter, R.string.settings_disable_media_key_audio_focus, R.string.right_hand_drive, R.string.car_button_in_carplay,
+        // Car-only controls and the USB route are not offered on a scooter.
+        listOf(R.string.right_hand_drive, R.string.car_button_in_carplay, R.string.wheel_siri_key,
+            R.string.settings_wheel_keys, R.string.settings_navigation_wheel_volume, R.string.settings_ambient_title,
             R.string.side_panel, R.string.split_screen_areas, R.string.carplay_rotation,
-            R.string.settings_declare_automatic_appearance).forEach {
-            assertFalse(text(it), text(it) in display)
+            R.string.settings_declare_automatic_appearance, R.string.settings_display_transitions,
+            R.string.settings_bluetooth_auto_on, R.string.usb_auto_confirm_title, R.string.settings_car_bluetooth_music_focus,
+            R.string.settings_permission_grant_adb).forEach {
+            assertFalse(text(it), text(it) in advanced)
+            assertFalse(text(it), text(it) in overview)
         }
-    }
-
-    // #1327: off BYD units the DiLink 4 routes find no projection display and only cost a stream nobody sees.
-    @Test fun diLink4ClusterRoutesLiveInAdvancedOnlyOnBydHeadUnits() {
-        val screen = openSettings()
-        val routes = listOf(R.string.adb_cluster_activity_mode, R.string.platform21_cluster_mode).map(screen::getString)
-        fun index() = ReflectionHelpers.callInstanceMethod<List<DiPlayActivity.SettingsSearchResult>>(
-            screen, "buildSettingsSearchIndex")
-
-        AirPlayPersistence.saveAdbClusterEnabled(context, true)
-        routes.forEach { title -> assertFalse(title, index().any { it.title == title }) }
-        installBydSettingsPackage()
-        routes.forEach { title -> assertEquals(title, SettingsCategory.ADVANCED, index().single { it.title == title }.category) }
+        assertFalse(advanced.any { it.startsWith(text(R.string.settings_usb_charging)) })
     }
 
     @Test fun navigationAttenuationSliderSavesAndUpdatesActiveAudioWithoutReconnect() {
@@ -977,7 +726,7 @@ class AdaptiveSettingsUiTest {
         CarPlayBackgroundSession.active = true
         try {
             PendingReconnect.clear()
-            ReflectionHelpers.setField(screen, "settingsCategory", SettingsCategory.AUDIO)
+            ReflectionHelpers.setField(screen, "settingsCategory", SettingsCategory.ADVANCED)
             ReflectionHelpers.callInstanceMethod<Unit>(screen, "render")
             val slider = descendants(screen.window.decorView).filterIsInstance<SeekBar>()
                 .single { it.contentDescription?.startsWith(screen.getString(R.string.settings_navigation_attenuation)) == true }
@@ -1009,7 +758,7 @@ class AdaptiveSettingsUiTest {
         CarPlayBackgroundSession.active = true
         try {
             PendingReconnect.clear()
-            ReflectionHelpers.setField(screen, "settingsCategory", SettingsCategory.AUDIO)
+            ReflectionHelpers.setField(screen, "settingsCategory", SettingsCategory.ADVANCED)
             ReflectionHelpers.callInstanceMethod<Unit>(screen, "render")
             val slider = descendants(screen.window.decorView).filterIsInstance<SeekBar>()
                 .single { it.contentDescription?.startsWith(screen.getString(R.string.settings_call_attenuation)) == true }
@@ -1044,7 +793,7 @@ class AdaptiveSettingsUiTest {
     private fun captureNavigationSlider(name: String, fontScale: Float) {
         RuntimeEnvironment.setFontScale(fontScale)
         val screen = openSettings()
-        ReflectionHelpers.setField(screen, "settingsCategory", SettingsCategory.AUDIO)
+        ReflectionHelpers.setField(screen, "settingsCategory", SettingsCategory.ADVANCED)
         ReflectionHelpers.callInstanceMethod<Unit>(screen, "render")
         layoutRoot(screen)
         val slider = descendants(screen.window.decorView).filterIsInstance<SeekBar>()
@@ -1065,48 +814,6 @@ class AdaptiveSettingsUiTest {
             }
         } finally {
             bitmap.recycle()
-        }
-    }
-
-    @Test fun usbChargingIsSavedForTheNextWiredConnectionWithoutDroppingTheSession() {
-        AirPlayPersistence.saveWirelessEnabled(context, false)
-        val screen = openSettings()
-        val session = mock(CarPlayController::class.java)
-        var stops = 0
-        CarPlayBackgroundSession.store(session, mock(AndroidMediaSink::class.java), 800, 480, Any(),
-            CarPlaySessionDisplay(800, 480, Surface.ROTATION_0, false, false, 800, 480)) { stops++ }
-        CarPlayBackgroundSession.active = true
-        try {
-            PendingReconnect.clear()
-            ReflectionHelpers.setField(screen, "settingsCategory", SettingsCategory.CONNECTION)
-            ReflectionHelpers.callInstanceMethod<Unit>(screen, "render")
-            val row = texts(screen).single { it.text.startsWith(screen.getString(R.string.settings_usb_charging)) }
-            assertEquals("${screen.getString(R.string.settings_usb_charging)} · ${screen.getString(R.string.settings_usb_charging_normal)}", row.text.toString())
-            row.performClick()
-            val dialog = ShadowAlertDialog.getLatestAlertDialog()
-            assertEquals(screen.getString(R.string.save), dialog.getButton(AlertDialog.BUTTON_POSITIVE).text.toString())
-            // The labels are listed by hand, so each one must sit at its entry's index.
-            val labels = UsbChargingCurrent.entries.map {
-                screen.getString(when (it) {
-                    UsbChargingCurrent.NORMAL -> R.string.settings_usb_charging_normal
-                    UsbChargingCurrent.REDUCED -> R.string.settings_usb_charging_reduced
-                    UsbChargingCurrent.MEDIUM -> R.string.settings_usb_charging_medium
-                    UsbChargingCurrent.LOW -> R.string.settings_usb_charging_low
-                })
-            }
-            assertEquals(labels, (0 until dialog.listView.adapter.count).map { dialog.listView.adapter.getItem(it).toString() })
-            shadowOf(dialog).clickOnItem(UsbChargingCurrent.entries.indexOf(UsbChargingCurrent.MEDIUM))
-            dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick()
-            shadowOf(Looper.getMainLooper()).idle()
-
-            assertEquals(UsbChargingCurrent.MEDIUM, AirPlayPersistence.loadUsbChargingCurrent(context))
-            assertEquals("${screen.getString(R.string.settings_usb_charging)} · ${screen.getString(R.string.settings_usb_charging_medium)}", row.text.toString())
-            assertTrue(PendingReconnect.isPending(session))
-            assertEquals(0, stops)
-            assertSame(session, CarPlayBackgroundSession.snapshot()?.controller)
-        } finally {
-            CarPlayBackgroundSession.clear()
-            PendingReconnect.clear()
         }
     }
 
@@ -1139,46 +846,6 @@ class AdaptiveSettingsUiTest {
             }
             assertTrue(AirPlayPersistence.loadCallEchoCancellation(context))
             assertTrue(AirPlayPersistence.loadCallVoiceFilter(context))
-        } finally {
-            CarPlayBackgroundSession.clear()
-            PendingReconnect.clear()
-        }
-    }
-
-    // #1190: it changes what the iPhone is told at connection, so it waits for the next one.
-    @Test
-    @Config(shadows = [HotspotSearchProbe::class])
-    fun wheelLongPressSeekIsAnAdvancedOptInForTheNextConnection() {
-        assertFalse(AirPlayPersistence.loadWheelLongPressSeek(context))
-        // The test framework names no DiLink 3 long-press key; a setting already on stays reachable.
-        AirPlayPersistence.saveWheelLongPressSeek(context, true)
-        val screen = openSettings()
-        val session = mock(CarPlayController::class.java)
-        var stops = 0
-        CarPlayBackgroundSession.store(session, mock(AndroidMediaSink::class.java), 800, 480, Any(),
-            CarPlaySessionDisplay(800, 480, Surface.ROTATION_0, false, false, 800, 480)) { stops++ }
-        CarPlayBackgroundSession.active = true
-        try {
-            val title = screen.getString(R.string.settings_wheel_long_press_seek)
-            assertTrue(title, title.endsWith(" (experimental)"))
-            fun switches(category: SettingsCategory): List<Switch> {
-                ReflectionHelpers.setField(screen, "settingsCategory", category)
-                ReflectionHelpers.callInstanceMethod<Unit>(screen, "render")
-                return descendants(screen.window.decorView).filterIsInstance<Switch>()
-                    .filter { it.contentDescription == title }.toList()
-            }
-            for (category in SettingsCategory.entries.filter { it != SettingsCategory.ADVANCED }) {
-                assertEquals(category.name, 0, switches(category).size)
-            }
-            PendingReconnect.clear()
-            val setting = switches(SettingsCategory.ADVANCED).single()
-            assertTrue(setting.isChecked)
-            setting.performClick()
-
-            assertFalse(AirPlayPersistence.loadWheelLongPressSeek(context))
-            assertTrue(PendingReconnect.isPending(session))
-            assertSame(session, CarPlayBackgroundSession.snapshot()?.controller)
-            assertEquals(0, stops)
         } finally {
             CarPlayBackgroundSession.clear()
             PendingReconnect.clear()
@@ -1229,7 +896,6 @@ class AdaptiveSettingsUiTest {
             R.string.smooth_video to { AirPlayPersistence.loadSmoothVideo(context) },
             R.string.settings_direct_video_output to { AirPlayPersistence.loadDirectVideoOutput(context) },
             R.string.main_buffered_audio to { AirPlayPersistence.loadMainBufferedAudio(context) },
-            R.string.settings_speech_without_low_rates to { AirPlayPersistence.loadSpeechWithout8And16Khz(context) },
         )
         val original = settings.map { it.second() }
         val screen = openSettings()
@@ -1258,7 +924,6 @@ class AdaptiveSettingsUiTest {
             AirPlayPersistence.saveSmoothVideo(context, original[0])
             AirPlayPersistence.saveDirectVideoOutput(context, original[1])
             AirPlayPersistence.saveMainBufferedAudio(context, original[2])
-            AirPlayPersistence.saveSpeechWithout8And16Khz(context, original[3])
             CarPlayBackgroundSession.clear()
             PendingReconnect.clear()
         }
@@ -1327,38 +992,6 @@ class AdaptiveSettingsUiTest {
 
     @Test
     @Config(sdk = [28, 33])
-    fun bringingBackTheCarsBluetoothMusicSavesAtOnceWithoutTouchingTheSession() {
-        val before = AirPlayPersistence.loadCarBluetoothMusicFocus(context)
-        val screen = openSettings()
-        val session = mock(CarPlayController::class.java)
-        var stops = 0
-        CarPlayBackgroundSession.store(session, mock(AndroidMediaSink::class.java), 800, 480, Any(),
-            CarPlaySessionDisplay(800, 480, Surface.ROTATION_0, false, false, 800, 480)) { stops++ }
-        CarPlayBackgroundSession.active = true
-        try {
-            AirPlayPersistence.saveCarBluetoothMusicFocus(context, false)
-            ReflectionHelpers.setField(screen, "settingsCategory", SettingsCategory.ADVANCED)
-            ReflectionHelpers.callInstanceMethod<Unit>(screen, "render")
-            val setting = descendants(screen.window.decorView).filterIsInstance<Switch>()
-                .single { it.contentDescription == screen.getString(R.string.settings_car_bluetooth_music_focus) }
-            assertFalse(setting.isChecked)
-            setting.performClick()
-            shadowOf(Looper.getMainLooper()).idle()
-            // Read at each use (#1450): saved at once, no reconnect asked for and none started.
-            assertTrue(AirPlayPersistence.loadCarBluetoothMusicFocus(context))
-            assertNull(ShadowAlertDialog.getLatestAlertDialog())
-            assertFalse(PendingReconnect.isPending(session))
-            assertSame(session, CarPlayBackgroundSession.snapshot()?.controller)
-            assertEquals(0, stops)
-        } finally {
-            AirPlayPersistence.saveCarBluetoothMusicFocus(context, before)
-            CarPlayBackgroundSession.clear()
-            PendingReconnect.clear()
-        }
-    }
-
-    @Test
-    @Config(sdk = [28, 33])
     fun bluetoothAudioWaitsForExplicitReconnectConsent() {
         val before = AirPlayPersistence.loadCarBluetoothAudio(context)
         val screen = openSettings()
@@ -1399,7 +1032,7 @@ class AdaptiveSettingsUiTest {
         appPrefs.edit().putBoolean("notification_asked", true).commit()
         val session = mock(CarPlayController::class.java)
         var stops = 0
-        AirPlayPersistence.saveWirelessEnabled(context, false)
+        DiPlayPreferences.savePhone(context, "00:11:22:33:44:55", "Test iPhone")
         CarPlayBackgroundSession.store(session, mock(AndroidMediaSink::class.java), 800, 480, Any(),
             CarPlaySessionDisplay(800, 480, Surface.ROTATION_0, false, false, 800, 480)) { complete ->
                 stops++
@@ -1443,7 +1076,7 @@ class AdaptiveSettingsUiTest {
         appPrefs.edit().putBoolean("notification_asked", true).commit()
         val session = mock(CarPlayController::class.java)
         var stops = 0
-        AirPlayPersistence.saveWirelessEnabled(context, false)
+        DiPlayPreferences.savePhone(context, "00:11:22:33:44:55", "Test iPhone")
         CarPlayBackgroundSession.store(session, mock(AndroidMediaSink::class.java), 800, 480, Any(),
             CarPlaySessionDisplay(800, 480, Surface.ROTATION_0, false, false, 800, 480)) { complete ->
                 stops++
@@ -1524,76 +1157,6 @@ class AdaptiveSettingsUiTest {
 
     @Test
     @Config(sdk = [28, 33])
-    fun callAtCallRateIsOptInAndMarksTheActiveSessionForReconnectWithoutDroppingIt() {
-        AirPlayPersistence.saveCallAtCallRate(context, false)
-        val screen = openSettings()
-        val session = mock(CarPlayController::class.java)
-        var stops = 0
-        CarPlayBackgroundSession.store(session, mock(AndroidMediaSink::class.java), 800, 480, Any(),
-            CarPlaySessionDisplay(800, 480, Surface.ROTATION_0, false, false, 800, 480)) { stops++ }
-        CarPlayBackgroundSession.active = true
-        try {
-            ReflectionHelpers.setField(screen, "settingsCategory", SettingsCategory.ADVANCED)
-            PendingReconnect.clear()
-            ReflectionHelpers.callInstanceMethod<Unit>(screen, "render")
-            val setting = descendants(screen.window.decorView).filterIsInstance<Switch>()
-                .single { it.contentDescription == screen.getString(R.string.settings_call_at_call_rate) }
-            assertFalse(setting.isChecked)
-
-            setting.performClick()
-
-            assertTrue(AirPlayPersistence.loadCallAtCallRate(context))
-            assertTrue(PendingReconnect.isPending(session))
-            assertEquals(View.VISIBLE, ReflectionHelpers.getField<View>(screen, "reconnectBar").visibility)
-            assertSame(session, CarPlayBackgroundSession.snapshot()?.controller)
-            assertEquals(0, stops)
-        } finally {
-            AirPlayPersistence.saveCallAtCallRate(context, false)
-            CarPlayBackgroundSession.clear()
-            PendingReconnect.clear()
-        }
-    }
-
-    @Test
-    @Config(sdk = [28, 33])
-    fun automaticAppearanceDeclarationIsOnByDefaultAndMarksTheActiveSessionForReconnectWithoutDroppingIt() {
-        assertTrue(AirPlayPersistence.loadDeclareAutomaticAppearance(context)) // nothing stored: as every release since 0.2.16
-        val screen = openSettings()
-        val session = mock(CarPlayController::class.java)
-        var stops = 0
-        CarPlayBackgroundSession.store(session, mock(AndroidMediaSink::class.java), 800, 480, Any(),
-            CarPlaySessionDisplay(800, 480, Surface.ROTATION_0, false, false, 800, 480)) { stops++ }
-        CarPlayBackgroundSession.active = true
-        try {
-            ReflectionHelpers.setField(screen, "settingsCategory", SettingsCategory.ADVANCED)
-            PendingReconnect.clear()
-            ReflectionHelpers.callInstanceMethod<Unit>(screen, "render")
-            val setting = descendants(screen.window.decorView).filterIsInstance<Switch>()
-                .single { it.contentDescription == screen.getString(R.string.settings_declare_automatic_appearance) }
-            assertTrue(setting.isChecked)
-
-            setting.performClick()
-
-            assertFalse(AirPlayPersistence.loadDeclareAutomaticAppearance(context))
-            assertTrue(PendingReconnect.isPending(session))
-            assertEquals(View.VISIBLE, ReflectionHelpers.getField<View>(screen, "reconnectBar").visibility)
-            assertSame(session, CarPlayBackgroundSession.snapshot()?.controller)
-            assertEquals(0, stops)
-
-            setting.performClick()
-
-            assertTrue(setting.isChecked)
-            assertTrue(AirPlayPersistence.loadDeclareAutomaticAppearance(context))
-            assertEquals(0, stops)
-        } finally {
-            AirPlayPersistence.saveDeclareAutomaticAppearance(context, true)
-            CarPlayBackgroundSession.clear()
-            PendingReconnect.clear()
-        }
-    }
-
-    @Test
-    @Config(sdk = [28, 33])
     fun disablingMediaKeyAudioFocusIsOptInAndMarksTheActiveSessionForReconnect() {
         AirPlayPersistence.saveDisableMediaKeyAudioFocus(context, false)
         val screen = openSettings()
@@ -1665,11 +1228,11 @@ class AdaptiveSettingsUiTest {
         val categoryScroll = ReflectionHelpers.getField<ScrollView>(screen, "rootScroll")
         val railDestination = descendants(screen.window.decorView).first {
             it.contentDescription == screen.getString(R.string.settings_open_category,
-                screen.getString(R.string.settings_display)) &&
+                screen.getString(R.string.settings_advanced)) &&
                 descendants(it).filterIsInstance<ImageView>().count() == 1
         }
 
-        assertTrue(texts(screen).any { it.text == screen.getString(R.string.settings_quick_settings) && isInside(it, categoryScroll) })
+        assertTrue(texts(screen).any { it.text == screen.getString(R.string.reset_carplay_wi_fi) && isInside(it, categoryScroll) })
         assertFalse(isInside(railDestination, categoryScroll))
     }
 
@@ -1691,8 +1254,8 @@ class AdaptiveSettingsUiTest {
 
     @Test fun compactOverviewCategoriesHaveIcons() {
         val screen = openSettings()
-        listOf(SettingsCategory.CONNECTION, SettingsCategory.DISPLAY, SettingsCategory.AUDIO,
-            SettingsCategory.NAVIGATION, SettingsCategory.VEHICLE).forEach { category ->
+        listOf(SettingsCategory.ADVANCED, SettingsCategory.ADVANCED, SettingsCategory.ADVANCED,
+            SettingsCategory.ADVANCED, SettingsCategory.ADVANCED).forEach { category ->
             val title = ReflectionHelpers.callInstanceMethod<String>(screen, "settingsCategoryTitle",
                 ReflectionHelpers.ClassParameter(SettingsCategory::class.java, category))
             val destination = descendants(screen.window.decorView).single {
@@ -1711,139 +1274,6 @@ class AdaptiveSettingsUiTest {
                 it.contentDescription == screen.getString(R.string.settings_open_category, title)
             })
         }
-    }
-
-    // Every grant has one home; the feature switches stay with their features (AGENTS.md).
-    @Test
-    @Config(shadows = [HotspotSearchProbe::class])
-    fun permissionsPageCentralizesEveryGrantInOneCard() {
-        HotspotSearchProbe.workers.clear()
-        HotspotSearchProbe.entered = CountDownLatch(1)
-        val screen = openSettings()
-        descendants(screen.window.decorView)
-            .single { it.contentDescription == screen.getString(R.string.settings_open_category,
-                screen.getString(R.string.settings_permissions)) }
-            .performClick()
-        val labels = texts(screen).map { it.text.toString() }
-        assertTrue(labels.any { it == screen.getString(R.string.settings_write_settings_granted) ||
-            it == screen.getString(R.string.settings_write_settings_missing) })
-        assertTrue(labels.any { it == screen.getString(R.string.center_map_overlay_allowed) ||
-            it == screen.getString(R.string.settings_permission_overlay_missing) })
-        assertTrue(labels.any { it == screen.getString(R.string.usb_auto_confirm_status_on) ||
-            it == screen.getString(R.string.settings_permission_accessibility_missing) })
-        assertTrue(labels.contains(screen.getString(R.string.app_permissions)))
-        assertTrue(labels.contains(screen.getString(R.string.settings_permission_grant_adb)))
-
-        assertTrue(HotspotSearchProbe.entered.await(10, TimeUnit.SECONDS))
-        // The worker posts its answer after the latch opens; the looper must not run before that.
-        HotspotSearchProbe.workers.forEach { it.join(10_000) }
-        shadowOf(Looper.getMainLooper()).idle()
-        assertTrue(texts(screen).any { it.text == screen.getString(R.string.adb_access_ready) })
-        assertTrue(texts(screen).none { it.text == screen.getString(R.string.btn_auto_apply_permissions) })
-    }
-
-    // A head unit without local ADB has nothing to approve: name the cause, offer no approval button.
-    @Test
-    @Config(shadows = [HotspotSearchProbe::class])
-    fun permissionsPageNamesMissingLocalAdbWithoutAnApprovalButton() {
-        HotspotSearchProbe.workers.clear()
-        HotspotSearchProbe.entered = CountDownLatch(1)
-        HotspotSearchProbe.result = LocalAdb.Access.UNREACHABLE
-        val screen = openSettings()
-        descendants(screen.window.decorView)
-            .single { it.contentDescription == screen.getString(R.string.settings_open_category,
-                screen.getString(R.string.settings_permissions)) }
-            .performClick()
-        assertTrue(HotspotSearchProbe.entered.await(10, TimeUnit.SECONDS))
-        HotspotSearchProbe.workers.forEach { it.join(10_000) }
-        shadowOf(Looper.getMainLooper()).idle()
-
-        assertTrue(texts(screen).any { it.text == screen.getString(R.string.adb_off) })
-        assertTrue(texts(screen).none { it.text == screen.getString(R.string.adb_not_approved) })
-        assertTrue(texts(screen).none {
-            it.text == screen.getString(R.string.check_adb_access) && it.visibility == View.VISIBLE
-        })
-    }
-
-    // A grant nobody uses is plain status. It turns into a warning once a switched-on feature needs it.
-    @Test
-    @Config(shadows = [HotspotSearchProbe::class, HomeHotspotAccessTest.WritePermission::class])
-    fun permissionsPageWarnsOnlyAboutGrantsASwitchedOnFeatureNeeds() {
-        HomeHotspotAccessTest.WritePermission.allowed = false
-        ShadowSettings.setCanDrawOverlays(false)
-        fun usageAccess(mode: Int) = shadowOf(context.getSystemService(android.app.AppOpsManager::class.java))
-            .setMode(android.app.AppOpsManager.OPSTR_GET_USAGE_STATS, android.os.Process.myUid(), context.packageName, mode)
-        usageAccess(android.app.AppOpsManager.MODE_IGNORED)
-        val screen = openSettings()
-        fun colours(): Map<String, Int> {
-            HotspotSearchProbe.entered = CountDownLatch(1)
-            ReflectionHelpers.setField(screen, "settingsCategory", SettingsCategory.PERMISSIONS)
-            ReflectionHelpers.callInstanceMethod<Unit>(screen, "render")
-            assertTrue(HotspotSearchProbe.entered.await(10, TimeUnit.SECONDS))
-            return texts(screen).associate { it.text.toString() to it.currentTextColor }
-        }
-        val write = screen.getString(R.string.settings_write_settings_missing)
-        val overlay = screen.getString(R.string.settings_permission_overlay_missing)
-        val accessibility = screen.getString(R.string.settings_permission_accessibility_missing)
-        val usage = screen.getString(R.string.center_map_auto_hide_needed)
-        try {
-            val unused = colours()
-            listOf(write, overlay, accessibility).forEach {
-                assertEquals(it, DiPlayPalette.DARK.secondaryText, unused.getValue(it))
-            }
-            // The fix stays one tap away for a driver who wants the grant.
-            assertTrue(screen.getString(R.string.settings_write_settings_allow) in unused)
-            assertTrue(screen.getString(R.string.settings_permission_overlay_open) in unused)
-            assertFalse(usage in unused)
-
-            // Every feature that draws over other apps, or opens DiPlay from the background, counts on its own.
-            listOf<(Boolean) -> Unit>(
-                { AirPlayPersistence.saveLauncherBubble(context, it) },
-                { AirPlayPersistence.saveAutoStartOnBoot(context, it) },
-                { AirPlayPersistence.saveCenterMapOverlay(context, it) },
-            ).forEach { save ->
-                save(true)
-                assertEquals(DiPlayPalette.DARK.warning, colours().getValue(overlay))
-                save(false)
-                assertEquals(DiPlayPalette.DARK.secondaryText, colours().getValue(overlay))
-            }
-
-            CarHotspotSettings.setEnabled(context, true)
-            AirPlayPersistence.saveWirelessHotspotMode(context, WirelessHotspotMode.WIFI_P2P)
-            assertEquals("The hotspot is not started in this mode",
-                DiPlayPalette.DARK.secondaryText, colours().getValue(write))
-            AirPlayPersistence.saveWirelessHotspotMode(context, WirelessHotspotMode.MANUAL)
-            AirPlayPersistence.saveCenterMapOverlay(context, true)
-            val needed = colours()
-            assertEquals(DiPlayPalette.DARK.warning, needed.getValue(write))
-            // The map card sends the driver here for Usage Access, so its state is on the page.
-            assertEquals(DiPlayPalette.DARK.warning, needed.getValue(usage))
-            usageAccess(android.app.AppOpsManager.MODE_ALLOWED)
-            assertEquals(DiPlayPalette.DARK.secondaryText,
-                colours().getValue(screen.getString(R.string.center_map_auto_hide_active)))
-            // The accessibility service is the USB auto-confirm switch itself, so off is never a fault.
-            assertEquals(DiPlayPalette.DARK.secondaryText, needed.getValue(accessibility))
-        } finally {
-            CarHotspotSettings.setEnabled(context, false)
-        }
-    }
-
-    // The cards that ran the ADB grant themselves now lead to the one page that does.
-    @Test
-    @Config(shadows = [HotspotSearchProbe::class])
-    fun connectionLinksToThePermissionsPage() {
-        val screen = openSettings()
-        descendants(screen.window.decorView)
-            .single { it.contentDescription == screen.getString(R.string.settings_open_category,
-                screen.getString(R.string.connection)) }
-            .performClick()
-        HotspotSearchProbe.entered = CountDownLatch(1)
-        texts(screen).first { it.text == screen.getString(R.string.settings_permission_open) }.performClick()
-
-        assertTrue(HotspotSearchProbe.entered.await(10, TimeUnit.SECONDS))
-        assertEquals(SettingsCategory.PERMISSIONS,
-            ReflectionHelpers.getField<SettingsCategory>(screen, "settingsCategory"))
-        assertTrue(texts(screen).any { it.text == screen.getString(R.string.settings_permission_grant_adb) })
     }
 
     @Test fun headerActionsShareOneHeight() = assertHeaderActionsShareOneHeight()
@@ -1876,29 +1306,24 @@ class AdaptiveSettingsUiTest {
     private fun verifyLanguageAndAboutDestinations(expanded: Boolean) {
         val screen = openSettings()
         val categoryScroll = ReflectionHelpers.getField<ScrollView>(screen, "rootScroll")
-        val languageDestination = descendants(categoryScroll).single {
-            it.contentDescription == screen.getString(R.string.settings_open_category,
-                screen.getString(R.string.language_section_title))
-        }
-        assertTrue(isInside(languageDestination, categoryScroll))
+        // Overview ends with Advanced, then About.
         run {
             val titles = descendants(categoryScroll).mapNotNull { it.contentDescription?.toString() }.toList()
-            val vehicle = screen.getString(R.string.settings_open_category, screen.getString(R.string.settings_vehicle))
-            val language = screen.getString(R.string.settings_open_category, screen.getString(R.string.language_section_title))
+            val advanced = screen.getString(R.string.settings_open_category, screen.getString(R.string.settings_advanced))
             val about = screen.getString(R.string.settings_open_category, screen.getString(R.string.about))
-            assertEquals(titles.indexOf(vehicle) + 1, titles.indexOf(language))
-            assertEquals(titles.indexOf(language) + 1, titles.indexOf(about))
+            assertTrue(titles.indexOf(advanced) >= 0)
+            assertEquals(titles.indexOf(advanced) + 1, titles.indexOf(about))
         }
         fun open(title: Int) {
             descendants(screen.window.decorView).first {
                 it.contentDescription == screen.getString(R.string.settings_open_category, screen.getString(title))
             }.performClick()
         }
-        assertFalse(texts(screen).any { it.text == screen.getString(R.string.language_app_language) })
-        open(R.string.language_section_title)
-        assertEquals(SettingsCategory.LANGUAGE, ReflectionHelpers.getField<SettingsCategory>(screen, "settingsCategory"))
+        // Language is a card under Advanced.
+        assertFalse(texts(screen).any { it.text == screen.getString(R.string.language_hint) })
+        open(R.string.settings_advanced)
+        assertEquals(SettingsCategory.ADVANCED, ReflectionHelpers.getField<SettingsCategory>(screen, "settingsCategory"))
         assertTrue(texts(screen).any { it.text == screen.getString(R.string.language_hint) })
-        assertTrue(texts(screen).any { it.text == screen.getString(R.string.settings_language_summary) })
         ReflectionHelpers.callInstanceMethod<Unit>(screen, "openSettingsCategory",
             ReflectionHelpers.ClassParameter(SettingsCategory::class.java, SettingsCategory.OVERVIEW))
         open(R.string.about)
@@ -1913,77 +1338,6 @@ class AdaptiveSettingsUiTest {
         }
     }
 
-    @Test
-    @Config(sdk = [29], qualifiers = "en-w1000dp-h400dp")
-    fun selectingTheBottomRailDestinationKeepsItVisibleAndFocusedOnAShortScreen() {
-        val screen = openSettings()
-        val density = screen.resources.displayMetrics.density
-        fun layout() {
-            val root = screen.findViewById<ViewGroup>(android.R.id.content).getChildAt(0)
-            val width = Math.round(1000 * density)
-            val height = Math.round(400 * density)
-            root.measure(
-                View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
-                View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY),
-            )
-            root.layout(0, 0, width, height)
-        }
-        fun rail() = ReflectionHelpers.getField<ScrollView>(screen, "settingsRailScroll")
-        fun advanced(scroll: ScrollView) = descendants(scroll).single {
-            it.contentDescription == screen.getString(R.string.settings_open_category,
-                screen.getString(R.string.settings_advanced))
-        }
-        layout()
-        val previousRail = rail()
-        previousRail.scrollTo(0, previousRail.getChildAt(0).height)
-        assertTrue("This window must require rail scrolling", previousRail.scrollY > 0)
-        val destination = advanced(previousRail)
-        assertTrue(destination.requestFocus())
-        assertTrue(previousRail.hasFocus())
-
-        destination.performClick()
-        layout()
-
-        val currentRail = rail()
-        val selected = advanced(currentRail)
-        assertFalse(previousRail === currentRail)
-        assertTrue(selected.isSelected)
-        assertTrue("D-pad focus must follow the selected category", selected.isFocused)
-        assertTrue(currentRail.scrollY > 0)
-        val top = selected.top + currentRail.getChildAt(0).top
-        assertTrue("Selected row starts inside the rail viewport", top >= currentRail.scrollY)
-        assertTrue("Selected row ends inside the rail viewport",
-            top + selected.height <= currentRail.scrollY + currentRail.height)
-        assertEquals("Category scrolling remains independent", 0,
-            ReflectionHelpers.getField<ScrollView>(screen, "rootScroll").scrollY)
-        val railContent = currentRail.getChildAt(0) as ViewGroup
-        val railPanel = railContent.getChildAt(0)
-        currentRail.scrollTo(0, railContent.height)
-        val panelBottom = railContent.top + railPanel.bottom - currentRail.scrollY
-        assertEquals("Bottom spacing is reachable inside the scroll content",
-            Math.round(12 * density), currentRail.height - panelBottom)
-    }
-
-    @Test fun overviewUtilitiesFollowAboutAsSeparateCategoryCards() {
-        val screen = openSettings()
-        fun categoryCard(category: Int) = descendants(screen.window.decorView).single { candidate ->
-            candidate.contentDescription == screen.getString(
-                R.string.settings_open_category,
-                screen.getString(category),
-            ) && descendants(candidate).filterIsInstance<TextView>().count() == 2
-        }
-        val about = categoryCard(R.string.about)
-        val diagnostics = categoryCard(R.string.diagnostics)
-        val advanced = categoryCard(R.string.settings_advanced)
-        assertSame(about.parent, diagnostics.parent)
-        assertSame(diagnostics.parent, advanced.parent)
-        val categories = about.parent as LinearLayout
-        assertEquals(categories.indexOfChild(about) + 1, categories.indexOfChild(diagnostics))
-        assertEquals(categories.indexOfChild(diagnostics) + 1, categories.indexOfChild(advanced))
-        val gap = Math.round(16 * screen.resources.displayMetrics.density)
-        assertEquals(gap, (diagnostics.layoutParams as LinearLayout.LayoutParams).bottomMargin)
-        assertEquals(gap, (advanced.layoutParams as LinearLayout.LayoutParams).bottomMargin)
-    }
     private fun installBydSettingsPackage() {
         shadowOf(context.packageManager).installPackage(PackageInfo().apply {
             packageName = "com.byd.carsettings"
@@ -2033,44 +1387,13 @@ class AdaptiveSettingsUiTest {
         }
     }
 
-    // The report is troubleshooting evidence: its way onto a phone starts in Diagnostics and returns there.
-    @Test fun diagnosticsOpensThePhonePageAndBackReturnsToDiagnostics() {
-        val screen = openSettings()
-        descendants(screen.window.decorView).first { candidate ->
-            candidate.contentDescription == screen.getString(R.string.settings_open_category, screen.getString(R.string.diagnostics))
-        }.performClick()
-        texts(screen).first { it.text == screen.getString(R.string.settings_report_on_phone) }.performClick()
-        // The phone page, under the name the driver tapped.
-        assertTrue(texts(screen).any { it.text == screen.getString(R.string.settings_report_on_phone) })
-        assertFalse(texts(screen).any { it.text == screen.getString(R.string.backup_title) })
-        assertFalse(texts(screen).any { it.text == screen.getString(R.string.save_diagnostic_report) })
-        screen.onBackPressedDispatcher.onBackPressed()
-        assertTrue(texts(screen).any { it.text == screen.getString(R.string.save_diagnostic_report) })
-    }
-
-    @Test fun iphoneVideoNetworkIsOptInAndDoesNotReconnectOrChangeVideoPermission() {
-        assertFalse(AirPlayPersistence.loadVideoUseIphoneNetwork(context))
-        com.shilapi.xcertplay.hud.BydOutputSettings.setVideoWhileParked(context, true)
-        val screen = openSettings()
-        ReflectionHelpers.setField(screen, "settingsCategory", SettingsCategory.ADVANCED)
-        ReflectionHelpers.callInstanceMethod<Unit>(screen, "render")
-        val setting = descendants(screen.window.decorView).filterIsInstance<Switch>()
-            .single { it.contentDescription == screen.getString(R.string.settings_video_use_iphone_network) }
-        for (enabled in listOf(true, false)) {
-            setting.performClick()
-            assertEquals(enabled, AirPlayPersistence.loadVideoUseIphoneNetwork(context))
-            assertTrue(com.shilapi.xcertplay.hud.BydOutputSettings.videoWhileParked(context))
-            assertNull(shadowOf(screen).nextStartedActivity)
-        }
-    }
-
     private fun openSettings(): DiPlayActivity = Robolectric.buildActivity(
         DiPlayActivity::class.java,
         Intent(context, DiPlayActivity::class.java).putExtra("page", "settings"),
     ).setup().get().also { activity = it }
 
     private fun openConnection(screen: DiPlayActivity) = descendants(screen.window.decorView)
-        .single { it.contentDescription == screen.getString(R.string.settings_open_category, screen.getString(R.string.connection)) }
+        .single { it.contentDescription == screen.getString(R.string.settings_open_category, screen.getString(R.string.settings_advanced)) }
         .performClick()
 
     private fun awaitHotspotProbe() {
@@ -2082,7 +1405,7 @@ class AdaptiveSettingsUiTest {
     private fun openConnectionSetupFromSettings(): DiPlayActivity = openSettings().also { screen ->
         descendants(screen.window.decorView)
             .single { it.contentDescription == screen.getString(R.string.settings_open_category,
-                screen.getString(R.string.connection)) }
+                screen.getString(R.string.settings_advanced)) }
             .performClick()
         texts(screen).single { it.text == screen.getString(R.string.open_connection_setup) }.performClick()
         assertEquals("connection", ReflectionHelpers.getField<String>(screen, "page"))

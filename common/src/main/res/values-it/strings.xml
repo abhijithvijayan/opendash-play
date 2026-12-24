@@ -17,9 +17,9 @@
     <string name="wifi_direct_channel_description">Automatico sceglie un canale per te. I canali manuali dipendono da ciò che supporta la tua auto. Le modifiche si applicano alla prossima connessione Wi-Fi Direct.</string>
     <string name="settings_wifi_direct_auto_band">Automatico · %1$s</string>
     <string name="settings_wifi_direct_band_note">Automatico · 5 GHz e Automatico · 2,4 GHz mantengono Wi-Fi Direct su quella banda e lasciano scegliere il canale all’auto. Se l’auto non può usare quella banda, la connessione si interrompe con un messaggio invece di cambiare banda.</string>
-    <string name="hotspot_hint_manual">Hotspot integrato dell’auto · Tieni attivi l’hotspot dell’auto, il Bluetooth e il Wi-Fi dell’iPhone.</string>
+    <string name="hotspot_hint_manual">Hotspot dello scooter · Tieni attivi l’hotspot dello scooter, il Bluetooth e il Wi-Fi dell’iPhone.</string>
     <string name="hotspot_hint_local">Apri Configurazione connessione per salvare i dati dell’hotspot integrato dell’auto.</string>
-    <string name="hotspot_hint_p2p">Wi-Fi Direct · Tieni attivi l’interruttore Wi-Fi dell’auto, il Bluetooth e il Wi-Fi dell’iPhone.</string>
+    <string name="hotspot_hint_p2p">Wi-Fi Direct · Tieni attivi il Wi-Fi dello scooter, il Bluetooth e il Wi-Fi dell’iPhone.</string>
     <string name="cluster_size_standard">Standard · più nitido</string>
     <string name="cluster_size_larger">Più grande · predefinito</string>
     <string name="cluster_size_largest">Il più grande</string>
@@ -29,8 +29,8 @@
     <string name="marker_up">Su</string>
     <string name="marker_down">Giù</string>
     <string name="marker_centre_default">Centro · predefinito</string>
-    <string name="hotspot_mode_manual_desc">Usa l’hotspot dell’auto per il CarPlay wireless più fluido. Non devi collegarti manualmente dall’iPhone: OpenPlay invia i dati dell’hotspot via Bluetooth. Se disponibile, seleziona 5 GHz nelle impostazioni dell’auto.</string>
-    <string name="hotspot_mode_p2p_desc">Per le auto senza hotspot. Richiede il Wi-Fi dell’auto attivo. Mentre l’auto cerca reti Wi-Fi, audio e immagine possono scattare ogni pochi secondi.</string>
+    <string name="hotspot_mode_manual_desc">Attiva l’hotspot dello scooter e salva qui nome e password. Non devi collegarti dall’iPhone: OpenPlay invia i dati via Bluetooth.</string>
+    <string name="hotspot_mode_p2p_desc">Lo scooter crea una propria rete Wi-Fi per CarPlay, senza dover digitare nulla. Tieni attivo il Wi-Fi dello scooter.</string>
     <string name="hotspot_details_off">Hotspot spento · Accendilo nelle impostazioni dell’auto.</string>
     <string name="hotspot_details_saved">Dati salvati · Prima di connetterti, controlla che l’hotspot dell’auto sia acceso.</string>
     <string name="permission_enabled_ready">Permesso attivo · pronto all’uso</string>
@@ -144,7 +144,7 @@
     <string name="bluetooth_settings">Impostazioni Bluetooth</string>
     <string name="byd_navigation">Navigazione BYD</string>
     <string name="cancel">Annulla</string>
-    <string name="car_home">Home dell’auto</string>
+    <string name="car_home">Cruscotto</string>
     <string name="car_hotspot_details">Dati dell’hotspot dell’auto</string>
     <string name="car_hotspot_is_off">L’hotspot dell’auto è spento</string>
     <string name="car_marker_horizontal">Indicatore auto · orizzontale</string>
@@ -217,7 +217,7 @@
     <string name="safe_area_disabled_rect_fill_summary">Area sicura: disattivata (angoli squadrati, schermo intero)</string>
     <string name="driving_side">Lato di guida</string>
     <string name="efficient_video">Video efficiente (HEVC)</string>
-    <string name="enable_the_car_s_bluetooth_and_pair_your_iphone_first">Attiva prima il Bluetooth dell’auto e associa l’iPhone.</string>
+    <string name="enable_the_car_s_bluetooth_and_pair_your_iphone_first">Prima attiva il Bluetooth dello scooter e abbina l’iPhone.</string>
     <string name="error">Errore</string>
     <string name="exit_application">ESCI DALL’APPLICAZIONE</string>
     <string name="finish_setup_save_your_hotspot_details_to_use_this_mode">Completa la configurazione · Salva i dati dell’hotspot per usare questa modalità.</string>
@@ -279,7 +279,7 @@
     <string name="nearby_devices_connects_your_iphone_microphone_enables_sir">Dispositivi nelle vicinanze connette il tuo iPhone. Microfono abilita Siri e le chiamate. Le versioni di Android meno recenti richiedono anche Posizione per la configurazione wireless. La modalità USB può richiedere una connessione VPN locale.</string>
     <string name="nothing_is_sent_automatically_protocol_payloads_and_creden">Non viene inviato nulla automaticamente. I payload dei protocolli e le credenziali sono esclusi.</string>
     <string name="oem_label">Etichetta OEM</string>
-    <string name="on_your_iphone_open_settings_bluetooth_and_pair_with_the_c">Sull’iPhone apri Impostazioni → Bluetooth e associalo all’auto. Poi torna a OpenPlay e scegli Connetti telefono.</string>
+    <string name="on_your_iphone_open_settings_bluetooth_and_pair_with_the_c">Sull’iPhone apri Impostazioni → Bluetooth e abbinalo allo scooter. Poi torna in OpenPlay e scegli Connetti telefono.</string>
     <string name="one_time_setup_on_this_car">Configurazione una tantum su questa auto</string>
     <string name="open">Apri</string>
     <string name="open_after_the_car_starts">Apri all’avvio dell’auto</string>
@@ -373,7 +373,7 @@
     <string name="set_up_once_your_details_stay_saved_for_the_next_drive_cha">Configura una volta sola. I tuoi dati restano salvati per il viaggio successivo. Le modifiche si applicano alla prossima connessione.</string>
     <string name="settings">Impostazioni</string>
     <string name="settings_overview">Panoramica</string>
-    <string name="settings_overview_subtitle">Tutto l’essenziale per una guida comoda e affidabile.</string>
+    <string name="settings_overview_subtitle">Ciò che potresti voler cambiare. Tutto il resto è in Avanzate.</string>
     <string name="settings_your_setup">La tua configurazione</string>
     <string name="settings_quick_settings">Impostazioni rapide</string>
     <string name="settings_display">Schermo</string>
@@ -382,9 +382,9 @@
     <string name="settings_advanced">Avanzate</string>
     <string name="settings_more">Altro</string>
     <string name="settings_swipe_advanced">Avanzate (sperimentale)</string>
-    <string name="settings_advanced_subtitle">Controlli sperimentali e specifici del veicolo per utenti esperti</string>
+    <string name="settings_advanced_subtitle">Connessione alternativa, immagine, audio e altre impostazioni che a quasi nessuno servono</string>
     <string name="settings_advanced_caution_title">Modifica con attenzione</string>
-    <string name="settings_advanced_caution_description">Queste funzioni possono dipendere dal firmware del veicolo, dall’accesso ADB o dal comportamento sperimentale di CarPlay. Le impostazioni di uso quotidiano sono organizzate nelle categorie qui sopra.</string>
+    <string name="settings_advanced_caution_description">Una modifica qui può impedire a CarPlay di collegarsi o di funzionare bene. In tal caso, ripristinala.</string>
     <string name="settings_search">Cerca</string>
     <string name="settings_search_hint">Cerca nelle impostazioni</string>
     <string name="settings_search_empty">Nessuna impostazione corrisponde. Prova un’altra parola.</string>
@@ -1139,4 +1139,10 @@
     <string name="connection_help_bluetooth_unusable">Questo scooter non può inviare dati Bluetooth all’iPhone, quindi CarPlay wireless non può funzionare qui.</string>
     <string name="carplay_at_home_in_your_car">CarPlay sul tuo scooter.</string>
     <string name="an_independent_carplay_receiver_for_android_head_units_wir">CarPlay per il tuo scooter con OpenDash. L’iPhone si collega allo scooter via Wi-Fi, senza jailbreak, Mac, adattatori o accessi.\n\nOpenPlay usa una propria identità di accessorio e non è un prodotto certificato da Apple.</string>
+    <string name="settings_about_summary">Versione %1$s · Licenze</string>
+    <string name="settings_hotspot_fallback_description">CarPlay si collega tramite Wi-Fi Direct. Se sul tuo scooter non si collega, usa invece l’hotspot dello scooter.</string>
+    <string name="settings_scooter_hotspot">Hotspot dello scooter</string>
+    <string name="not_connected_pair_iphone">Abbina una volta l’iPhone allo scooter via Bluetooth. Poi CarPlay si apre da solo.</string>
+    <string name="not_connected_no_picture">L’iPhone si è collegato ma non invia immagini. Riavvia CarPlay sull’iPhone e riprova.</string>
+    <string name="not_connected_keep_iphone_ready">Tieni l’iPhone sbloccato e vicino, con Wi-Fi e Bluetooth attivi, poi riprova.</string>
 </resources>

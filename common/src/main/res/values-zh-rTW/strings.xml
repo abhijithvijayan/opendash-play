@@ -17,9 +17,9 @@
     <string name="built_in_car_hotspot">車載熱點</string>
     <string name="settings_built_in_car_hotspot_recommended">車載熱點（建議）</string>
     <string name="wifi_direct">Wi-Fi Direct</string>
-    <string name="hotspot_hint_manual">車載熱點 · 保持車載熱點、藍牙和 iPhone 的 Wi-Fi 開啟。</string>
+    <string name="hotspot_hint_manual">機車熱點 · 請保持機車熱點、藍牙和 iPhone 的 Wi-Fi 開啟。</string>
     <string name="hotspot_hint_local">開啟「連線設定」以儲存車載熱點資訊。</string>
-    <string name="hotspot_hint_p2p">Wi-Fi Direct · 保持車機 Wi-Fi 開關、藍牙和 iPhone 的 Wi-Fi 開啟。</string>
+    <string name="hotspot_hint_p2p">Wi-Fi Direct · 請保持機車的 Wi-Fi、藍牙和 iPhone 的 Wi-Fi 開啟。</string>
     <string name="cluster_size_standard">標準 · 最清晰</string>
     <string name="cluster_size_larger">較大 · 預設</string>
     <string name="cluster_size_largest">最大</string>
@@ -28,8 +28,8 @@
     <string name="marker_up">上</string>
     <string name="marker_down">下</string>
     <string name="marker_centre_default">置中 · 預設</string>
-    <string name="hotspot_mode_manual_desc">使用車載熱點，無線 CarPlay 最流暢。無需在 iPhone 上手動加入熱點；OpenPlay 會透過藍牙傳送熱點資訊。如有 5 GHz，請在車機設定中選擇。</string>
-    <string name="hotspot_mode_p2p_desc">適用於沒有車載熱點的車輛。需要開啟車機 Wi-Fi 開關。車機搜尋 Wi-Fi 網路時，聲音和畫面可能每隔幾秒卡頓一次。</string>
+    <string name="hotspot_mode_manual_desc">開啟機車的熱點，並在此儲存其名稱和密碼。無需在 iPhone 上加入：OpenPlay 會透過藍牙傳送這些資訊。</string>
+    <string name="hotspot_mode_p2p_desc">機車會為 CarPlay 建立自己的 Wi-Fi 網路，無需輸入任何內容。請保持機車的 Wi-Fi 開啟。</string>
     <string name="hotspot_details_off">熱點已關閉 · 請在車機設定中開啟。</string>
     <string name="hotspot_details_saved">詳細資訊已儲存 · 連線前請確認車載熱點已開啟。</string>
     <string name="permission_enabled_ready">權限已啟用 · 可以使用</string>
@@ -137,7 +137,7 @@
     <string name="bluetooth_settings">藍牙設定</string>
     <string name="byd_navigation">比亞迪導航</string>
     <string name="cancel">取消</string>
-    <string name="car_home">車機主畫面</string>
+    <string name="car_home">儀表板</string>
     <string name="car_hotspot_details">車機熱點詳細資訊</string>
     <string name="car_hotspot_is_off">車機熱點未開啟</string>
     <string name="car_marker_horizontal">車輛標記 · 水平</string>
@@ -213,7 +213,7 @@
     <string name="safe_area_disabled_rect_fill_summary">安全區域：已關閉（直角鋪滿）</string>
     <string name="driving_side">駕駛座位置</string>
     <string name="efficient_video">高效率影片（HEVC）</string>
-    <string name="enable_the_car_s_bluetooth_and_pair_your_iphone_first">請先開啟車機藍牙並配對 iPhone。</string>
+    <string name="enable_the_car_s_bluetooth_and_pair_your_iphone_first">請先開啟機車的藍牙並配對 iPhone。</string>
     <string name="error">錯誤</string>
     <string name="exit_application">結束 App</string>
     <string name="finish_setup_save_your_hotspot_details_to_use_this_mode">完成設定 · 儲存熱點資訊以使用此模式。</string>
@@ -282,7 +282,7 @@
     <string name="nearby_devices_connects_your_iphone_microphone_enables_sir">「附近的裝置」權限用於連線 iPhone；麥克風權限用於 Siri 和通話。較舊版本的 Android 也需要位置權限來設定無線連線。USB 模式可能會要求建立本機 VPN 連線。</string>
     <string name="nothing_is_sent_automatically_protocol_payloads_and_creden">報告不會自動傳送，不包含通訊協定資料和認證資訊。</string>
     <string name="oem_label">OEM 標籤</string>
-    <string name="on_your_iphone_open_settings_bluetooth_and_pair_with_the_c">在 iPhone 上開啟「設定 → 藍牙」並與車機配對。然後返回 OpenPlay，點一下「連線手機」。</string>
+    <string name="on_your_iphone_open_settings_bluetooth_and_pair_with_the_c">在 iPhone 上開啟「設定」→「藍牙」，與機車配對。然後回到 OpenPlay，選擇「連線手機」。</string>
     <string name="one_time_setup_on_this_car">在此車機上進行一次性設定</string>
     <string name="open">開啟</string>
     <string name="open_after_the_car_starts">車機啟動後開啟</string>
@@ -1109,4 +1109,10 @@
     <string name="connection_help_bluetooth_unusable">這台機車無法向 iPhone 傳送藍牙資料，因此無線 CarPlay 無法在這裡使用。</string>
     <string name="carplay_at_home_in_your_car">在機車上使用 CarPlay。</string>
     <string name="an_independent_carplay_receiver_for_android_head_units_wir">為 OpenDash 機車打造的 CarPlay。iPhone 透過 Wi-Fi 連線機車，無需越獄、Mac、轉接器或登入。\n\nOpenPlay 使用自己的配件身分，並非 Apple 認證產品。</string>
+    <string name="settings_about_summary">版本 %1$s · 授權</string>
+    <string name="settings_hotspot_fallback_description">CarPlay 透過 Wi-Fi Direct 連線。如果在你的機車上無法連線，請改用機車本身的熱點。</string>
+    <string name="settings_scooter_hotspot">機車熱點</string>
+    <string name="not_connected_pair_iphone">請先透過藍牙將 iPhone 與機車配對一次。之後 CarPlay 會自動開啟。</string>
+    <string name="not_connected_no_picture">iPhone 已連線，但沒有傳送畫面。請在 iPhone 上重新啟動 CarPlay，然後再試一次。</string>
+    <string name="not_connected_keep_iphone_ready">請保持 iPhone 解鎖並放在附近，開啟 Wi-Fi 和藍牙，然後再試一次。</string>
 </resources>

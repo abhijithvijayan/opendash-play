@@ -18,4 +18,10 @@ internal object OpenDashPlay {
      */
     fun chargingConnectors(openDashLinked: Boolean, byd: () -> EvChargingConnectors): EvChargingConnectors? =
         if (openDashLinked) null else byd()
+
+    /**
+     * The CarPlay menu opens only while OpenDash does not say the scooter is moving. Without the link
+     * (OpenPlay opened on its own) nothing is known, and the menu opens as upstream.
+     */
+    fun menuAllowed(vehicle: OpenDashVehicle?): Boolean = vehicle?.riding != true
 }

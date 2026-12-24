@@ -56,8 +56,9 @@ class WifiDirectChannelSettingsTest {
         assertTrue(findText(chosen, activity.getString(R.string.settings_wifi_direct_unsupported_help)))
         assertNull(channelControl(chosen))
         assertNull(findSwitch(chosen, activity.getString(R.string.settings_wifi_direct_scan_pause)))
-        assertTrue(findButton(chosen, activity.getString(R.string.settings_built_in_car_hotspot_recommended))!!.isEnabled)
-        assertTrue(findButton(chosen, activity.getString(R.string.existing_wifi_title))!!.isEnabled)
+        assertTrue(findButton(chosen, activity.getString(R.string.settings_scooter_hotspot))!!.isEnabled)
+        // An existing Wi-Fi network is offered only to a rider who already chose it.
+        assertNull(findButton(chosen, activity.getString(R.string.existing_wifi_title)))
 
         AirPlayPersistence.saveWirelessHotspotMode(activity, WirelessHotspotMode.MANUAL)
         val other = controls()
@@ -142,34 +143,6 @@ class WifiDirectChannelSettingsTest {
         val config = CarPlayHostActivity::class.java.getDeclaredMethod("createRuntimeConfig")
             .apply { isAccessible = true }.invoke(host) as CarPlayRuntimeConfig
         assertEquals(149, config.wifiP2pPreferredChannel)
-    }
-
-    @Test fun theScanPauseSwitchIsOnByDefaultAndCanBeTurnedOff() {
-        // #755: the pause also stops the car joining the phone's hotspot by itself, so drivers can turn it off.
-        assertTrue(AirPlayPersistence.loadWifiDirectScanPause(activity))
-        val title = activity.getString(R.string.settings_wifi_direct_scan_pause)
-        val switch = findSwitch(controls(), title)!!
-        assertTrue(switch.isChecked)
-        switch.performClick()
-        shadowOf(Looper.getMainLooper()).idle()
-        assertFalse(AirPlayPersistence.loadWifiDirectScanPause(activity))
-        assertFalse(prefs.getBoolean(AirPlayPersistence.KEY_WIFI_DIRECT_SCAN_PAUSE, true))
-    }
-
-    @Test fun theScanPauseSwitchIsForWifiDirectAndTheCarHotspotOnly() {
-        val title = activity.getString(R.string.settings_wifi_direct_scan_pause)
-        AirPlayPersistence.saveWirelessHotspotMode(activity, WirelessHotspotMode.MANUAL)
-        val hotspot = controls()
-        val switch = findSwitch(hotspot, title)!!
-        // The car hotspot's own description: the pause only runs where the car keeps its client on beside it.
-        val shown = texts(hotspot)
-        assertTrue(activity.getString(R.string.settings_car_hotspot_scan_pause_description) in shown)
-        assertFalse(activity.getString(R.string.settings_wifi_direct_scan_pause_description) in shown)
-        switch.performClick()
-        shadowOf(Looper.getMainLooper()).idle()
-        assertFalse(AirPlayPersistence.loadWifiDirectScanPause(activity))
-        AirPlayPersistence.saveWirelessHotspotMode(activity, WirelessHotspotMode.EXISTING_WIFI)
-        assertNull(findSwitch(controls(), title))
     }
 
     // #1354: is5GHzBandSupported also reads false while Wi-Fi is off, so "no 5 GHz" only hides the warning while Wi-Fi is on.

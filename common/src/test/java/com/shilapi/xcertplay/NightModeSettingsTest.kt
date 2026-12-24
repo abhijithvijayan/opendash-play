@@ -136,45 +136,6 @@ class NightModeSettingsTest {
         assertEquals(activity.getString(R.string.carplay_night_schedule_same_time), ShadowToast.getTextOfLatestToast())
     }
 
-    @Test fun overviewRendersEverySavedAppearanceWithItsMatchingChoice() {
-        for (mode in CarPlayNightMode.entries) {
-            AirPlayPersistence.saveCarPlayNightMode(activity, mode)
-            renderOverview()
-
-            assertEquals(appearanceSummary(mode), button(R.string.carplay_night_mode).text.toString())
-            button(R.string.carplay_night_mode).performClick()
-            val dialog = ShadowAlertDialog.getLatestAlertDialog()
-            assertEquals(CarPlayNightMode.entries.size, dialog.listView.adapter.count)
-            assertEquals(CarPlayNightMode.entries.indexOf(mode), dialog.listView.checkedItemPosition)
-            assertEquals(activity.getString(modeLabel(mode)),
-                dialog.listView.adapter.getItem(dialog.listView.checkedItemPosition))
-            dialog.getButton(AlertDialog.BUTTON_NEGATIVE).performClick()
-            assertEquals(mode, AirPlayPersistence.loadCarPlayNightMode(activity))
-        }
-    }
-
-    @Test fun choosingScheduledAppearanceFromOverviewKeepsTheDisplaySchedule() {
-        val schedule = CarPlayNightSchedule(20 * 60 + 15, 5 * 60 + 45)
-        AirPlayPersistence.saveCarPlayNightSchedule(activity, schedule)
-        AirPlayPersistence.saveCarPlayNightMode(activity, CarPlayNightMode.SYSTEM)
-        renderOverview()
-
-        val dialog = selectMode(CarPlayNightMode.SCHEDULE)
-        assertEquals(activity.getString(R.string.carplay_night_schedule),
-            dialog.listView.adapter.getItem(CarPlayNightMode.entries.indexOf(CarPlayNightMode.SCHEDULE)))
-        dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick()
-        shadowOf(Looper.getMainLooper()).idle()
-
-        assertEquals(CarPlayNightMode.SCHEDULE, AirPlayPersistence.loadCarPlayNightMode(activity))
-        assertEquals(schedule, AirPlayPersistence.loadCarPlayNightSchedule(activity))
-        assertEquals(appearanceSummary(CarPlayNightMode.SCHEDULE), button(R.string.carplay_night_mode).text.toString())
-        renderSettings()
-        assertEquals(appearanceSummary(CarPlayNightMode.SCHEDULE), button(R.string.carplay_night_mode).text.toString())
-        assertScheduleVisible(true)
-        assertTrue(button(R.string.carplay_night_start).text.toString().endsWith("20:15"))
-        assertTrue(button(R.string.carplay_night_end).text.toString().endsWith("05:45"))
-    }
-
     @Test fun searchingSettingsWithScheduledAppearanceKeepsTheSavedMode() {
         AirPlayPersistence.saveCarPlayNightMode(activity, CarPlayNightMode.SCHEDULE)
         renderOverview()
@@ -183,14 +144,9 @@ class NightModeSettingsTest {
             activity, "buildSettingsSearchIndex")
 
         assertTrue(index.any {
-            it.title == activity.getString(R.string.carplay_night_mode) && it.category == SettingsCategory.DISPLAY
+            it.title == activity.getString(R.string.carplay_night_mode) && it.category == SettingsCategory.ADVANCED
         })
         assertEquals(CarPlayNightMode.SCHEDULE, AirPlayPersistence.loadCarPlayNightMode(activity))
-        val current = ReflectionHelpers.getField<ScrollView>(activity, "rootScroll")
-        val appearance = views(current).filterIsInstance<Button>().single {
-            it.text.startsWith(activity.getString(R.string.carplay_night_mode) + " · ")
-        }
-        assertEquals(appearanceSummary(CarPlayNightMode.SCHEDULE), appearance.text.toString())
     }
 
     @Test fun lightSensorLineSaysWhenTheHeadUnitOffersNoSensorAndNamesTheOtherModes() {
@@ -241,11 +197,11 @@ class NightModeSettingsTest {
     @Test fun lightSensorIsReadOnlyWhileItsLineIsOnScreen() {
         val sensor = lightSensor()
         AirPlayPersistence.saveCarPlayNightMode(activity, CarPlayNightMode.AMBIENT)
-        renderCategory(SettingsCategory.DISPLAY)
+        renderCategory(SettingsCategory.ADVANCED)
         assertEquals(1, lightListeners().size)
 
         // A page that is built again replaces the listener; it does not add one.
-        renderCategory(SettingsCategory.DISPLAY)
+        renderCategory(SettingsCategory.ADVANCED)
         assertEquals(1, lightListeners().size)
         emit(sensor, 40f)
         assertTrue(line(activity.getString(R.string.settings_ambient_sensor_reading, 40)).isShown)
@@ -259,18 +215,18 @@ class NightModeSettingsTest {
 
         renderOverview()
         assertTrue(lightListeners().isEmpty())
-        renderCategory(SettingsCategory.DISPLAY)
+        renderCategory(SettingsCategory.ADVANCED)
         assertEquals(1, lightListeners().size)
     }
 
     @Test fun lightSensorLineNamesTheOtherModesWhenTheSensorSendsNothing() {
         val sensor = lightSensor()
         AirPlayPersistence.saveCarPlayNightMode(activity, CarPlayNightMode.AMBIENT)
-        renderCategory(SettingsCategory.DISPLAY)
+        renderCategory(SettingsCategory.ADVANCED)
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(3))
 
         // Opening the page again starts the wait again.
-        renderCategory(SettingsCategory.DISPLAY)
+        renderCategory(SettingsCategory.ADVANCED)
         val waiting = activity.getString(R.string.settings_ambient_sensor_waiting)
         val status = line(waiting)
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(3))
@@ -377,7 +333,7 @@ class NightModeSettingsTest {
 
     private fun renderSettings() {
         page = LinearLayout(activity)
-        DiPlayActivity::class.java.getDeclaredMethod("displaySettings", LinearLayout::class.java)
+        DiPlayActivity::class.java.getDeclaredMethod("advancedSettings", LinearLayout::class.java)
             .apply { isAccessible = true }.invoke(activity, page)
         activity.setContentView(page)
     }

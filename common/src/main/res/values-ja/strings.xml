@@ -22,9 +22,9 @@
     <string name="wifi_direct_channel_summary">優先チャンネル：%1$s</string>
     <string name="wifi_direct_channel_choice">チャンネル%1$d · %2$s</string>
     <string name="wifi_direct_channel_description">自動ではチャンネルを自動選択します。手動で指定できるチャンネルは車載端末によって異なります。変更は次回のWi-Fi Direct接続から有効です。</string>
-    <string name="hotspot_hint_manual">車載ホットスポット · 車のホットスポットとBluetooth、iPhoneのWi-Fiをオンにしてください。</string>
+    <string name="hotspot_hint_manual">スクーターのホットスポット · スクーターのホットスポット、Bluetooth、iPhoneのWi-Fiをオンのままにしてください。</string>
     <string name="hotspot_hint_local">接続設定を開き、車載ホットスポットの情報を保存してください。</string>
-    <string name="hotspot_hint_p2p">Wi-Fi Direct · 車載端末のWi-FiスイッチとBluetooth、iPhoneのWi-Fiをオンにしてください。</string>
+    <string name="hotspot_hint_p2p">Wi-Fi Direct · スクーターのWi-Fi、Bluetooth、iPhoneのWi-Fiをオンのままにしてください。</string>
     <string name="cluster_size_standard">標準 · 最も鮮明</string>
     <string name="cluster_size_larger">大きい · 標準設定</string>
     <string name="cluster_size_largest">最大</string>
@@ -34,8 +34,8 @@
     <string name="marker_up">上</string>
     <string name="marker_down">下</string>
     <string name="marker_centre_default">中央 · 標準設定</string>
-    <string name="hotspot_mode_manual_desc">安定したワイヤレスCarPlayには車のホットスポットを使用します。iPhoneから手動接続する必要はありません。OpenPlayがBluetooth経由で接続情報を送信します。可能なら車の設定で5 GHzを選んでください。</string>
-    <string name="hotspot_mode_p2p_desc">ホットスポットのない車向けです。車載端末のWi-Fiをオンにする必要があります。車載端末がWi-Fiネットワークを検索している間、数秒ごとに映像や音声が途切れる場合があります。</string>
+    <string name="hotspot_mode_manual_desc">スクーターのホットスポットをオンにし、その名前とパスワードをここに保存します。iPhoneで接続する必要はありません。OpenPlayがBluetoothで情報を送ります。</string>
+    <string name="hotspot_mode_p2p_desc">スクーターがCarPlay用に独自のWi-Fiネットワークを作るので、入力は不要です。スクーターのWi-Fiはオンのままにしてください。</string>
     <string name="hotspot_details_off">ホットスポットがオフです · 車の設定でオンにしてください。</string>
     <string name="hotspot_details_saved">接続情報を保存しました · 接続前に車のホットスポットがオンか確認してください。</string>
     <string name="permission_enabled_ready">権限を有効にしました · 使用できます</string>
@@ -143,7 +143,7 @@
     <string name="bluetooth_settings">Bluetooth設定</string>
     <string name="byd_navigation">BYDナビゲーション</string>
     <string name="cancel">キャンセル</string>
-    <string name="car_home">車のホーム画面</string>
+    <string name="car_home">ダッシュボード</string>
     <string name="car_hotspot_details">車載ホットスポットの情報</string>
     <string name="car_hotspot_is_off">車載ホットスポットがオフです</string>
     <string name="car_marker_horizontal">車両マーカー · 左右</string>
@@ -218,7 +218,7 @@
     <string name="safe_area_disabled_rect_fill_summary">セーフエリア：無効（直角の角、全画面）</string>
     <string name="driving_side">運転席の位置</string>
     <string name="efficient_video">高効率映像（HEVC）</string>
-    <string name="enable_the_car_s_bluetooth_and_pair_your_iphone_first">車のBluetoothをオンにし、先にiPhoneをペアリングしてください。</string>
+    <string name="enable_the_car_s_bluetooth_and_pair_your_iphone_first">先にスクーターのBluetoothをオンにして、iPhoneをペアリングしてください。</string>
     <string name="error">エラー</string>
     <string name="exit_application">アプリを終了</string>
     <string name="finish_setup_save_your_hotspot_details_to_use_this_mode">設定を完了 · このモードを使用するにはホットスポット情報を保存してください</string>
@@ -282,7 +282,7 @@
     <string name="nearby_devices_connects_your_iphone_microphone_enables_sir">「付近のデバイス」はiPhoneとの接続に、マイクはSiriと通話に必要です。古いAndroidでは無線接続に位置情報権限も必要です。USB接続は別の権限を使用します。</string>
     <string name="nothing_is_sent_automatically_protocol_payloads_and_creden">データは自動送信されません。通信内容と認証情報は除外されます。</string>
     <string name="oem_label">OEM名</string>
-    <string name="on_your_iphone_open_settings_bluetooth_and_pair_with_the_c">iPhoneの「設定 → Bluetooth」で車とペアリングしてください。その後OpenPlayに戻り、「iPhoneに接続」を選択します。</string>
+    <string name="on_your_iphone_open_settings_bluetooth_and_pair_with_the_c">iPhoneで「設定」→「Bluetooth」を開き、スクーターとペアリングしてください。その後OpenPlayに戻り、「iPhoneに接続」を選びます。</string>
     <string name="one_time_setup_on_this_car">この車での初期設定</string>
     <string name="open">開く</string>
     <string name="open_after_the_car_starts">車の起動後に開く</string>
@@ -377,7 +377,7 @@
     <string name="set_up_once_your_details_stay_saved_for_the_next_drive_cha">一度設定すれば、次回の運転でも接続情報を使用できます。変更は次回接続時から有効です。</string>
     <string name="settings">設定</string>
     <string name="settings_overview">概要</string>
-    <string name="settings_overview_subtitle">快適で安定した接続に必要な基本設定です。</string>
+    <string name="settings_overview_subtitle">変更する可能性のある項目です。その他はすべて「詳細設定」にあります。</string>
     <string name="settings_your_setup">現在の設定</string>
     <string name="settings_quick_settings">クイック設定</string>
     <string name="settings_display">画面表示</string>
@@ -386,9 +386,9 @@
     <string name="settings_advanced">詳細設定</string>
     <string name="settings_more">その他</string>
     <string name="settings_swipe_advanced">詳細設定（実験的機能）</string>
-    <string name="settings_advanced_subtitle">上級者向けの実験的機能と車種固有の設定</string>
+    <string name="settings_advanced_subtitle">代替の接続、映像、音声など、ほとんどのライダーには不要な設定</string>
     <string name="settings_advanced_caution_title">変更時は注意してください</string>
-    <string name="settings_advanced_caution_description">車両のファームウェア、ADB権限、実験段階のCarPlay機能に依存する項目があります。通常使用する設定は上の各カテゴリにあります。</string>
+    <string name="settings_advanced_caution_description">ここでの変更により、CarPlayが接続できなくなったり正常に動作しなくなったりすることがあります。その場合は元に戻してください。</string>
     <string name="settings_search">検索</string>
     <string name="settings_search_hint">設定を検索</string>
     <string name="settings_search_empty">一致する設定がありません。別の語句で検索してください。</string>
@@ -1151,4 +1151,10 @@
     <string name="connection_help_bluetooth_unusable">このスクーターはiPhoneにBluetoothデータを送れないため、ワイヤレスCarPlayはここでは使えません。</string>
     <string name="carplay_at_home_in_your_car">スクーターでCarPlayを。</string>
     <string name="an_independent_carplay_receiver_for_android_head_units_wir">OpenDashスクーターのためのCarPlay。iPhoneはWi-Fiでスクーターに接続します。脱獄、Mac、ドングル、サインインは不要です。\n\nOpenPlayは独自のアクセサリーIDを使用しており、Appleの認定製品ではありません。</string>
+    <string name="settings_about_summary">バージョン %1$s · ライセンス</string>
+    <string name="settings_hotspot_fallback_description">CarPlayはWi-Fi Directで接続します。お使いのスクーターで接続できない場合は、代わりにスクーター自身のホットスポットを使ってください。</string>
+    <string name="settings_scooter_hotspot">スクーターのホットスポット</string>
+    <string name="not_connected_pair_iphone">一度だけiPhoneをスクーターとBluetoothでペアリングしてください。その後はCarPlayが自動で開きます。</string>
+    <string name="not_connected_no_picture">iPhoneは接続しましたが映像が届きません。iPhoneでCarPlayを再起動してから、もう一度お試しください。</string>
+    <string name="not_connected_keep_iphone_ready">iPhoneのロックを解除して近くに置き、Wi-FiとBluetoothをオンにしてから、もう一度お試しください。</string>
 </resources>

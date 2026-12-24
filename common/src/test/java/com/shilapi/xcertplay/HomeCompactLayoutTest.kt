@@ -72,8 +72,9 @@ class HomeCompactLayoutTest {
         val activity = Robolectric.buildActivity(DiPlayActivity::class.java).setup().get()
         shadowOf(activity).setInMultiWindowMode(multiWindow)
         ReflectionHelpers.callInstanceMethod<Unit>(activity, "render")
-        val hero = activity.getString(R.string.a_familiar_drive)
-        return descendants(activity.window.decorView).filterIsInstance<TextView>().none { it.text == hero }
+        // The connection hint under Connect is left out of the compact Home.
+        val hint = activity.getString(R.string.hotspot_hint_p2p)
+        return descendants(activity.window.decorView).filterIsInstance<TextView>().none { it.text == hint }
     }
 
     private fun descendants(view: View): Sequence<View> = sequence {

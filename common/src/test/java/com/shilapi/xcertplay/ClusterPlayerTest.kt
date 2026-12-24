@@ -194,32 +194,6 @@ class ClusterPlayerTest {
         activity.pause().stop().destroy()
     }
 
-    @Test fun virtualOnlyRouteDoesNotOfferPlayer() {
-        AirPlayPersistence.saveClusterMapEnabled(context,true)
-        val activity=Robolectric.buildActivity(DiPlayActivity::class.java,
-            Intent(context,DiPlayActivity::class.java).putExtra("page","settings")).setup().visible()
-        ReflectionHelpers.setField(activity.get(),"settingsCategory",SettingsCategory.ADVANCED)
-        ReflectionHelpers.setField(activity.get(),"setupError",null)
-        ReflectionHelpers.callInstanceMethod<Unit>(activity.get(),"render"); idle()
-        assertNull(findText(activity.get().window.decorView,activity.get().getString(com.shilapi.xcertplay.host.R.string.settings_cluster_player_mode)))
-        // A restored/saved selection must always offer an escape back to Map.
-        ClusterPlayerSettings.save(context, true)
-        ReflectionHelpers.callInstanceMethod<Unit>(activity.get(), "render"); idle()
-        val selector = findText(activity.get().window.decorView,
-            activity.get().getString(com.shilapi.xcertplay.host.R.string.settings_cluster_player_mode))!!
-        assertTrue((selector as android.widget.TextView).text.toString().contains(
-            activity.get().getString(com.shilapi.xcertplay.host.R.string.settings_cluster_player)))
-        selector.performClick(); idle()
-        val dialog = org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog()
-        dialog.listView.performItemClick(null, 0, 0)
-        dialog.getButton(android.content.DialogInterface.BUTTON_POSITIVE).performClick(); idle()
-        assertFalse(ClusterPlayerSettings.selected(context))
-        assertFalse(ClusterPlayerSettings.enabled(context))
-        assertNull(findText(activity.get().window.decorView,
-            activity.get().getString(com.shilapi.xcertplay.host.R.string.settings_cluster_player_mode)))
-        activity.pause().stop().destroy()
-    }
-
     @Test fun staticBackgroundIsDefaultAndTitleLayoutIsReusedDuringProgressFrames() {
         assertFalse(com.shilapi.xcertplay.airplay.ClusterBackgroundSettings.motion(context))
         AirPlayPersistence.saveClusterMapEnabled(context,true)
@@ -239,42 +213,6 @@ class ClusterPlayerTest {
         activity.pause().stop().destroy();first.recycle();later.recycle();art.recycle()
     }
 
-    @Test fun diLink3OffersPlayerBeforeItsProjectionDisplayExists() {
-        AirPlayPersistence.saveClusterMapEnabled(context,true)
-        com.shilapi.xcertplay.setup.DiLinkGeneration.save(context,com.shilapi.xcertplay.setup.DiLinkGeneration.DILINK_3)
-        val activity=Robolectric.buildActivity(DiPlayActivity::class.java,
-            Intent(context,DiPlayActivity::class.java).putExtra("page","settings")).setup().visible()
-        ReflectionHelpers.setField(activity.get(),"settingsCategory",SettingsCategory.ADVANCED)
-        ReflectionHelpers.setField(activity.get(),"setupError",null)
-        ReflectionHelpers.callInstanceMethod<Unit>(activity.get(),"render");idle()
-        assertNotNull(findText(activity.get().window.decorView,activity.get().getString(com.shilapi.xcertplay.host.R.string.settings_cluster_player_mode)))
-        activity.pause().stop().destroy()
-    }
-
-    @Test fun settingsCapturesSpanishCompactFullAndArabic() {
-        AirPlayPersistence.saveAdbClusterEnabled(context,true)
-        AirPlayPersistence.saveClusterMapEnabled(context,true)
-        ClusterPlayerSettings.save(context,true)
-        for ((language,width) in listOf("es" to 800,"es" to 1280,"ar" to 1280)) {
-            RuntimeEnvironment.setQualifiers("$language-${if(language=="ar") "ldrtl-" else ""}w${width}dp-h1200dp-mdpi")
-            val activity=Robolectric.buildActivity(DiPlayActivity::class.java,
-                Intent(context,DiPlayActivity::class.java).putExtra("page","settings")).setup().visible()
-            ReflectionHelpers.setField(activity.get(),"settingsCategory",SettingsCategory.ADVANCED)
-            ReflectionHelpers.setField(activity.get(),"setupError",null)
-            val config=Configuration(activity.get().resources.configuration).apply { fontScale=1.5f }
-            @Suppress("DEPRECATION") activity.get().resources.updateConfiguration(config,activity.get().resources.displayMetrics)
-            ReflectionHelpers.callInstanceMethod<Unit>(activity.get(),"render"); idle()
-            val decor = activity.get().window.decorView
-            decor.measure(View.MeasureSpec.makeMeasureSpec(width,View.MeasureSpec.EXACTLY),View.MeasureSpec.makeMeasureSpec(1200,View.MeasureSpec.EXACTLY))
-            decor.layout(0,0,width,1200)
-            val target = findText(decor,activity.get().getString(com.shilapi.xcertplay.host.R.string.settings_cluster_player_mode))
-            assertNotNull("Mode selector must be present",target)
-            target!!.requestRectangleOnScreen(Rect(0,-80,target.width,650),true)
-            idle()
-            capture(decor,width,1200,"settings-$language-$width")
-            activity.pause().stop().destroy()
-        }
-    }
     @Test fun vehicleReadoutStopsWhenHiddenExpiresAndIgnoresLateCallbacks() {
         AirPlayPersistence.saveClusterMapEnabled(context,true)
         ClusterPlayerSettings.save(context,true)

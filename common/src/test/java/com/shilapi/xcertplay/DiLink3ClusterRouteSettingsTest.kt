@@ -44,23 +44,6 @@ class DiLink3ClusterRouteSettingsTest {
         CarPlayBackgroundSession.clear()
     }
 
-    @Test fun platform21OnDiLink3ShowsTheWarningInsteadOfTheSwitchesAndTurningItOffClearsBoth() {
-        DiLinkGeneration.save(activity, DiLinkGeneration.DILINK_3)
-        AirPlayPersistence.saveLegacyClusterEnabled(activity, true)
-        renderAdvanced()
-
-        assertFalse(hasText(R.string.platform21_cluster_mode))
-        assertFalse(hasText(R.string.adb_cluster_activity_mode))
-        assertTrue(hasText(R.string.setup_cluster_route_conflict))
-        views(page).filterIsInstance<Button>().single { it.text == activity.getString(R.string.setup_cluster_route_turn_off) }
-            .performClick()
-        shadowOf(Looper.getMainLooper()).idle()
-
-        assertFalse(AirPlayPersistence.loadDiLink4ClusterRouteEnabled(activity))
-        assertFalse(AirPlayPersistence.loadLegacyClusterEnabled(activity))
-        assertFalse(AirPlayPersistence.loadAdbClusterEnabled(activity))
-    }
-
     @Test fun diLink3WithNeitherRouteOffersNeitherSwitch() {
         DiLinkGeneration.save(activity, DiLinkGeneration.DILINK_3)
         AirPlayPersistence.saveClusterMapEnabled(activity, true)
@@ -68,16 +51,6 @@ class DiLink3ClusterRouteSettingsTest {
 
         assertFalse(hasText(R.string.platform21_cluster_mode))
         assertFalse(hasText(R.string.adb_cluster_activity_mode))
-        assertFalse(hasText(R.string.setup_cluster_route_conflict))
-    }
-
-    @Test fun diLink4KeepsBothSwitches() {
-        installBydCarSettings(activity)
-        DiLinkGeneration.save(activity, DiLinkGeneration.DILINK_4)
-        renderAdvanced()
-
-        assertTrue(hasText(R.string.platform21_cluster_mode))
-        assertTrue(hasText(R.string.adb_cluster_activity_mode))
         assertFalse(hasText(R.string.setup_cluster_route_conflict))
     }
 

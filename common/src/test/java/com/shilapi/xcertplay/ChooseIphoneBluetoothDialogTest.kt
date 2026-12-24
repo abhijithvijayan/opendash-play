@@ -139,35 +139,6 @@ class ChooseIphoneBluetoothDialogTest {
         assertFalse(adapter.isEnabled)
     }
 
-    // The way a driver tries the switch: turn it on, turn Bluetooth off in Android's settings, come back.
-    @Test fun aRadioTurnedOffAfterTheSwitchWentOnStaysOff() {
-        val adapter = BluetoothAdapter.getDefaultAdapter()
-        shadowOf(adapter).setEnabled(true)
-        val controller = Robolectric.buildActivity(DiPlayActivity::class.java).setup()
-        val screen = controller.get().also { activity = it }
-        automaticBluetoothSwitch(screen).isChecked = true
-        awaitTurnOn()
-        controller.pause()
-        shadowOf(adapter).setEnabled(false)
-        controller.resume()
-        awaitTurnOn()
-        assertFalse(adapter.isEnabled)
-        assertEquals("left off, it was turned off while the head unit was awake", BydBluetoothSuspend.lastTurnOn)
-    }
-
-    // Settings and the home page are one activity, so no return to DiPlay comes before "Choose iPhone".
-    @Test fun turningTheSwitchOnTurnsBluetoothOnAtOnceAndTurningItOffDoesNothing() {
-        val adapter = BluetoothAdapter.getDefaultAdapter()
-        shadowOf(adapter).setEnabled(false)
-        val control = automaticBluetoothSwitch(open())
-        control.isChecked = true
-        awaitTurnOn()
-        assertTrue(adapter.isEnabled)
-        control.isChecked = false
-        assertTrue(turnOnThreads().isEmpty())
-        assertTrue(adapter.isEnabled)
-    }
-
     // A settings backup can turn the switch on as well.
     @Test fun aRadioTurnedOffAfterABackupTurnedTheSwitchOnStaysOff() {
         assumeTrue("the backup page needs a network", SettingsBackupServer.addressCandidates().isNotEmpty())
@@ -187,14 +158,6 @@ class ChooseIphoneBluetoothDialogTest {
         controller.resume()
         awaitTurnOn()
         assertFalse(adapter.isEnabled)
-    }
-
-    private fun automaticBluetoothSwitch(screen: DiPlayActivity): Switch {
-        val page = LinearLayout(screen)
-        ReflectionHelpers.callInstanceMethod<Unit>(screen, "connectionSettings",
-            ClassParameter.from(LinearLayout::class.java, page))
-        return descendants(page).filterIsInstance<Switch>()
-            .single { it.contentDescription == screen.getString(R.string.settings_bluetooth_auto_on) }
     }
 
     @Test fun withoutAutomaticBluetoothNothingLooksAtTheRadio() {

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="settings_overview">Огляд</string>
-    <string name="settings_overview_subtitle">Головне для зручної та надійної поїздки.</string>
+    <string name="settings_overview_subtitle">Те, що ви можете захотіти змінити. Усе інше — у розділі «Додатково».</string>
     <string name="settings_your_setup">Ваше налаштування</string>
     <string name="settings_quick_settings">Швидкі налаштування</string>
     <string name="settings_display">Екран</string>
@@ -10,9 +10,9 @@
     <string name="settings_advanced">Додатково</string>
     <string name="settings_more">Більше</string>
     <string name="settings_swipe_advanced">Додатково (експериментально)</string>
-    <string name="settings_advanced_subtitle">Експериментальні та залежні від автомобіля параметри для досвідчених користувачів</string>
+    <string name="settings_advanced_subtitle">Запасне підключення, зображення, звук та інші налаштування, які більшості не потрібні</string>
     <string name="settings_advanced_caution_title">Змінюйте обережно</string>
-    <string name="settings_advanced_caution_description">Ці функції можуть залежати від прошивки автомобіля, доступу ADB або експериментальної поведінки CarPlay. Повсякденні налаштування розміщено в категоріях вище.</string>
+    <string name="settings_advanced_caution_description">Зміна тут може завадити CarPlay підключитися або нормально працювати. У такому разі поверніть як було.</string>
     <string name="settings_search">Пошук</string>
     <string name="settings_open_category">Відкрити налаштування: %1$s</string>
     <string name="settings_ready_connected">CarPlay активний. Зміни, що потребують перепідключення, буде позначено.</string>

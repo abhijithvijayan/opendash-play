@@ -171,6 +171,8 @@ open class CarPlayHostActivity : ComponentActivity() {
     private var projectionWaiting: ProjectionWaitingView? = null
     private var connectionInstructionsView: TextView? = null
     private var connectionHelpView: TextView? = null
+    private var notConnectedButton: DiPlayButton? = null
+    private val notConnectedCheck = Runnable { showNotConnectedCause() }
     private var wifiRecoveryButton: View? = null
     private var reconnectAttempts = 0
     private val siriKey = WheelSiriKey()
@@ -431,7 +433,7 @@ open class CarPlayHostActivity : ComponentActivity() {
     private var picturePanelGeneration = 0
     private var gestureOverlay: View? = null
     private var settingsMenu: View? = null
-    private var settingsMenuCategoryKey = "connection"
+    private var settingsMenuCategoryKey = SCOOTER_MENU_PAGE
     private var settingsMenuContentScroll: ScrollView? = null
     // The [settingsMenuState] the built menu's controls show, or null once they may show something else.
     // Values, not a hash: a collision would show a discarded edit. It holds the fields' own strings.
@@ -2281,9 +2283,18 @@ open class CarPlayHostActivity : ComponentActivity() {
             startupRetryButton = this
         }
         panel.addView(retry, LinearLayout.LayoutParams(dp(300), dp(64)).apply { bottomMargin = dp(12) })
+        val openBluetooth = DiPlayButton(this).apply {
+            text = getString(R.string.open_bluetooth)
+            visibility = View.GONE
+            setOnClickListener {
+                runCatching { startActivity(Intent(android.provider.Settings.ACTION_BLUETOOTH_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+            }
+            notConnectedButton = this
+        }
+        panel.addView(openBluetooth, LinearLayout.LayoutParams(dp(300), dp(64)).apply { bottomMargin = dp(12) })
         val back = DiPlayButton(this).apply {
-            text = getString(R.string.back_to_diplay)
-            setOnClickListener { showDiPlayHome() }
+            text = getString(R.string.settings)
+            setOnClickListener { showDiPlayHome("settings") }
         }
         panel.addView(back, LinearLayout.LayoutParams(dp(300), dp(64)))
         val gestureHint = TextView(this).apply {
@@ -2304,6 +2315,7 @@ open class CarPlayHostActivity : ComponentActivity() {
             back.style(DiPlayButtonKind.PRIMARY, buttonPalette, overlay = false)
             retry.style(DiPlayButtonKind.SECONDARY, buttonPalette, overlay = false)
             recovery.style(DiPlayButtonKind.SECONDARY, buttonPalette, overlay = false)
+            openBluetooth.style(DiPlayButtonKind.SECONDARY, buttonPalette, overlay = false)
         }
         paintWaitingScreen()
         viewport.addView(panel, FrameLayout.LayoutParams(-1, -2, Gravity.CENTER))
@@ -2325,7 +2337,7 @@ open class CarPlayHostActivity : ComponentActivity() {
             fun spacing(short: Float, regular: Float) = dp(size(short, regular).toInt())
             val availableWidth = viewport.width - viewport.paddingLeft - viewport.paddingRight - dp(48)
             val buttonWidth = minOf(dp(300), availableWidth.coerceAtLeast(dp(48)))
-            for (button in listOf(back, recovery, retry)) {
+            for (button in listOf(back, recovery, retry, openBluetooth)) {
                 if (button.layoutParams.width != buttonWidth) {
                     button.layoutParams = button.layoutParams.apply { width = buttonWidth }
                 }
@@ -2342,7 +2354,7 @@ open class CarPlayHostActivity : ComponentActivity() {
             instructions.setPadding(0, spacing(8f, 14f), 0, spacing(12f, 24f))
             help.textSize = size(15f, 17f)
             help.setPadding(0, spacing(8f, 14f), 0, spacing(12f, 24f))
-            for (button in listOf(back, recovery, retry)) {
+            for (button in listOf(back, recovery, retry, openBluetooth)) {
                 button.textSize = size(17f, 18f)
                 button.layoutParams = button.layoutParams.apply { this.height = spacing(50f, 64f) }
             }
@@ -3392,8 +3404,7 @@ open class CarPlayHostActivity : ComponentActivity() {
             ).apply { topMargin = dp(24) },
         )
 
-        content.addView(
-            buildStepSliderSection(
+        val sizeSlider = buildStepSliderSection(
                 title = getString(R.string.physical_length),
                 values = (
                     AirPlayDisplaySettings.MIN_WIDTH_PHYSICAL_MM..
@@ -3406,12 +3417,7 @@ open class CarPlayHostActivity : ComponentActivity() {
                     widthPhysicalMm = value
                     updateResolutionMenu()
                 },
-            ),
-            LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT,
-            ).apply { topMargin = dp(16) },
-        )
+            )
 
         val hevcRow = DisplaySettingsSection.createHevcRow(
             context = this,
@@ -3575,8 +3581,38 @@ open class CarPlayHostActivity : ComponentActivity() {
             ).apply { topMargin = dp(30) },
         )
 
+        // On the scooter the menu is one short page: the size, the Wi-Fi reset, Settings and Exit.
+        val scooterPage = LinearLayout(this).apply {
+            tag = SCOOTER_MENU_PAGE
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
+            setPadding(dp(SWIPE_CHROME_PADDING_DP), dp(SWIPE_CONTENT_TOP_PADDING_DP),
+                dp(SWIPE_CHROME_PADDING_DP), dp(SWIPE_CONTENT_BOTTOM_PADDING_DP))
+        }
+        scooterPage.addView(sizeSlider, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(12) })
+        scooterPage.addView(DiPlayButton(this).apply {
+            text = getString(R.string.reset_carplay_wi_fi)
+            textSize = 17f
+            minHeight = dp(52)
+            style(DiPlayButtonKind.SECONDARY, overlayPalette, overlay = true)
+            setOnClickListener { leaveSettingsMenu { showDiPlayHome("wireless-recovery") } }
+        }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+            .apply { topMargin = dp(24) })
+        for (button in listOf(openDiPlaySettingsButton, exitApplicationButton)) {
+            val params = button.layoutParams
+            (button.parent as? ViewGroup)?.removeView(button)
+            scooterPage.addView(button, params)
+        }
+        // The upstream pages stay in the layout, hidden, so the controls keep their state; nothing leads to them.
+        val upstreamPages = LinkedHashMap(pages)
+        pages.clear()
+        pages[SCOOTER_MENU_PAGE] = scooterPage
+        pages.putAll(upstreamPages)
+        val shownCategories = listOf(SCOOTER_MENU_PAGE to R.string.carplay_settings)
+
         val pageHost = FrameLayout(this)
-        val selectedPage = settingsMenuCategoryKey.takeIf(pages::containsKey) ?: "connection"
+        val selectedPage = SCOOTER_MENU_PAGE
         settingsMenuCategoryKey = selectedPage
         pages.forEach { (key, page) ->
             page.visibility = if (key == selectedPage) View.VISIBLE else View.GONE
@@ -3626,10 +3662,10 @@ open class CarPlayHostActivity : ComponentActivity() {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(SWIPE_CHROME_PADDING_DP), dp(SWIPE_CHROME_PADDING_DP),
                 dp(SWIPE_CHROME_PADDING_DP), dp(SWIPE_CHROME_PADDING_DP))
-            categories.forEachIndexed { index, (key, title) ->
+            shownCategories.forEachIndexed { index, (key, title) ->
                 addView(categoryButton(key, title), LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
-                    if (index < categories.lastIndex) bottomMargin = dp(SWIPE_ACTION_GAP_DP)
+                    if (index < shownCategories.lastIndex) bottomMargin = dp(SWIPE_ACTION_GAP_DP)
                 })
             }
         }
@@ -3642,17 +3678,17 @@ open class CarPlayHostActivity : ComponentActivity() {
             orientation = LinearLayout.HORIZONTAL
             setPadding(dp(SWIPE_CHROME_PADDING_DP), dp(SWIPE_ACTION_GAP_DP),
                 dp(SWIPE_CHROME_PADDING_DP), dp(SWIPE_ACTION_GAP_DP))
-            categories.forEachIndexed { index, (key, title) ->
+            shownCategories.forEachIndexed { index, (key, title) ->
                 addView(categoryButton(key, title), LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
-                    if (index < categories.lastIndex) marginEnd = dp(SWIPE_ACTION_GAP_DP)
+                    if (index < shownCategories.lastIndex) marginEnd = dp(SWIPE_ACTION_GAP_DP)
                 })
             }
         }
         chips = object : HorizontalScrollView(this) {
             override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
                 super.onLayout(changed, left, top, right, bottom)
-                val selectedIndex = categories.indexOfFirst { it.first == settingsMenuCategoryKey }
+                val selectedIndex = shownCategories.indexOfFirst { it.first == settingsMenuCategoryKey }
                 if (selectedIndex >= 0) {
                     scrollTo((chipRow.getChildAt(selectedIndex).left - dp(SWIPE_CHROME_PADDING_DP))
                         .coerceAtLeast(0), 0)
@@ -3667,12 +3703,16 @@ open class CarPlayHostActivity : ComponentActivity() {
         var railShown: Boolean? = null
         overlay.fitNavigation = { panelWidth ->
             val showRail = panelWidth >= dp(SWIPE_CATEGORY_RAIL_MIN_WIDTH_DP)
+            val onePage = shownCategories.size == 1
             if (railShown != showRail) {
                 railShown = showRail
                 body.removeAllViews()
                 (scroll.parent as? ViewGroup)?.removeView(scroll)
                 body.orientation = if (showRail) LinearLayout.HORIZONTAL else LinearLayout.VERTICAL
-                if (showRail) {
+                if (onePage) {
+                    body.orientation = LinearLayout.VERTICAL
+                    body.addView(scroll, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+                } else if (showRail) {
                     body.addView(railScroll, LinearLayout.LayoutParams(dp(SWIPE_CATEGORY_RAIL_WIDTH_DP),
                         ViewGroup.LayoutParams.MATCH_PARENT))
                     body.addView(scroll, LinearLayout.LayoutParams(0,
@@ -5879,6 +5919,9 @@ open class CarPlayHostActivity : ComponentActivity() {
         // This is a new attempt: a stop left by a blocked start must not hide its failure or its end.
         startupRetryStopped = false
         startupRetryButton?.visibility = View.GONE
+        notConnectedButton?.visibility = View.GONE
+        mainHandler.removeCallbacks(notConnectedCheck)
+        mainHandler.postDelayed(notConnectedCheck, NotConnectedCause.AFTER_MILLIS)
         val controllerGeneration = restartGeneration
         // Settings → Connection can change the target while this screen stays open (#696).
         mfiTarget = AirPlayPersistence.loadMfiTarget(this)
@@ -6651,6 +6694,11 @@ open class CarPlayHostActivity : ComponentActivity() {
     private fun openSettingsMenu() {
         cancelTemporarySystemBars()
         if (menuOpen) return
+        // Never on the move: OpenDash's riding signal comes over the projection link.
+        if (!OpenDashPlay.menuAllowed(OpenDashLink.vehicle)) {
+            appendLog("CarPlay menu not opened: the scooter is moving")
+            return
+        }
         releaseCarPlayTouches()
         loadPersistedSettings()
         settingsBaseline = captureSettingsBaseline()
@@ -7262,6 +7310,36 @@ open class CarPlayHostActivity : ComponentActivity() {
         else -> R.string.use_a_usb_data_cable_and_unlock_your_iphone_allow_trust_an
     })
 
+    /** About 30 s after a start with no picture yet: one likely cause and one button (NotConnectedCause). */
+    private fun showNotConnectedCause() {
+        if (isFinishing || isDestroyed || menuOpen || connectionPanel?.visibility != View.VISIBLE) return
+        val saved = DiPlayPreferences.phoneAddress(this)
+        val paired = saved != null && runCatching {
+            val adapter = getSystemService(android.bluetooth.BluetoothManager::class.java)?.adapter
+            adapter == null || adapter.bondedDevices.any { it.address == saved }
+        }.getOrDefault(true)
+        val cause = NotConnectedCause.of(
+            pairedIphone = paired,
+            wifiResetRequired = wifiRecoveryButton?.visibility == View.VISIBLE,
+            noPicture = noPictureShown,
+        )
+        appendLog("Not connected after ${NotConnectedCause.AFTER_MILLIS / 1000} s: $cause")
+        connectionInstructionsView?.visibility = View.GONE
+        connectionHelpView?.apply {
+            visibility = View.VISIBLE
+            text = getString(when (cause) {
+                NotConnectedCause.PAIR_IPHONE -> R.string.not_connected_pair_iphone
+                NotConnectedCause.RESET_WIFI -> R.string.connection_help_reset_wifi
+                NotConnectedCause.NO_PICTURE -> R.string.not_connected_no_picture
+                NotConnectedCause.KEEP_IPHONE_READY -> R.string.not_connected_keep_iphone_ready
+            })
+        }
+        notConnectedButton?.visibility = if (cause == NotConnectedCause.PAIR_IPHONE) View.VISIBLE else View.GONE
+        wifiRecoveryButton?.visibility = if (cause == NotConnectedCause.RESET_WIFI) View.VISIBLE else View.GONE
+        startupRetryButton?.visibility = if (cause == NotConnectedCause.NO_PICTURE ||
+            cause == NotConnectedCause.KEEP_IPHONE_READY) View.VISIBLE else View.GONE
+    }
+
     private fun showConnectionHelp(failure: CarPlayStatus.Failed?) {
         connectionInstructionsView?.visibility = if (failure == null) View.VISIBLE else View.GONE
         connectionHelpView?.apply {
@@ -7533,6 +7611,7 @@ open class CarPlayHostActivity : ComponentActivity() {
         const val SETTINGS_SWIPE_HOLD_MILLIS = 80L
         const val MAX_SETTINGS_MENU_WIDTH_DP = 720
         const val SWIPE_PANEL_MARGIN_DP = 16
+        private const val SCOOTER_MENU_PAGE = "scooter"
         const val SWIPE_PANEL_RADIUS_DP = 28
         const val SWIPE_PANEL_ELEVATION_DP = 24
         const val SWIPE_PANEL_HEIGHT_PERCENT = 94

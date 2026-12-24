@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="settings_overview">概览</string>
-    <string name="settings_overview_subtitle">舒适、可靠驾驶的基本设置。</string>
+    <string name="settings_overview_subtitle">你可能想更改的设置。其余设置都在“高级”中。</string>
     <string name="settings_your_setup">你的设置</string>
     <string name="settings_quick_settings">快捷设置</string>
     <string name="settings_display">显示</string>
@@ -10,9 +10,9 @@
     <string name="settings_advanced">高级</string>
     <string name="settings_more">更多</string>
     <string name="settings_swipe_advanced">高级（实验性）</string>
-    <string name="settings_advanced_subtitle">面向有经验用户的实验性及车型专用设置</string>
+    <string name="settings_advanced_subtitle">备用连接、画面、声音以及大多数骑手用不到的其他设置</string>
     <string name="settings_advanced_caution_title">请谨慎更改</string>
-    <string name="settings_advanced_caution_description">这些功能可能取决于车辆固件、ADB 权限或 CarPlay 的实验性行为。日常设置位于上方各类别中。</string>
+    <string name="settings_advanced_caution_description">此处的更改可能导致 CarPlay 无法连接或无法正常运行。如果发生这种情况，请改回原样。</string>
     <string name="settings_search">搜索</string>
     <string name="settings_open_category">打开%1$s设置</string>
     <string name="settings_ready_connected">CarPlay 正在运行。需要重新连接的更改会特别说明。</string>
