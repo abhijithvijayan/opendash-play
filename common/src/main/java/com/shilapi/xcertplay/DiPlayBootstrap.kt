@@ -76,7 +76,8 @@ internal object DiPlayPreferences {
     }
     fun autoConnectWireless(context: Context) =
         defaultConnectionMode(context).wireless(AirPlayPersistence.loadWirelessEnabled(context))
-    fun autoConnect(context: Context) = prefs(context).getBoolean("auto_connect", false)
+    /** On unless the rider turned it off: opening the app is how a rider asks for CarPlay. */
+    fun autoConnect(context: Context) = prefs(context).getBoolean("auto_connect", true)
     fun saveAutoConnect(context: Context, value: Boolean) {
         prefs(context).edit().putBoolean("auto_connect", value).apply()
     }

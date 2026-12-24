@@ -57,8 +57,9 @@ class StartupPhonePickerLifecycleTest {
         ReflectionHelpers.setField(CarPlayScreen, "open", null)
         AirPlayPersistence.saveWirelessHotspotMode(context, WirelessHotspotMode.EXISTING_WIFI)
         DiPlayPreferences.saveAskWhichIphone(context, true)
-        // DiPlay opens on its home page, where Connect when DiPlay opens runs, not on the setup guide.
         SetupGuide.markSeen(context)
+        // Each test starts its own connection, so the one on opening stays out of the way.
+        DiPlayPreferences.saveAutoConnect(context, false)
 
         controller = Robolectric.buildActivity(DiPlayActivity::class.java)
         activity = controller.get()

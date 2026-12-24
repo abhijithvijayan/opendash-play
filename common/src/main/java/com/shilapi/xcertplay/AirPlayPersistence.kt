@@ -17,6 +17,7 @@ import com.shilapi.xcertplay.airplay.SafeAreaRect
 import com.shilapi.xcertplay.orchestration.ManualHotspotBand
 import com.shilapi.xcertplay.orchestration.ManualHotspotSecurity
 import com.shilapi.xcertplay.orchestration.MfiTarget
+import com.shilapi.xcertplay.orchestration.ManualHotspotValidation
 import com.shilapi.xcertplay.orchestration.WirelessHotspotMode
 import com.shilapi.xcertplay.network.WifiP2pChannels
 import com.shilapi.xcertplay.transport.LockdownPairRecord
@@ -56,6 +57,7 @@ object AirPlayPersistence {
     private const val KEY_NAVIGATION_STREAM_TYPE = "navigation_stream_type"
     private const val KEY_WIRELESS_ENABLED = "wireless_enabled"
     private const val KEY_WIRELESS_HOTSPOT_MODE = "wireless_hotspot_mode"
+    private const val KEY_WIFI_DIRECT_DEFAULT_APPLIED = "wifi_direct_default_applied"
     private const val KEY_WIFI_P2P_PREFERRED_CHANNEL = "wifi_p2p_preferred_channel"
     /** Read by CarPlayController in the shared module under the same name. */
     const val KEY_WIFI_DIRECT_SCAN_PAUSE = "wifi_direct_scan_pause"
@@ -457,8 +459,18 @@ object AirPlayPersistence {
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val stored = prefs.getString(KEY_WIRELESS_HOTSPOT_MODE, null)
         val mode = WirelessHotspotMode.entries.firstOrNull { it.name == stored }
-            ?: WirelessHotspotMode.MANUAL
-        val supported = if (mode == WirelessHotspotMode.LOCAL_ONLY_HOTSPOT) WirelessHotspotMode.MANUAL else mode
+            ?: WirelessHotspotMode.WIFI_P2P
+        var supported = if (mode == WirelessHotspotMode.LOCAL_ONLY_HOTSPOT) WirelessHotspotMode.MANUAL else mode
+        // Once per install: earlier versions stored the scooter's hotspot as the default for everyone,
+        // and it cannot connect without its name and password. Wi-Fi Direct needs neither. A rider who
+        // saved details keeps them, and a choice made in Settings after this is left alone.
+        if (!prefs.getBoolean(KEY_WIFI_DIRECT_DEFAULT_APPLIED, false)) {
+            prefs.edit().putBoolean(KEY_WIFI_DIRECT_DEFAULT_APPLIED, true).apply()
+            if (supported == WirelessHotspotMode.MANUAL && ManualHotspotValidation.error(
+                    loadManualHotspotSsid(context), loadManualHotspotPassphrase(context)) != null) {
+                supported = WirelessHotspotMode.WIFI_P2P
+            }
+        }
         if (stored != supported.name) saveWirelessHotspotMode(context, supported)
         return supported
     }
@@ -466,6 +478,8 @@ object AirPlayPersistence {
     fun saveWirelessHotspotMode(context: Context, mode: WirelessHotspotMode) {
         val supported = if (mode == WirelessHotspotMode.LOCAL_ONLY_HOTSPOT) WirelessHotspotMode.MANUAL else mode
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            // An explicit choice: the one-time move to Wi-Fi Direct must not undo it.
+            .putBoolean(KEY_WIFI_DIRECT_DEFAULT_APPLIED, true)
             .putString(KEY_WIRELESS_HOTSPOT_MODE, supported.name)
             .apply()
     }

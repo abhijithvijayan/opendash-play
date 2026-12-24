@@ -471,9 +471,8 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
             restoredAutomaticQuestion = true
             handler.post { if (!carPlayAlreadyOpen()) connect(true, automatic = true) }
         }
-        page = savedInstanceState?.getString("page") ?: requestedPage(intent)
-            ?: if (setupError == null && SetupGuide.shouldOpenOnLaunch(SetupGuide.seen(this),
-                    DiPlayPreferences.phoneAddress(this) != null)) "setup" else "home"
+        // The car setup guide has nothing a scooter needs, so it opens only from Settings.
+        page = savedInstanceState?.getString("page") ?: requestedPage(intent) ?: "home"
         render()
         scheduleAutomaticVehicleValidation()
         handleWirelessRecovery()
@@ -6831,6 +6830,13 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
                 }
             }
         }
+        if (wireless) {
+            val paired = pairedDevices()
+            StartupPhonePicker.onlyIphone(paired.map { it.second }, DiPlayPreferences.phoneAddress(this))?.let { address ->
+                val device = paired.first { it.second.address == address }.first
+                DiPlayPreferences.savePhone(this, device.address, device.name ?: "iPhone")
+            }
+        }
         if (wireless && DiPlayPreferences.phoneAddress(this) == null) {
             pendingWireless = true; choosePhone(); return
         }
@@ -6883,13 +6889,17 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
                 }
                 .setNegativeButton(getString(R.string.later), null).showHomeDialog(); return
         }
-        val devices = runCatching { adapter.bondedDevices.sortedBy { it.name ?: "" } }.getOrDefault(emptyList())
-        if (devices.isEmpty()) {
+        val bonded = runCatching { adapter.bondedDevices.sortedBy { it.name ?: "" } }.getOrDefault(emptyList())
+        if (bonded.isEmpty()) {
             appDialogBuilder().setTitle(getString(R.string.pair_your_iphone))
                 .setMessage(getString(R.string.on_your_iphone_open_settings_bluetooth_and_pair_with_the_c))
                 .setPositiveButton(getString(R.string.open_bluetooth)) { _, _ -> openBluetoothSettings() }
                 .setNegativeButton(getString(R.string.got_it), null).showHomeDialog(); return
         }
+        // Helmets and Android phones are paired with the scooter too; list them only when no iPhone is recognised.
+        val saved = DiPlayPreferences.phoneAddress(this)
+        val iphones = pairedDevices().filter { StartupPhonePicker.isIphone(it.second, saved) }.map { it.second.address }
+        val devices = bonded.filter { it.address in iphones }.ifEmpty { bonded }
         appDialogBuilder().setTitle(getString(R.string.choose_your_iphone))
             .setItems(devices.map { phoneLabel(it, devices) }.toTypedArray()) { _, index ->
                 val device = devices[index]

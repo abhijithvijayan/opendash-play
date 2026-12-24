@@ -99,6 +99,8 @@ class ExternalIntentExtrasTest {
     }
 
     private fun enableBluetoothWake() {
+        // Opening the app connects by default; these tests are about who may ask for it.
+        DiPlayPreferences.saveAutoConnect(app, false)
         DiPlayPreferences.saveConnectOnPhoneBluetooth(app, true)
         DiPlayPreferences.savePhone(app, phone, "iPhone")
         AirPlayPersistence.saveWirelessHotspotMode(app, WirelessHotspotMode.WIFI_P2P)

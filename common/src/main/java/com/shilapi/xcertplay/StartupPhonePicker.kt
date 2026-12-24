@@ -77,6 +77,16 @@ internal object StartupPhonePicker {
         return candidate.isPhone != false || candidate.address == lastUsedAddress
     }
 
+    /**
+     * The iPhone to use without asking: the only one paired, while the rider has none saved or the
+     * saved one is no longer paired. A device that gives neither the service nor a phone class is not guessed at.
+     */
+    fun onlyIphone(paired: List<Candidate>, savedAddress: String?): String? {
+        if (paired.any { it.address == savedAddress }) return null
+        val phones = paired.filter { isIphone(it, null) }
+        return phones.singleOrNull()?.takeIf { !it.uuids.isNullOrEmpty() || it.isPhone == true }?.address
+    }
+
     fun decide(paired: List<Candidate>, lastUsedAddress: String?): Decision {
         val phones = paired.filter { isIphone(it, lastUsedAddress) }
         if (phones.size < 2) return Decision.Skip
