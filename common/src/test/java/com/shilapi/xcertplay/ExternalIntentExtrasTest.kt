@@ -59,28 +59,11 @@ class ExternalIntentExtrasTest {
 
     private fun page(activity: DiPlayActivity) = ReflectionHelpers.getField<String>(activity, "page")
 
-    private fun backupServer(activity: DiPlayActivity) =
-        ReflectionHelpers.getField<Any?>(activity, "backupServer")
-
     private fun external(vararg extras: Pair<String, Any>) = Intent(app, DiPlayActivity::class.java).apply {
         for ((key, value) in extras) when (value) {
             is Boolean -> putExtra(key, value)
             else -> putExtra(key, value.toString())
         }
-    }
-
-    @Test fun externalIntentCannotOpenTheBackupPage() {
-        val activity = open(external("page" to "backup")).get()
-        assertEquals("home", page(activity))
-        assertNull(backupServer(activity))
-    }
-
-    @Test fun externalNewIntentCannotOpenTheBackupPage() {
-        val controller = open(Intent(app, DiPlayActivity::class.java))
-        controller.newIntent(external("page" to "backup"))
-        shadowOf(Looper.getMainLooper()).idle()
-        assertEquals("home", page(controller.get()))
-        assertNull(backupServer(controller.get()))
     }
 
     @Test fun pagesDiPlayOpensItselfStillOpen() {

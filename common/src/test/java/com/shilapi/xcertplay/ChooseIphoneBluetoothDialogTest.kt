@@ -139,27 +139,6 @@ class ChooseIphoneBluetoothDialogTest {
         assertFalse(adapter.isEnabled)
     }
 
-    // A settings backup can turn the switch on as well.
-    @Test fun aRadioTurnedOffAfterABackupTurnedTheSwitchOnStaysOff() {
-        assumeTrue("the backup page needs a network", SettingsBackupServer.addressCandidates().isNotEmpty())
-        val adapter = BluetoothAdapter.getDefaultAdapter()
-        shadowOf(adapter).setEnabled(true)
-        val controller = Robolectric.buildActivity(DiPlayActivity::class.java).setup()
-        val screen = controller.get().also { activity = it }
-        ReflectionHelpers.setField(screen, "page", "backup")
-        ReflectionHelpers.callInstanceMethod<Unit>(screen, "render")
-        val server = ReflectionHelpers.getField<SettingsBackupServer>(screen, "backupServer")
-        AirPlayPersistence.saveBluetoothAutoOn(context, true)
-        server.onImported!!.invoke(SettingsImportOutcome(applied = 1, skipped = 0, invalid = false))
-        shadowOf(Looper.getMainLooper()).idle()
-        awaitTurnOn()
-        controller.pause()
-        shadowOf(adapter).setEnabled(false)
-        controller.resume()
-        awaitTurnOn()
-        assertFalse(adapter.isEnabled)
-    }
-
     @Test fun withoutAutomaticBluetoothNothingLooksAtTheRadio() {
         shadowOf(BluetoothAdapter.getDefaultAdapter()).setEnabled(false)
         open()

@@ -36,7 +36,7 @@ class ConnectionFailureGuidanceTest {
 
     @Test fun aKnownCauseNamesItsOwnHelp() {
         assertEquals(R.string.connection_help_chosen_iphone_not_paired, guide(
-            "The selected iPhone is no longer paired. Choose it again in DiPlay.", known = ConnectionFailureCause.CHOSEN_IPHONE_NOT_PAIRED))
+            "The selected iPhone is no longer paired. Choose it again in OpenPlay.", known = ConnectionFailureCause.CHOSEN_IPHONE_NOT_PAIRED))
         assertEquals(R.string.on_your_iphone_open_settings_bluetooth_and_pair_with_the_c, guide(
             "No unambiguous bonded iPhone found; pair one iPhone and retry", known = ConnectionFailureCause.NO_PAIRED_IPHONE))
         assertEquals(R.string.connection_help_choose_iphone, guide(
