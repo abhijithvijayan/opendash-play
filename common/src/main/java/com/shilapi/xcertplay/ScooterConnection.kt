@@ -14,6 +14,8 @@ import com.shilapi.xcertplay.orchestration.WirelessHotspotMode
 internal object ScooterConnection {
     val TRANSPORT = CarPlayTransport.WIRELESS
     val MFI_TARGET = MfiTarget.LOCAL
+    /** The name the iPhone shows for the scooter: CarPlay's tile, the accessory and its maker. */
+    const val ACCESSORY_NAME = "OpenDash"
 
     private const val AIRPLAY_PREFS = "xcertplay_airplay"
     private const val DIPLAY_PREFS = "diplay"

@@ -89,4 +89,13 @@ class ScooterConnectionTest {
         assertEquals(false, airplay.getBoolean("wireless_enabled", true))
         assertEquals("MANUAL", airplay.getString("wireless_hotspot_mode", null))
     }
+
+    @Test fun theIphoneSeesOpenDashWhateverAnUpstreamBuildSaved() {
+        AirPlayPersistence.saveOemLabel(context, "BYD")
+        AirPlayPersistence.saveManufacturer(context, "DiPlay")
+        AirPlayPersistence.saveModel(context, "DiPlay")
+        assertEquals("OpenDash", AirPlayPersistence.loadOemLabel(context))
+        assertEquals("OpenDash", AirPlayPersistence.loadManufacturer(context))
+        assertEquals("OpenPlay", AirPlayPersistence.loadModel(context))
+    }
 }

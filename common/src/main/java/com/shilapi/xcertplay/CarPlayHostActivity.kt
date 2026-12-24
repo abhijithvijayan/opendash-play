@@ -208,7 +208,7 @@ open class CarPlayHostActivity : ComponentActivity() {
         remoteMfiServer = null,
         remoteMfiToken = null,
         identification = Iap2IdentificationConfig(
-            name = "DiPlay",
+            name = ScooterConnection.ACCESSORY_NAME,
             modelIdentifier = normalizedModel(),
             manufacturer = normalizedManufacturer(),
             serialNumber = "DIPLAY-" + DiPlayBootstrap.deviceId(airPlayIdentity).replace(":", ""),
@@ -5271,7 +5271,7 @@ open class CarPlayHostActivity : ComponentActivity() {
         appendLog(MusicOutputDiagnostics.read(AirPlayPersistence.loadMediaAudioChannel(this))
             .summary(audioOffered = !carBluetoothAudio))
         return AirPlayConfig(
-            deviceName = "DiPlay",
+            deviceName = ScooterConnection.ACCESSORY_NAME,
             deviceId = DiPlayBootstrap.deviceId(airPlayIdentity),
             btMac = DiPlayBluetooth.localAddress(this) ?: DiPlayBootstrap.deviceId(airPlayIdentity),
             sourceVersion = "950.7.1",
@@ -5283,7 +5283,7 @@ open class CarPlayHostActivity : ComponentActivity() {
             microphoneOpus = com.shilapi.xcertplay.media.OpusEncoderSupport.isAvailable(),
             manufacturer = normalizedManufacturer(),
             model = normalizedModel(),
-            oemLabel = oemLabel,
+            oemLabel = AirPlayPersistence.DEFAULT_OEM_LABEL,
             icons = listOf(loadAirPlayIcon()),
             videoInCar = com.shilapi.xcertplay.hud.BydOutputSettings.videoWhileParkedActive(this),
             mainBufferedAudio = AirPlayPersistence.loadMainBufferedAudio(this),
@@ -5314,15 +5314,7 @@ open class CarPlayHostActivity : ComponentActivity() {
 
     private fun loadAirPlayIcon(): AirPlayIcon {
         awaitMenuIconChange()
-        val customBytes = try {
-            AirPlayPersistence.loadCustomAirPlayIconFile(this)?.readBytes()
-        } catch (_: Exception) {
-            null
-        }
-        if (customBytes != null) {
-            decodeAirPlayIcon(customBytes)?.let { return it }
-            AirPlayPersistence.clearCustomAirPlayIcon(this)
-        }
+        // The tile is OpenDash's, never a car brand or a picture saved by an upstream build.
         return decodeAirPlayIcon(defaultAirPlayIconBytes())
             ?: throw IllegalStateException("Packaged AirPlay icon is invalid")
     }
@@ -5334,10 +5326,8 @@ open class CarPlayHostActivity : ComponentActivity() {
     }
 
     private fun defaultAirPlayIconBytes(): ByteArray =
-        // Shown in CarPlay's app list as the "back to the car" button.
-        resources.openRawResource(
-            CarBrandBadge.fromKey(AirPlayPersistence.loadCarBrand(this)).iconRawRes,
-        ).use { it.readBytes() }
+        // Shown in CarPlay's app list as the way back to OpenDash.
+        resources.openRawResource(R.raw.ic_opendash_home).use { it.readBytes() }
 
     /** Decodes the icon on [iconExecutor] at about the preview's size and shows it when ready. */
     private fun updateAirPlayIconPreview() {
@@ -5523,11 +5513,10 @@ open class CarPlayHostActivity : ComponentActivity() {
         }
     }
 
-    private fun normalizedManufacturer(): String =
-        manufacturer.trim().ifBlank { AirPlayPersistence.DEFAULT_MANUFACTURER }
+    // The scooter's identity is OpenDash's; the upstream fields are no longer offered.
+    private fun normalizedManufacturer(): String = AirPlayPersistence.DEFAULT_MANUFACTURER
 
-    private fun normalizedModel(): String =
-        model.trim().ifBlank { AirPlayPersistence.DEFAULT_MODEL }
+    private fun normalizedModel(): String = AirPlayPersistence.DEFAULT_MODEL
 
     private fun createMediaSink(
         videoWidth: Int,

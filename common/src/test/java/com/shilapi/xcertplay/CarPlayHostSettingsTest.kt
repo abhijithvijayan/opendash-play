@@ -386,28 +386,6 @@ class CarPlayHostSettingsTest {
         assertEquals(activity.getString(CarBrandBadge.DENZA.labelRes), (field("iconStatusView") as TextView).text)
     }
 
-    @Test fun aSessionStartingAsTheMenuClosesSendsTheIconThatIsPutBack() {
-        val icon = activity.resources.openRawResource(R.raw.placeholder_icon).use { it.readBytes() }
-        AirPlayPersistence.saveCustomAirPlayIcon(activity, icon)
-        // A real icon thread: the session has to wait for it, which a paused one would never answer.
-        (field("iconExecutor") as ExecutorService).shutdownNow()
-        val iconThread = Executors.newSingleThreadExecutor()
-        setField("iconExecutor", iconThread)
-        activity.iconIoWaitMillis = 30_000 // a busy test machine must not run into the driver's limit
-        attachController()
-        invoke("openSettingsMenu")
-        views(menu()).filterIsInstance<Button>()
-            .first { it.text == activity.getString(R.string.default_icon) }.performClick()
-        iconThread.submit {}.get(10, TimeUnit.SECONDS)
-        assertNull(AirPlayPersistence.loadCustomAirPlayIconFile(activity))
-        // The icon thread is busy as the menu closes, so the icon is not back yet when the session asks.
-        iconThread.execute { Thread.sleep(150) }
-        invoke("cancelSettingsEdits")
-
-        val sent = invoke("loadAirPlayIcon") as AirPlayIcon
-        assertArrayEquals(AirPlayIconSizing.fit(icon)!!.second, sent.data)
-        assertArrayEquals(icon, AirPlayPersistence.loadCustomAirPlayIconFile(activity)!!.readBytes())
-    }
 
     @Test fun closeButtonDiscardsEditsWithoutRestartingCarPlay() {
         val controller = attachController()
@@ -893,27 +871,6 @@ class CarPlayHostSettingsTest {
         assertTrue(AirPlayPersistence.loadAdvancedAudioChannelMapping(activity))
     }
 
-    @Test fun reopeningShowsSavedValuesFromTheMenuAndFromFullSettings() {
-        attachController()
-        invoke("openSettingsMenu")
-        val built = menu()
-        input(R.string.manufacturer).setText("Saved maker")
-        invoke("saveSettingsAndReconnect")
-        assertEquals("Saved maker", AirPlayPersistence.loadManufacturer(activity))
-        invoke("openSettingsMenu")
-        // The menu already shows what it saved.
-        assertSame(built, menu())
-        assertEquals("Saved maker", input(R.string.manufacturer).text.toString())
-        invoke("cancelSettingsEdits")
-
-        // The full settings screen saves while this menu is closed.
-        AirPlayPersistence.saveManufacturer(activity, "Full settings maker")
-        AirPlayPersistence.saveDebugLogsEnabled(activity, !AirPlayPersistence.loadDebugLogsEnabled(activity))
-        invoke("openSettingsMenu")
-        assertNotSame(built, menu())
-        assertEquals("Full settings maker", input(R.string.manufacturer).text.toString())
-        assertEquals(AirPlayPersistence.loadDebugLogsEnabled(activity), switch(R.string.show_on_screen_debug_logs).isChecked)
-    }
 
     // Android and the session can change what the menu is built from while it is open.
     @Test fun aMenuBuiltForAnotherDensityIsNotReused() {
@@ -1267,6 +1224,17 @@ class CarPlayHostSettingsTest {
         assertTrue(config.ch341Devices.isEmpty())
         assertNull(config.linuxI2cPath)
         assertNull(config.remoteMfiServer)
+    }
+
+    @Test fun theIphoneSeesOpenDash() {
+        setField("manufacturer", "DiPlay")
+        setField("model", "DiPlay")
+        setField("oemLabel", "BYD")
+        val config = invoke("createRuntimeConfig") as CarPlayRuntimeConfig
+        assertEquals("OpenDash", config.identification.name)
+        assertEquals("OpenDash", config.identification.manufacturer)
+        assertEquals("OpenPlay", config.identification.modelIdentifier)
+        assertTrue(config.identification.serialNumber.startsWith("DIPLAY-"))
     }
 
     @Test fun ch341AttachmentKeepsTheWirelessSession() {

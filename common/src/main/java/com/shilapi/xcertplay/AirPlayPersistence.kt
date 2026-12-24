@@ -165,9 +165,10 @@ object AirPlayPersistence {
     /** OpenDash Play: the scooters' 7-inch 5:3 panels are about 152 mm wide (on the 5 mm grid, 150). */
     const val SCOOTER_WIDTH_PHYSICAL_MM = 150
 
-    const val DEFAULT_MANUFACTURER = "DiPlay"
-    const val DEFAULT_MODEL = "DiPlay"
-    const val DEFAULT_OEM_LABEL = "BYD"
+    // What the iPhone shows for the scooter: OpenDash's name, never a car maker's.
+    const val DEFAULT_MANUFACTURER = ScooterConnection.ACCESSORY_NAME
+    const val DEFAULT_MODEL = "OpenPlay"
+    const val DEFAULT_OEM_LABEL = ScooterConnection.ACCESSORY_NAME
     const val DEFAULT_CAR_BRAND = "default"
     const val DEFAULT_MFI_I2C_PATH = "/dev/i2c-1"
 
@@ -702,11 +703,9 @@ object AirPlayPersistence {
             .apply()
     }
 
-    fun loadManufacturer(context: Context): String =
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            .getString(KEY_MANUFACTURER, null)
-            ?.takeIf { it.isNotBlank() }
-            ?: DEFAULT_MANUFACTURER
+    /** Always OpenDash's; a name saved by an upstream build is not read. */
+    @Suppress("UNUSED_PARAMETER")
+    fun loadManufacturer(context: Context): String = DEFAULT_MANUFACTURER
 
     fun saveManufacturer(context: Context, manufacturer: String) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
@@ -714,11 +713,8 @@ object AirPlayPersistence {
             .apply()
     }
 
-    fun loadModel(context: Context): String =
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            .getString(KEY_MODEL, null)
-            ?.takeIf { it.isNotBlank() }
-            ?: DEFAULT_MODEL
+    @Suppress("UNUSED_PARAMETER")
+    fun loadModel(context: Context): String = DEFAULT_MODEL
 
     fun saveModel(context: Context, model: String) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
@@ -726,11 +722,9 @@ object AirPlayPersistence {
             .apply()
     }
 
-    fun loadOemLabel(context: Context): String =
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            .getString(KEY_OEM_LABEL, DEFAULT_OEM_LABEL)
-            // iOS hides the car icon without a label.
-            .orEmpty().ifBlank { DEFAULT_OEM_LABEL }
+    /** The car tile's name on the iPhone: always "OpenDash" (iOS hides the tile without one). */
+    @Suppress("UNUSED_PARAMETER")
+    fun loadOemLabel(context: Context): String = DEFAULT_OEM_LABEL
 
     fun saveOemLabel(context: Context, oemLabel: String) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()

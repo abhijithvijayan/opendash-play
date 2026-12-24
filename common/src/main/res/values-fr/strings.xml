@@ -328,7 +328,7 @@
     <string name="report_android_location_to_the_iphone">Envoyer la position Android à l’iPhone</string>
     <string name="report_location_to_iphone">Envoyer la position à l’iPhone</string>
     <string name="report_saved_open_it_from_your_file_manager_to_share_it">Rapport enregistré. Ouvrez-le depuis votre gestionnaire de fichiers pour le partager.</string>
-    <string name="reports_save_to_downloads_diplay">Les rapports sont enregistrés dans Téléchargements/DiPlay.\u0020</string>
+    <string name="reports_save_to_downloads_diplay">Les rapports sont enregistrés dans Téléchargements/OpenPlay.\u0020</string>
     <string name="requesting_iphone_usb_permission">Demande de l’autorisation USB de l’iPhone</string>
     <string name="requesting_mfi_usb_permission">Demande de l’autorisation USB MFi</string>
     <string name="reset">Réinitialiser</string>

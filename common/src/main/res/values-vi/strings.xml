@@ -328,7 +328,7 @@
     <string name="report_android_location_to_the_iphone">Gửi vị trí Android cho iPhone</string>
     <string name="report_location_to_iphone">Gửi vị trí cho iPhone</string>
     <string name="report_saved_open_it_from_your_file_manager_to_share_it">Đã lưu báo cáo. Mở báo cáo từ trình quản lý tệp để chia sẻ.</string>
-    <string name="reports_save_to_downloads_diplay">Báo cáo được lưu vào Downloads/DiPlay.\u0020</string>
+    <string name="reports_save_to_downloads_diplay">Báo cáo được lưu vào Downloads/OpenPlay.\u0020</string>
     <string name="requesting_iphone_usb_permission">Đang yêu cầu quyền USB cho iPhone</string>
     <string name="requesting_mfi_usb_permission">Đang yêu cầu quyền USB cho MFi</string>
     <string name="reset">Đặt lại</string>

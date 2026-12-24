@@ -325,7 +325,7 @@
     <string name="report_android_location_to_the_iphone">向 iPhone 回報 Android 位置</string>
     <string name="report_location_to_iphone">向 iPhone 回報位置</string>
     <string name="report_saved_open_it_from_your_file_manager_to_share_it">報告已儲存。在檔案管理器中開啟即可分享。</string>
-    <string name="reports_save_to_downloads_diplay">報告會儲存至 Downloads/DiPlay。</string>
+    <string name="reports_save_to_downloads_diplay">報告會儲存至 Downloads/OpenPlay。</string>
     <string name="requesting_iphone_usb_permission">正在要求 iPhone USB 權限</string>
     <string name="requesting_mfi_usb_permission">正在要求 MFi USB 權限</string>
     <string name="reset">重設</string>
