@@ -143,8 +143,33 @@ jobs:
             echo "keyPassword=$KEY_PASSWORD"
           } > "$RUNNER_TEMP/signing/key.properties"
 
+      # CarPlay needs an accessory identity (upstream: "recovered from public
+      # firmware", the same files DiPlay's own releases carry). Kept in the
+      # release environment's secrets, never in the repository.
+      - name: CarPlay identity from the environment's secrets
+        env:
+          MFI_IDENTITY: ${{ secrets.MFI_IDENTITY_PK8_BASE64 }}
+          MFI_CERTIFICATE: ${{ secrets.MFI_CERTIFICATE_P7B_BASE64 }}
+        run: |
+          if [ -z "$MFI_IDENTITY" ] || [ -z "$MFI_CERTIFICATE" ]; then
+            echo "::error::The release environment is missing MFI_IDENTITY_PK8_BASE64 or MFI_CERTIFICATE_P7B_BASE64."
+            exit 1
+          fi
+          mkdir -p "$RUNNER_TEMP/carplay/offline-mfi"
+          printf '%s' "$MFI_IDENTITY" | base64 --decode > "$RUNNER_TEMP/carplay/offline-mfi/identity.pk8"
+          printf '%s' "$MFI_CERTIFICATE" | base64 --decode > "$RUNNER_TEMP/carplay/offline-mfi/certificate.p7b"
+          test -s "$RUNNER_TEMP/carplay/offline-mfi/identity.pk8" && test -s "$RUNNER_TEMP/carplay/offline-mfi/certificate.p7b"
+
       - name: Build the release
-        run: ./gradlew :mobile:assembleRelease -PopendashKeyProperties="$RUNNER_TEMP/signing/key.properties" --no-daemon --stacktrace
+        run: DIPLAY_AUTH_ASSETS_DIR="$RUNNER_TEMP/carplay" ./gradlew :mobile:assembleRelease -PopendashKeyProperties="$RUNNER_TEMP/signing/key.properties" --no-daemon --stacktrace
+
+      - name: The build carries the CarPlay identity
+        run: |
+          APK="$(ls mobile/build/outputs/apk/release/*.apk | head -1)"
+          for f in identity.pk8 certificate.p7b; do
+            unzip -p "$APK" "assets/offline-mfi/$f" | cmp -s - "$RUNNER_TEMP/carplay/offline-mfi/$f" \
+              || { echo "::error::assets/offline-mfi/$f is missing from the APK or differs."; exit 1; }
+          done
 
       - name: Check the signer, package and version, and name the asset
         env:
@@ -193,9 +218,9 @@ jobs:
             echo "- sha256: \`$(cut -d' ' -f1 dist/SHA256SUMS.txt)\`"
           } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Remove the signing key
+      - name: Remove the signing key and the CarPlay identity
         if: always()
-        run: rm -rf "$RUNNER_TEMP/signing"
+        run: rm -rf "$RUNNER_TEMP/signing" "$RUNNER_TEMP/carplay"
 
       - name: Keep the signed build for the draft
         id: upload

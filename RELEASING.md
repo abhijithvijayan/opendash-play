@@ -47,6 +47,8 @@ To build the same APK locally:
 ```
 
 The release build leaves R8 off; `-PopendashMinify=true` turns it on, to be tried on a scooter first.
-It is the source build: no runtime authentication assets (`DIPLAY_AUTH_ASSETS_DIR`, see
-`docs/BUILD.md`) are given to CI, so wireless CarPlay without an adapter needs them supplied some
-other way.
+CI builds in the CarPlay accessory identity (`DIPLAY_AUTH_ASSETS_DIR`, see `docs/BUILD.md`): the
+`release` environment holds it as `MFI_IDENTITY_PK8_BASE64` and `MFI_CERTIFICATE_P7B_BASE64` (the
+`offline-mfi/identity.pk8` and `certificate.p7b` that DiPlay's own release APKs carry). The
+workflow writes them to a temporary folder, checks they are in the APK, and deletes them. Never
+commit them. A local build without them cannot start wireless CarPlay.
