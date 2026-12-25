@@ -32,8 +32,8 @@ android {
         minSdk = 24
         targetSdk = 37
         // OpenDash Play's own numbering; it is based on DiPlay 0.2.23 (About says so).
-        versionCode = 5
-        versionName = "0.2.3"
+        versionCode = 6
+        versionName = "0.2.4"
         // The scooter's head units are ARM; x86 only served emulators.
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
     }
