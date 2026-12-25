@@ -17,6 +17,8 @@ If you are working in this repository or in a copy of it, read this before you c
 
 `common/src/main/java/in/abhijithvijayan/opendash/projection/ProjectionContract.kt` is a verbatim copy of OpenDash's `android/projection-contract`. Never edit it here alone: a change lands in OpenDash, OpenAuto and OpenPlay together. The link is a `Messenger` on OpenDash's service, guarded by the signature permission `in.abhijithvijayan.opendash.permission.PROJECTION`; only an app signed with OpenDash's key can bind. `common/src/main/java/com/shilapi/xcertplay/opendash/` holds OpenPlay's side (`OpenDashLink`, `OpenDashVehicle`, `OpenDashPlay`).
 
+The link is bound while a session runs or reconnects, while an OpenPlay screen exists and while the scooter is locked. While OpenDash says `K_LOCKED`, no session may run or start: `ScooterLock` decides, and every start goes through `CarPlayHostActivity.maybeStartCarPlay`, which asks it. The lock ends a session as Disconnect does, but its screen stays the owner behind the dashboard (and `DiPlaySessionService` stays up), so the unlock starts it again without opening a screen. A new way to start a session, or to open a screen for one, must meet `OpenDashLink.locked` too.
+
 ## Deliberate defaults
 
 Do not change these without the owner:

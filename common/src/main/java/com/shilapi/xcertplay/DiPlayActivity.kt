@@ -51,6 +51,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.Lifecycle
+import com.shilapi.xcertplay.opendash.OpenDashLink
 import com.shilapi.xcertplay.opendash.BluetoothPage
 import com.shilapi.xcertplay.opendash.message
 import com.shilapi.xcertplay.adb.LocalAdb
@@ -391,6 +392,7 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         `in`.abhijithvijayan.opendash.applog.AppEventLog.install(this, "openplay")
+        OpenDashLink.screenOpened(this)
         ScooterConnection.migrate(this)
         // Back on the home page finishes this activity while the session runs on, so the icon lands here.
         if (savedInstanceState == null && isLauncherIntent(intent) && CarPlayBackgroundSession.hasSession()) {
@@ -526,6 +528,7 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
 
     override fun onStart() {
         super.onStart()
+        OpenDashLink.riderBack()
         iphoneQuestionAnswered = false
         // Results from the image picker and crop screens arrive before onResume.
         enforceInterfaceSize()
@@ -630,6 +633,7 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
     }
 
     override fun onDestroy() {
+        OpenDashLink.screenClosed()
         if (isFinishing) StartupPhonePicker.coveredAutomaticQuestion = false
         // Dismissing also stops its countdown, so it cannot connect for a destroyed screen.
         startupPickerDialog?.dismiss()

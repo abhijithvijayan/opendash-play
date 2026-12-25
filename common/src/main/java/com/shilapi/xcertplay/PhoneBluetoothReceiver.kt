@@ -9,6 +9,7 @@ import android.content.pm.PackageManager
 import android.os.Build
 import android.os.SystemClock
 import android.util.Log
+import com.shilapi.xcertplay.opendash.OpenDashLink
 
 /** Optional Bluetooth wake-up path for the iPhone the user selected in connection setup. */
 class PhoneBluetoothReceiver : BroadcastReceiver() {
@@ -27,6 +28,12 @@ class PhoneBluetoothReceiver : BroadcastReceiver() {
         } ?: return
         val address = runCatching { device.address }.getOrNull() ?: return
         if (!address.equals(selected, ignoreCase = true)) return
+
+        // The dashboard's lock screen stays in front, and the iPhone is not wanted yet.
+        if (OpenDashLink.locked) {
+            PhoneWakeDiagnostics.record(context, "scooter-locked")
+            return
+        }
 
         // The car can send several ACL events during one wake-up. Commit before launching so
         // another receiver instance cannot open a second connection from the same event burst.
