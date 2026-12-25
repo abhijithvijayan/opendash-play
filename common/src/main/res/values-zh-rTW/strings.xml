@@ -1115,4 +1115,6 @@
     <string name="not_connected_pair_iphone">請先透過藍牙將 iPhone 與機車配對一次。之後 CarPlay 會自動開啟。</string>
     <string name="not_connected_no_picture">iPhone 已連線，但沒有傳送畫面。請在 iPhone 上重新啟動 CarPlay，然後再試一次。</string>
     <string name="not_connected_keep_iphone_ready">請保持 iPhone 解鎖並放在附近，開啟 Wi-Fi 和藍牙，然後再試一次。</string>
+    <string name="unlock_scooter_to_pair">請先解鎖機車，再配對手機。</string>
+    <string name="stop_to_pair">請停車後再配對手機。</string>
 </resources>

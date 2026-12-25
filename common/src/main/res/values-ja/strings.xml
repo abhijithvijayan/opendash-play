@@ -1157,4 +1157,6 @@
     <string name="not_connected_pair_iphone">一度だけiPhoneをスクーターとBluetoothでペアリングしてください。その後はCarPlayが自動で開きます。</string>
     <string name="not_connected_no_picture">iPhoneは接続しましたが映像が届きません。iPhoneでCarPlayを再起動してから、もう一度お試しください。</string>
     <string name="not_connected_keep_iphone_ready">iPhoneのロックを解除して近くに置き、Wi-FiとBluetoothをオンにしてから、もう一度お試しください。</string>
+    <string name="unlock_scooter_to_pair">スマートフォンをペアリングするには、スクーターのロックを解除してください。</string>
+    <string name="stop_to_pair">停車してからスマートフォンをペアリングしてください。</string>
 </resources>

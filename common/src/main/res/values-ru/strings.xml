@@ -1059,4 +1059,6 @@
     <string name="not_connected_pair_iphone">Один раз создайте пару iPhone со скутером по Bluetooth. После этого CarPlay будет открываться сам.</string>
     <string name="not_connected_no_picture">iPhone подключился, но не передаёт изображение. Перезапустите CarPlay на iPhone и попробуйте снова.</string>
     <string name="not_connected_keep_iphone_ready">Держите iPhone разблокированным и рядом, с включёнными Wi-Fi и Bluetooth, и попробуйте снова.</string>
+    <string name="unlock_scooter_to_pair">Разблокируйте скутер, чтобы создать пару с телефоном.</string>
+    <string name="stop_to_pair">Остановитесь, чтобы создать пару с телефоном.</string>
 </resources>

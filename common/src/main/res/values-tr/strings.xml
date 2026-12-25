@@ -1143,4 +1143,6 @@
     <string name="not_connected_pair_iphone">iPhone’unuzu skuterle Bluetooth üzerinden bir kez eşleştirin. Sonra CarPlay kendiliğinden açılır.</string>
     <string name="not_connected_no_picture">iPhone bağlandı ancak görüntü göndermedi. iPhone’da CarPlay’i yeniden başlatıp tekrar deneyin.</string>
     <string name="not_connected_keep_iphone_ready">iPhone’unuzu kilidi açık ve yakında tutun, Wi-Fi ve Bluetooth açık olsun, sonra tekrar deneyin.</string>
+    <string name="unlock_scooter_to_pair">Telefon eşlemek için skuterin kilidini açın.</string>
+    <string name="stop_to_pair">Telefon eşlemek için durun.</string>
 </resources>

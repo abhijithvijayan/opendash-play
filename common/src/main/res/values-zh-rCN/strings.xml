@@ -1115,4 +1115,6 @@
     <string name="not_connected_pair_iphone">请先通过蓝牙将 iPhone 与踏板车配对一次。之后 CarPlay 会自动打开。</string>
     <string name="not_connected_no_picture">iPhone 已连接，但没有发送画面。请在 iPhone 上重新启动 CarPlay，然后重试。</string>
     <string name="not_connected_keep_iphone_ready">请保持 iPhone 解锁并放在附近，打开 Wi-Fi 和蓝牙，然后重试。</string>
+    <string name="unlock_scooter_to_pair">请先解锁踏板车，再配对手机。</string>
+    <string name="stop_to_pair">请停车后再配对手机。</string>
 </resources>
