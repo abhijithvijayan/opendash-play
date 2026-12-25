@@ -1191,7 +1191,8 @@ class CarPlayHostSettingsTest {
         assertEquals("OpenDash", config.identification.name)
         assertEquals("OpenDash", config.identification.manufacturer)
         assertEquals("OpenPlay", config.identification.modelIdentifier)
-        assertTrue(config.identification.serialNumber.startsWith("DIPLAY-"))
+        assertTrue(config.identification.serialNumber.startsWith("OPENDASH-"))
+        assertTrue(config.hostName.startsWith("opendash-"))
     }
 
     @Test fun ch341AttachmentKeepsTheWirelessSession() {
