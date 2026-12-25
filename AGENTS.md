@@ -23,7 +23,7 @@ Do not change these without the owner:
 
 - CarPlay's size: 150 mm screen width (`AirPlayPersistence.SCOOTER_WIDTH_PHYSICAL_MM`), and the size presets and controls as they are.
 - Wi-Fi only: Wi-Fi Direct first, the scooter's hotspot as the fallback under Settings → Advanced → Connection. A rider's saved working hotspot details are kept.
-- The name the iPhone sees is "OpenDash": the CarPlay tile and its icon, the accessory name and maker, model "OpenPlay" (`ScooterConnection.ACCESSORY_NAME`, `AirPlayPersistence.DEFAULT_*`). The Bonjour host and serial (`diplay-<id>`, `DIPLAY-<id>`) stay: changing them can make the iPhone pair again.
+- The name the iPhone sees is "OpenDash": the CarPlay tile and its icon, the accessory name and maker, model "OpenPlay" (`ScooterConnection.ACCESSORY_NAME`, `AirPlayPersistence.DEFAULT_*`). The iAP2 serial is `OPENDASH-<id>` and the runtime host name `opendash-<id>` (set, read by nothing yet; the mDNS host is `carplay-<id>`), `<id>` taken from the AirPlay key (renamed from DiPlay's on 2026-12-25, which can make an iPhone pair again once; do not rename them again).
 
 ## Settings
 
