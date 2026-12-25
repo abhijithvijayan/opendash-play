@@ -14,6 +14,13 @@ class OpenDashVehicleTest {
         return OpenDashVehicle.from { map[it] }
     }
 
+    @Test fun theLockIsReadAndItsAbsenceIsNotUnlocked() {
+        assertEquals(true, vehicle(ProjectionContract.K_LOCKED to true).locked)
+        assertEquals(false, vehicle(ProjectionContract.K_LOCKED to false).locked)
+        assertNull(vehicle().locked)
+        assertNull(vehicle(ProjectionContract.K_LOCKED to 1).locked)
+    }
+
     @Test fun noStatusWithoutTheCharge() {
         assertNull(vehicle(ProjectionContract.K_RANGE_KM to 80.0).statusSnapshot())
     }

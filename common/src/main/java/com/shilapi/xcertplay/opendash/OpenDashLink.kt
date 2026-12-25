@@ -16,13 +16,16 @@ import android.os.Message
 import android.os.Messenger
 import android.os.SystemClock
 import android.util.Log
+import com.shilapi.xcertplay.CarPlayBackgroundSession
+import com.shilapi.xcertplay.CarPlayScreen
 import com.shilapi.xcertplay.glance.CarPlayGlance
 import com.shilapi.xcertplay.transport.VehicleStatusProvider
 
 /**
- * The link to OpenDash, the scooter's dashboard (see [ProjectionContract]). Bound only while a
- * CarPlay session runs and only when OpenDash is installed and has granted its permission; without
- * it nothing here does anything and CarPlay works as it always has.
+ * The link to OpenDash, the scooter's dashboard (see [ProjectionContract]). Bound while a CarPlay
+ * session runs or reconnects, while an OpenPlay screen exists and while the scooter is locked, and
+ * only when OpenDash is installed and has granted its permission; without it nothing here does
+ * anything and CarPlay works as it always has.
  *
  * OpenDash decides what the iPhone may know about the scooter; this side only passes it on, reads
  * nothing from the scooter itself and sends no command. Back to OpenDash go the session state and
@@ -31,6 +34,11 @@ import com.shilapi.xcertplay.transport.VehicleStatusProvider
 internal object OpenDashLink {
     private const val TAG = "OpenDash-Link"
     private const val NAV_POLL_MILLIS = 5_000L
+
+    /** A recreated screen, or a stop that reconnects, must not drop the link for a moment. */
+    private const val LET_GO_MILLIS = 2_000L
+    private const val RELINK_FIRST_MILLIS = 5_000L
+    private const val RELINK_MAX_MILLIS = 60_000L
 
     private val main = Handler(Looper.getMainLooper())
     private val incoming = Messenger(Handler(Looper.getMainLooper()) { message -> onMessage(message); true })
@@ -54,6 +62,22 @@ internal object OpenDashLink {
     private var service: Messenger? = null
     private var session = ProjectionContract.SESSION_IDLE
     private var lastNav: Map<String, Any>? = null
+    private var screens = 0
+    private val lock = ScooterLock()
+    private var relinkMillis = RELINK_FIRST_MILLIS
+
+    /** The scooter is locked: nothing may start a session, and nothing may come to the front for one. */
+    val locked: Boolean get() = lock.locked
+
+    /** Something may start or hold a session, or an unlock is still to be heard. */
+    private val wanted: Boolean get() = session != ProjectionContract.SESSION_IDLE || screens > 0 || lock.locked
+
+    private val letGo = Runnable {
+        if (wanted) return@Runnable
+        unbind()
+        setVehicle(null)
+    }
+    private val relink = Runnable { bind() }
 
     private val glanceListener: (CarPlayGlance.Snapshot) -> Unit = { glance -> main.post { onGlance(glance) } }
     private val navPoll = Runnable {
@@ -64,6 +88,7 @@ internal object OpenDashLink {
     private val connection = object : ServiceConnection {
         override fun onServiceConnected(name: ComponentName, binder: IBinder) {
             service = Messenger(binder)
+            relinkMillis = RELINK_FIRST_MILLIS
             Log.i(TAG, "connected")
             AppEventLog.event("link/connected", "session=$session")
             AppEventLog.forward = { event, detail -> main.post { sendEvent(event, detail) } }
@@ -91,13 +116,14 @@ internal object OpenDashLink {
             AppEventLog.event("link/died", "session=$session")
             setVehicle(null)
             unbind()
-            if (session != ProjectionContract.SESSION_IDLE) bind()
+            if (wanted) bind()
         }
 
         override fun onNullBinding(name: ComponentName) {
             Log.i(TAG, "null binding")
             AppEventLog.event("link/null_binding")
             unbind()
+            relinkWhileLocked()
         }
     }
 
@@ -114,6 +140,7 @@ internal object OpenDashLink {
     fun sessionStarting(context: Context) = onMain {
         app = context.applicationContext
         AppEventLog.install(context, "openplay")
+        lock.started()
         CarPlayGlance.listeners.add(glanceListener)
         setSession(ProjectionContract.SESSION_CONNECTING)
         bind()
@@ -124,8 +151,31 @@ internal object OpenDashLink {
     /** The session dropped and CarPlay is reconnecting. */
     fun reconnecting() = onMain { setSession(ProjectionContract.SESSION_CONNECTING) }
 
-    /** CarPlay is closing for good: end the guidance, say idle, and let go of OpenDash. */
+    /** CarPlay is closing for good: end the guidance, say idle, and let go of OpenDash unless it is still needed. */
     fun sessionStopped() = onMain {
+        lock.riderStopped()
+        goIdle()
+    }
+
+    /** An OpenPlay screen was created: from here the lock is heard with no session too. */
+    fun screenOpened(context: Context) = onMain {
+        app = context.applicationContext
+        screens++
+        bind()
+    }
+
+    fun screenClosed() = onMain {
+        if (screens > 0) screens--
+        letGoSoon()
+    }
+
+    /** The rider is looking at an OpenPlay screen (see [ScooterLock.riderBack]). */
+    fun riderBack() = onMain { lock.riderBack() }
+
+    /** A start met the lock and did not happen; it does on unlock. */
+    fun startRefused() = onMain { lock.owe() }
+
+    private fun goIdle() {
         CarPlayGlance.listeners.remove(glanceListener)
         main.removeCallbacks(navPoll)
         if (lastNav != null) {
@@ -133,8 +183,44 @@ internal object OpenDashLink {
             send(ProjectionContract.MSG_NAV_END, Bundle())
         }
         setSession(ProjectionContract.SESSION_IDLE)
-        unbind()
-        setVehicle(null)
+        letGoSoon()
+    }
+
+    private fun letGoSoon() {
+        main.removeCallbacks(letGo)
+        if (!wanted) main.postDelayed(letGo, LET_GO_MILLIS)
+    }
+
+    /** The session lives in its CarPlay screen, which stays behind the dashboard; a newer screen may wait beside it. */
+    private fun onLock(step: ScooterLock.Step) {
+        val owner = CarPlayBackgroundSession.ownerScreen()
+        val screen = CarPlayScreen.current()
+        when (step) {
+            ScooterLock.Step.NONE -> return
+            ScooterLock.Step.LOCKED -> {
+                val ended = (owner ?: screen)?.endForScooterLock() ?: false
+                if (ended) lock.owe()
+                AppEventLog.event("link/lock", "on=true ended=$ended")
+                goIdle()
+            }
+            ScooterLock.Step.UNLOCKED, ScooterLock.Step.UNLOCKED_RESUME -> {
+                var resumed = false
+                if (step == ScooterLock.Step.UNLOCKED_RESUME) {
+                    resumed = owner?.resumeAfterScooterLock() ?: false
+                    if (screen != null && screen !== owner) resumed = screen.resumeAfterScooterLock() || resumed
+                }
+                AppEventLog.event("link/lock", "on=false resumed=$resumed")
+                letGoSoon()
+            }
+        }
+    }
+
+    /** Locked, the unlock has to be heard, so a link that cannot be made is tried again, ever more slowly. */
+    private fun relinkWhileLocked() {
+        main.removeCallbacks(relink)
+        if (bound || !lock.locked) return
+        main.postDelayed(relink, relinkMillis)
+        relinkMillis = (relinkMillis * 2).coerceAtMost(RELINK_MAX_MILLIS)
     }
 
     private fun setSession(next: String) {
@@ -151,7 +237,10 @@ internal object OpenDashLink {
     private fun bind() {
         if (bound) return
         val context = app ?: return
-        if (!available(context)) return
+        if (!available(context)) {
+            relinkWhileLocked()
+            return
+        }
         val intent = Intent().setClassName(ProjectionContract.OPENDASH, ProjectionContract.SERVICE)
         bound = runCatching { context.bindService(intent, connection, Context.BIND_AUTO_CREATE) }
             .onFailure {
@@ -163,6 +252,7 @@ internal object OpenDashLink {
         if (!bound) runCatching { context.unbindService(connection) }
         Log.i(TAG, "bind ${if (bound) "requested" else "not possible"}")
         AppEventLog.event("link/bind", if (bound) "requested" else "not_possible")
+        relinkWhileLocked()
     }
 
     private fun unbind() {
@@ -194,6 +284,7 @@ internal object OpenDashLink {
         vehicle = next
         speedSource.accept(next)
         if (next?.night != nightBefore) nightListener?.invoke()
+        onLock(lock.heard(next?.locked))
     }
 
     private fun onGlance(glance: CarPlayGlance.Snapshot) {

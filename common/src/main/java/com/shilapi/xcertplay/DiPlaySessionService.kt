@@ -14,7 +14,11 @@ import android.os.Build
 import android.os.IBinder
 import com.shilapi.xcertplay.host.R
 
-/** Keeps an explicitly started connection alive when another car app is in the foreground. */
+/**
+ * Keeps an explicitly started connection alive when another car app is in the foreground. It also stays
+ * up while a scooter lock holds that connection back: Android 12 and later would not let it start again
+ * from behind the dashboard, and without it the process could be gone before the unlock.
+ */
 class DiPlaySessionService : Service() {
     // Before Android 13 the in-app language is a context override, so the notification needs it too.
     override fun attachBaseContext(newBase: Context) = super.attachBaseContext(AppLocale.wrap(newBase))
@@ -55,7 +59,12 @@ class DiPlaySessionService : Service() {
             }
             startForeground(1, notification, types)
         } else startForeground(1, notification)
+        running = true
         return START_NOT_STICKY
+    }
+    override fun onDestroy() {
+        running = false
+        super.onDestroy()
     }
     override fun onTaskRemoved(rootIntent: Intent?) {
         // BYD's recents force-stops the package ~10 ms after removing the task: end guidance first.
@@ -68,5 +77,7 @@ class DiPlaySessionService : Service() {
     companion object {
         const val ACTION_STOP = "com.shihab.diplay.DISCONNECT"
         private const val CHANNEL = "diplay_connection"
+        @Volatile internal var running = false
+            private set
     }
 }

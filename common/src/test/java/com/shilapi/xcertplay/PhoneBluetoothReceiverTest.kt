@@ -7,6 +7,8 @@ import android.content.ContextWrapper
 import android.content.Intent
 import android.os.SystemClock
 import org.junit.Assert.*
+import com.shilapi.xcertplay.opendash.OpenDashLink
+import com.shilapi.xcertplay.opendash.OpenDashVehicle
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -53,6 +55,25 @@ class PhoneBluetoothReceiverTest {
         assertEquals(DiPlayActivity::class.java.name, launches.single().component?.className)
         assertEquals(PhoneBluetoothReceiver.launchToken, launches.single().getStringExtra(PhoneBluetoothReceiver.EXTRA_AUTO_CONNECT))
         assertTrue(PhoneWakeDiagnostics.report(app).contains("result=startActivity-returned"))
+    }
+
+    @Test fun aLockedScooterOpensNothing() {
+        DiPlayPreferences.saveConnectOnPhoneBluetooth(app, true)
+        val launches = mutableListOf<Intent>()
+        val context = object : ContextWrapper(app) {
+            override fun startActivity(intent: Intent) { launches += intent }
+        }
+        val snapshot = OpenDashLink::class.java.getDeclaredMethod("setVehicle", OpenDashVehicle::class.java)
+            .apply { isAccessible = true }
+        try {
+            snapshot.invoke(OpenDashLink, OpenDashVehicle(locked = true))
+            PhoneBluetoothReceiver().onReceive(context, event(selected))
+            assertTrue(launches.isEmpty())
+        } finally {
+            snapshot.invoke(OpenDashLink, OpenDashVehicle(locked = false))
+        }
+        PhoneBluetoothReceiver().onReceive(context, event(selected))
+        assertEquals(1, launches.size)
     }
 
     @Test fun savedElapsedTimeFromAnotherBootDoesNotSuppressTheFirstConnection() {

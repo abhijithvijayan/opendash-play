@@ -188,6 +188,8 @@ open class CarPlayHostActivity : ComponentActivity() {
     private val legacySiriPresses = mutableSetOf<Triple<Int, Int, Int>>()
     private val startupRetryBudget = WirelessStartupRetryBudget()
     private var startupRetryStopped = false
+    /** The retries had already stopped when the scooter locked: the unlock does not start them again. */
+    private var gaveUpBeforeLock = false
     private var startupRetryButton: View? = null
     private var startupFailureGeneration = -1
     private lateinit var airPlayIdentity: AirPlayIdentity
@@ -999,6 +1001,7 @@ open class CarPlayHostActivity : ComponentActivity() {
         MapMirrors.sink = mirrorSink
         MapMirrors.onChanged = mirrorsChanged
         OpenDashLink.nightListener = openDashNightListener
+        OpenDashLink.screenOpened(this)
         observeClusterPlayerSettings()
         languagePreferenceAtCreate = AppLocale.preference(this)
         ScooterConnection.migrate(this)
@@ -1311,6 +1314,7 @@ open class CarPlayHostActivity : ComponentActivity() {
     override fun onStart() {
         super.onStart()
         isActivityStarted = true
+        OpenDashLink.riderBack()
         // CarPlay came on screen, new or reused (a USB attach brings back the open screen): a question
         // covered earlier in DiPlay must not start wireless later.
         StartupPhonePicker.coveredAutomaticQuestion = false
@@ -2128,6 +2132,7 @@ open class CarPlayHostActivity : ComponentActivity() {
             return
         }
         CarPlayScreen.destroyed(this)
+        OpenDashLink.screenClosed()
         runCatching { unregisterReceiver(bluetoothOnReceiver) }
         mainHandler.removeCallbacks(hideTemporarySystemBars)
         // Queued icon work still finishes, so a discarded icon edit is not lost.
@@ -5932,6 +5937,8 @@ open class CarPlayHostActivity : ComponentActivity() {
     private fun startCarPlay(size: DisplaySize) {
         if (CarPlayBackgroundSession.hasSession() && !CarPlayBackgroundSession.isOwner(this)) return
         if (shuttingDown.get() || menuOpen || handshakeResetInProgress || controller != null) return
+        if (refusedByScooterLock()) return
+        gaveUpBeforeLock = false
         if (!wirelessEnabled && showPendingWiredTeardown("start")) return
         // This is a new attempt: a stop left by a blocked start must not hide its failure or its end.
         startupRetryStopped = false
@@ -6474,8 +6481,42 @@ open class CarPlayHostActivity : ComponentActivity() {
         AirPlayPersistence.saveMaximumDetectedDisplay(this, width, height)
     }
 
+    /** Every start passes here, so nothing dials, waits for or lets in an iPhone while the scooter is locked. */
+    private fun refusedByScooterLock(): Boolean {
+        if (!OpenDashLink.locked) return false
+        if (!gaveUpBeforeLock) OpenDashLink.startRefused()
+        return true
+    }
+
+    /**
+     * The scooter locked: the session ends as Disconnect ends it, but this screen stays its owner so the
+     * unlock can start it again. False when none was up, connecting or reconnecting.
+     */
+    internal fun endForScooterLock(): Boolean {
+        if (shuttingDown.get() || (controller == null && !handshakeResetInProgress)) return false
+        gaveUpBeforeLock = startupRetryStopped
+        mainHandler.removeCallbacks(notConnectedCheck)
+        recoveryPendingAfterMenu = false
+        failurePendingAfterMenu = null
+        activeAirPlaySession = null
+        // A restart already closing its old controller ends at the lock by itself.
+        if (controller != null) rebuildStack("Scooter locked", getString(R.string.connecting_to_your_iphone))
+        return !gaveUpBeforeLock
+    }
+
+    /** The scooter unlocked: starts what the lock held back, from behind the dashboard. True when it is starting. */
+    internal fun resumeAfterScooterLock(): Boolean {
+        if (shuttingDown.get() || controller != null || gaveUpBeforeLock) return false
+        // Android 12 and later refuse a new foreground service from behind; onResume starts this one then.
+        if (Build.VERSION.SDK_INT >= 31 && !isActivityStarted && !DiPlaySessionService.running) return false
+        startupRetryBudget.manualRetry()
+        reconnectAttempts = 0
+        maybeStartCarPlay()
+        return controller != null || handshakeResetInProgress
+    }
+
     private fun maybeStartCarPlay() {
-        if (shuttingDown.get()) return
+        if (shuttingDown.get() || refusedByScooterLock()) return
         if (CarPlayBackgroundSession.hasSession() && !CarPlayBackgroundSession.isOwner(this)) {
             if (!adoptBackgroundSession()) mainHandler.postDelayed({ maybeStartCarPlay() }, 500)
             return
@@ -6614,7 +6655,12 @@ open class CarPlayHostActivity : ComponentActivity() {
     private fun restartCarPlay(reason: String) {
         if (!CarPlayBackgroundSession.isOwner(this)) return
         if (shuttingDown.get() || menuOpen || handshakeResetInProgress) return
-        val size = activeDisplaySize ?: return
+        if (activeDisplaySize == null) return
+        rebuildStack(reason)
+    }
+
+    /** Closes the running stack and starts the next one once it is closed, or leaves that to the unlock. */
+    private fun rebuildStack(reason: String, stage: String = reason) {
         startupRetryBudget.disconnected()
         // Every caller starts a new attempt, a display change or a switch to USB included, so the stop of the
         // last one no longer holds: its failure must be shown and a lost session reconnected.
@@ -6630,8 +6676,8 @@ open class CarPlayHostActivity : ComponentActivity() {
         clearDisplayTransition()
         activeScreenStreamTypes.clear()
         ClusterActivityOutput.setStreamActive(false)
-        setConnectionStage(reason)
-        Log.i(TAG, "$reason; rebuilding stack at ${size.width}x${size.height}")
+        setConnectionStage(stage)
+        Log.i(TAG, "$reason; rebuilding stack at ${activeDisplaySize?.width}x${activeDisplaySize?.height}")
         val generation = ++restartGeneration
         handshakeResetInProgress = true
         callPopupSessionReady = false
@@ -7733,6 +7779,7 @@ internal object CarPlayBackgroundSession {
     private var stopping = false
     private var owner: Any? = null
     @Synchronized fun isOwner(candidate: Any): Boolean = owner === candidate
+    @Synchronized fun ownerScreen(): CarPlayHostActivity? = owner as? CarPlayHostActivity
     @Synchronized fun hasSession(): Boolean = stopAction != null || stopping
     private val stopWaiters = mutableListOf<() -> Unit>()
 

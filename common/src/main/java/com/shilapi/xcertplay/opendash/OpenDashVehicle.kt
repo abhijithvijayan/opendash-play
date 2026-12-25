@@ -21,6 +21,7 @@ internal data class OpenDashVehicle(
     val riding: Boolean? = null,
     val gear: String? = null,
     val night: Boolean? = null,
+    val locked: Boolean? = null,
 ) {
     /**
      * What CarPlay's VehicleStatusUpdate gets, or null while OpenDash has not given both the charge
@@ -69,6 +70,7 @@ internal data class OpenDashVehicle(
             riding = get(ProjectionContract.K_RIDING) as? Boolean,
             gear = get(ProjectionContract.K_GEAR) as? String,
             night = get(ProjectionContract.K_NIGHT) as? Boolean,
+            locked = get(ProjectionContract.K_LOCKED) as? Boolean,
         )
     }
 }
