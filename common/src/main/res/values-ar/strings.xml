@@ -1104,4 +1104,6 @@
     <string name="not_connected_pair_iphone">قم بإقران iPhone مع السكوتر عبر البلوتوث مرة واحدة. بعد ذلك يفتح CarPlay تلقائيًا.</string>
     <string name="not_connected_no_picture">اتصل iPhone لكنه لم يرسل أي صورة. أعد تشغيل CarPlay على iPhone ثم حاول مرة أخرى.</string>
     <string name="not_connected_keep_iphone_ready">أبقِ iPhone مفتوح القفل وقريبًا مع تشغيل Wi-Fi والبلوتوث، ثم حاول مرة أخرى.</string>
+    <string name="unlock_scooter_to_pair">افتح قفل السكوتر لإقران هاتف.</string>
+    <string name="stop_to_pair">توقف لإقران هاتف.</string>
 </resources>

@@ -1158,4 +1158,6 @@
     <string name="not_connected_pair_iphone">Ghép nối iPhone với xe tay ga qua Bluetooth một lần. Sau đó CarPlay sẽ tự mở.</string>
     <string name="not_connected_no_picture">iPhone đã kết nối nhưng không gửi hình ảnh. Hãy khởi động lại CarPlay trên iPhone rồi thử lại.</string>
     <string name="not_connected_keep_iphone_ready">Giữ iPhone ở gần và đã mở khóa, bật Wi-Fi và Bluetooth, rồi thử lại.</string>
+    <string name="unlock_scooter_to_pair">Mở khóa xe tay ga để ghép nối điện thoại.</string>
+    <string name="stop_to_pair">Dừng xe để ghép nối điện thoại.</string>
 </resources>

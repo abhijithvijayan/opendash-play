@@ -1151,4 +1151,6 @@
     <string name="not_connected_pair_iphone">iPhone을 스쿠터와 Bluetooth로 한 번 페어링하세요. 그러면 CarPlay가 자동으로 열립니다.</string>
     <string name="not_connected_no_picture">iPhone이 연결되었지만 화면을 보내지 않았습니다. iPhone에서 CarPlay를 다시 시작한 다음 다시 시도하세요.</string>
     <string name="not_connected_keep_iphone_ready">iPhone을 잠금 해제한 채 가까이 두고 Wi-Fi와 Bluetooth를 켠 다음 다시 시도하세요.</string>
+    <string name="unlock_scooter_to_pair">휴대전화를 페어링하려면 스쿠터 잠금을 해제하세요.</string>
+    <string name="stop_to_pair">휴대전화를 페어링하려면 정차하세요.</string>
 </resources>

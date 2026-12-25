@@ -1155,4 +1155,6 @@
     <string name="not_connected_pair_iphone">Pareie o iPhone com a scooter por Bluetooth uma vez. Depois o CarPlay abre sozinho.</string>
     <string name="not_connected_no_picture">O iPhone conectou, mas não enviou imagem. Reinicie o CarPlay no iPhone e tente de novo.</string>
     <string name="not_connected_keep_iphone_ready">Deixe o iPhone desbloqueado e por perto, com Wi-Fi e Bluetooth ligados, e tente de novo.</string>
+    <string name="unlock_scooter_to_pair">Desbloqueie a scooter para parear um telefone.</string>
+    <string name="stop_to_pair">Pare para parear um telefone.</string>
 </resources>

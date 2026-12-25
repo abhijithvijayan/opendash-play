@@ -67,6 +67,7 @@ import android.widget.ScrollView
 import android.widget.SeekBar
 import android.widget.Switch
 import android.widget.TextView
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
@@ -100,6 +101,8 @@ import com.shilapi.xcertplay.airplay.ScreenShapeSafeArea
 import com.shilapi.xcertplay.airplay.forTransport
 import com.shilapi.xcertplay.host.R
 import com.shilapi.xcertplay.location.AndroidCarPlayLocationProvider
+import com.shilapi.xcertplay.opendash.BluetoothPage
+import com.shilapi.xcertplay.opendash.message
 import com.shilapi.xcertplay.opendash.OpenDashPlay
 import com.shilapi.xcertplay.media.AndroidMediaSink
 import com.shilapi.xcertplay.media.CarPlayTouchMapper
@@ -2289,7 +2292,13 @@ open class CarPlayHostActivity : ComponentActivity() {
             text = getString(R.string.open_bluetooth)
             visibility = View.GONE
             setOnClickListener {
-                runCatching { startActivity(Intent(android.provider.Settings.ACTION_BLUETOOTH_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                BluetoothPage.open(
+                    this@CarPlayHostActivity,
+                    say = { step -> Toast.makeText(this@CarPlayHostActivity, getString(step.message()), Toast.LENGTH_LONG).show() },
+                    androidPage = {
+                        runCatching { startActivity(Intent(android.provider.Settings.ACTION_BLUETOOTH_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                    },
+                )
             }
             notConnectedButton = this
         }

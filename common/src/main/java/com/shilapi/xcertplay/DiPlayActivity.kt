@@ -51,6 +51,8 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.Lifecycle
+import com.shilapi.xcertplay.opendash.BluetoothPage
+import com.shilapi.xcertplay.opendash.message
 import com.shilapi.xcertplay.adb.LocalAdb
 import com.shilapi.xcertplay.airplay.AirPlayDisplaySettings
 import com.shilapi.xcertplay.airplay.CarPlayClusterDisplay
@@ -2741,13 +2743,18 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
     private fun openBydScreen(component: ComponentName): Boolean =
         runCatching { startActivity(Intent().setComponent(component)) }.isSuccess
 
+    /** OpenDash's Bluetooth page, or the head unit's own screen when OpenDash cannot open it. */
+    private fun openBluetoothSettings() = BluetoothPage.open(
+        this, say = { step -> toast(getString(step.message())) }, androidPage = ::openAndroidBluetoothSettings,
+    )
+
     /**
      * Opens the head unit's Bluetooth screen.
      *
      * Where BYD's decoy answers android.settings.BLUETOOTH_SETTINGS, BYD's own Bluetooth manager is
      * opened instead. Every other head unit keeps the standard action, unchanged.
      */
-    private fun openBluetoothSettings() {
+    private fun openAndroidBluetoothSettings() {
         if (!answeredByBydDecoy(Settings.ACTION_BLUETOOTH_SETTINGS)) {
             openSystem(Intent(Settings.ACTION_BLUETOOTH_SETTINGS))
             return
