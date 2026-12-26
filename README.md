@@ -1,3 +1,21 @@
+# OpenPlay
+
+**CarPlay receiver for [OpenDash](https://github.com/abhijithvijayan/opendash), the dashboard for Ola S1 scooters.** It runs on the scooter's own screen, over Wi-Fi, and shows your iPhone there.
+
+OpenPlay is a modified version of [DiPlay](https://github.com/shihabal3amri/DiPlay). Thanks to shihabal3amri and its contributors, and to xcertplay, which DiPlay is based on.
+
+- **Install it:** on the scooter, Apps → All → CarPlay → Install. OpenDash and its Companion bring the updates.
+- **Report a problem:** in [this repository's issues](https://github.com/abhijithvijayan/opendash-play/issues), not to DiPlay. Say which scooter and MoveOS version you have, and leave out anything personal.
+- **Help build it:** read [AGENTS.md](AGENTS.md) first, for people too: it holds the riding-safety rules and what is deliberate. Keep a pull request to one topic, open it here against `main`, and say what you tested it on. "Not tested on a scooter" is a fine answer.
+- **Run the tests:** `./gradlew :shared:testDebugUnitTest :common:testDebugUnitTest`. 7 tests already fail on `main` (December 2026); just add no new ones.
+- **Your own build** is signed with your key, so it cannot link to OpenDash (its turns, lock and riding state need OpenDash's key). It also needs its own package name to sit beside the released one.
+
+Independent community project, not affiliated with Ola Electric, Google or Apple. Licence: [GNU GPL v3](LICENSE), as the original; the parts under other licences are in [docs/licenses](docs/licenses).
+
+---
+
+*Below is DiPlay's own README, kept as it was. Its downloads, supported devices and support links are for DiPlay, not OpenPlay.*
+
 # DiPlay
 
 [English](README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [日本語](README.ja.md) · [Français](README.fr.md)

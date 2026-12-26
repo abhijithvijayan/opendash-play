@@ -1,3 +1,5 @@
+> **Contributing to OpenPlay?** Start with [AGENTS.md](AGENTS.md) and the top of the [README](README.md), and open issues and pull requests in this repository. What follows is DiPlay's own guide: its advice on code and tests still helps, but its links go to DiPlay.
+
 # Contributing to DiPlay
 
 Thanks for helping. One idea per pull request keeps review fast.
